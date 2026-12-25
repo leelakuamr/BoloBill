@@ -1,0 +1,356 @@
+/* SHARED BUSINESS DASHBOARD */
+
+.business-dashboard {
+  width: 100%;
+  min-width: 0;
+}
+
+/* WELCOME SECTION */
+
+.business-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.business-eyebrow {
+  color: var(--business-dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.business-welcome h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  color: #15231f;
+  margin-bottom: 10px;
+}
+
+.business-welcome p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* HERO SECTION */
+
+.business-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 38px;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    var(--business-dark),
+    var(--business-primary)
+  );
+  color: white;
+  box-shadow: 0 12px 30px #00000012;
+}
+
+.business-hero-label {
+  display: inline-block;
+  background: #ffffff20;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.business-hero h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.3;
+  margin: 18px 0 12px;
+}
+
+.business-hero p {
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 600px;
+}
+
+.business-hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: white;
+  color: var(--business-dark);
+  padding: 15px 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-top: 24px;
+  min-height: 50px;
+}
+
+.business-hero-button:hover {
+  background: var(--business-light);
+}
+
+.business-hero-icon {
+  width: 145px;
+  height: 145px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff18;
+  border: 2px solid #ffffff30;
+  box-shadow: 0 0 0 14px #ffffff0d;
+}
+
+/* STATISTICS CARDS */
+
+.business-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.business-stat-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 24px;
+  min-width: 0;
+  box-shadow: 0 4px 16px #00000005;
+  transition: transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.business-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #0000000a;
+}
+
+.business-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: var(--business-light);
+  color: var(--business-dark);
+  border-radius: 14px;
+}
+
+.business-stat-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 18px 0 10px;
+}
+
+.business-stat-card h2 {
+  color: #15231f;
+  font-size: 30px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+/* QUICK ACTIONS */
+
+.business-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.business-action-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  min-height: 85px;
+  background: white;
+  color: #15231f;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  text-align: left;
+  transition: background 0.2s,
+    border-color 0.2s;
+}
+
+.business-action-card strong {
+  flex: 1;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.business-action-card > svg {
+  color: var(--business-dark);
+  flex-shrink: 0;
+}
+
+.business-action-card:hover {
+  background: var(--business-light);
+  border-color: var(--business-primary);
+}
+
+/* LOYALTY REWARD BANNER */
+
+.business-reward-banner {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 30px;
+  padding: 28px;
+  background: var(--business-light);
+  border: 1px solid var(--business-primary);
+  border-radius: 20px;
+}
+
+.business-reward-banner > svg {
+  color: var(--business-dark);
+  flex-shrink: 0;
+}
+
+.business-reward-banner > div {
+  flex: 1;
+}
+
+.business-reward-banner h2 {
+  font-size: 21px;
+  color: var(--business-dark);
+  margin-bottom: 8px;
+}
+
+.business-reward-banner p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* BARBER CUSTOM THEME */
+
+.theme-barber .business-hero {
+  background: linear-gradient(
+    135deg,
+    #14213d,
+    #263650
+  );
+}
+
+.theme-barber .business-hero-icon {
+  color: #e8c77e;
+  border-color: #b68d40;
+}
+
+.theme-barber .business-hero-button {
+  background: #e8c77e;
+  color: #14213d;
+}
+
+/* CAFE CUSTOM THEME */
+
+.theme-cafe .business-hero {
+  background: linear-gradient(
+    135deg,
+    #543c2c,
+    #875536
+  );
+}
+
+.theme-cafe .business-hero-icon {
+  color: #ffddb5;
+}
+
+/* TABLET RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .business-stats-grid,
+  .business-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .business-reward-banner {
+    flex-wrap: wrap;
+  }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .business-welcome {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .business-welcome .primary-button {
+    width: 100%;
+  }
+
+  .business-hero {
+    flex-direction: column-reverse;
+    padding: 26px 20px;
+    text-align: center;
+    border-radius: 20px;
+  }
+
+  .business-hero-icon {
+    width: 90px;
+    height: 90px;
+  }
+
+  .business-hero-icon svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .business-hero-button {
+    width: 100%;
+  }
+
+  .business-stats-grid,
+  .business-actions-grid {
+    gap: 12px;
+  }
+
+  .business-stat-card {
+    padding: 16px;
+  }
+
+  .business-stat-card h2 {
+    font-size: 25px;
+  }
+
+  .business-stat-card p {
+    font-size: 12px;
+  }
+
+  .business-action-card {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 10px;
+  }
+
+  .business-action-card > svg {
+    display: none;
+  }
+
+  .business-reward-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 18px;
+  }
+
+  .business-reward-banner .primary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business-dashboard * {
+    transition: none;
+  }
+
+  .business-stat-card:hover {
+    transform: none;
+  }
+}

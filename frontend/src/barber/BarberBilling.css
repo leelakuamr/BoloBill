@@ -1,0 +1,418 @@
+/* Barber Billing */
+
+.barber-billing {
+  --barber-dark: #14213d;
+  --barber-gold: #b68d40;
+  --barber-light: #f9f4e8;
+  width: 100%;
+  min-width: 0;
+}
+
+.barber-billing-heading {
+  margin-bottom: 24px;
+}
+
+.barber-billing-heading h1 {
+  font-size: 30px;
+  color: var(--barber-dark);
+  margin: 8px 0;
+}
+
+.barber-billing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.barber-billing-left,
+.barber-billing-right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.barber-panel {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 4px 16px #14213d08;
+}
+
+.barber-panel h2 {
+  font-size: 19px;
+  color: var(--barber-dark);
+  margin: 0 0 18px;
+}
+
+/* Voice billing */
+
+.barber-voice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #14213d, #293b60);
+  color: white;
+  text-align: center;
+}
+
+.barber-voice-card > svg {
+  color: #e4c477;
+}
+
+.barber-voice-card h2 {
+  color: white;
+  font-size: 24px;
+  margin: 0;
+}
+
+.barber-voice-card p {
+  color: #cbd5e1;
+  margin: 0;
+  font-size: 14px;
+}
+
+.barber-voice-card .primary-button {
+  background: #e4c477;
+  color: #14213d;
+}
+
+.barber-voice-card button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Service search */
+
+.barber-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  background: #f8fafc;
+  margin-bottom: 20px;
+}
+
+.barber-search svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.barber-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font: inherit;
+}
+
+/* Service selection cards */
+
+.barber-service-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(170px, 100%), 1fr)
+  );
+  gap: 14px;
+}
+
+.barber-service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 15px;
+  background: white;
+  color: var(--barber-dark);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: all 0.2s ease;
+  overflow-wrap: anywhere;
+}
+
+.barber-service-card:hover {
+  border-color: var(--barber-gold);
+  background: var(--barber-light);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px #14213d12;
+}
+
+.barber-service-card:active {
+  transform: scale(0.98);
+}
+
+.barber-service-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--barber-light);
+  color: var(--barber-gold);
+  border-radius: 12px;
+}
+
+.barber-service-card small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+}
+
+.barber-service-price {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.barber-service-price strong {
+  font-size: 22px;
+}
+
+.barber-service-price svg {
+  color: var(--barber-gold);
+}
+
+/* Empty state */
+
+.barber-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 30px 15px;
+  color: #64748b;
+  text-align: center;
+}
+
+.barber-empty svg {
+  color: var(--barber-gold);
+}
+
+/* Billing cart */
+
+.barber-cart-item {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.barber-cart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--barber-dark);
+}
+
+.barber-remove {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #dc2626;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.barber-remove:hover {
+  background: #fecaca;
+}
+
+/* Form fields */
+
+.barber-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.barber-form label,
+.barber-cart-item label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.barber-form input,
+.barber-cart-item input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  background: white;
+  color: #15231f;
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+}
+
+.barber-form input:focus,
+.barber-cart-item input:focus {
+  border-color: var(--barber-gold);
+  box-shadow: 0 0 0 3px #b68d4020;
+}
+
+/* Grand total */
+
+.barber-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--barber-dark);
+  color: white;
+  padding: 20px;
+  border-radius: 13px;
+  margin-top: 18px;
+}
+
+.barber-total span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.barber-total strong {
+  font-size: 28px;
+  color: #e4c477;
+}
+
+/* Payment methods */
+
+.barber-payment-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.barber-payment-options button {
+  padding: 13px 8px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+
+.barber-payment-options button.selected {
+  background: var(--barber-light);
+  border-color: var(--barber-gold);
+  color: var(--barber-dark);
+  font-weight: 700;
+}
+
+.barber-save {
+  width: 100%;
+  background: var(--barber-dark);
+  color: white;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.barber-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.barber-message {
+  padding: 13px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.barber-billing button:focus-visible,
+.barber-billing input:focus-visible {
+  outline: 2px solid var(--barber-gold);
+  outline-offset: 3px;
+}
+
+/* Tablet responsive */
+
+@media (max-width: 1100px) {
+  .barber-billing-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+  .barber-billing-heading h1 {
+    font-size: 25px;
+  }
+
+  .barber-billing-layout {
+    gap: 16px;
+  }
+
+  .barber-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .barber-service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .barber-service-card {
+    padding: 13px;
+  }
+
+  .barber-service-price strong {
+    font-size: 19px;
+  }
+
+  .barber-total strong {
+    font-size: 24px;
+  }
+
+  .barber-voice-card {
+    padding: 24px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barber-service-card {
+    transition: none;
+  }
+
+  .barber-service-card:hover,
+  .barber-service-card:active {
+    transform: none;
+  }
+}

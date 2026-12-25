@@ -1,0 +1,542 @@
+/* Cafe Menu Management */
+
+.cafe-menu-page {
+  --cafe-dark: #543c2c;
+  --cafe-primary: #c87941;
+  --cafe-light: #fff4e6;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Page heading */
+
+.cafe-menu-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cafe-menu-heading h1 {
+  font-size: 30px;
+  color: var(--cafe-dark);
+  margin: 8px 0;
+}
+
+.cafe-menu-page .eyebrow {
+  color: var(--cafe-primary);
+}
+
+.cafe-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  background: var(--cafe-dark);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cafe-add-button:hover {
+  background: #74533d;
+}
+
+/* Statistics */
+
+.cafe-menu-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.cafe-stat-card {
+  padding: 22px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px #543c2c08;
+}
+
+.cafe-stat-card svg {
+  color: var(--cafe-primary);
+}
+
+.cafe-stat-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 12px 0 8px;
+}
+
+.cafe-stat-card h2 {
+  color: var(--cafe-dark);
+  font-size: 28px;
+  margin: 0;
+}
+
+/* Search and filters */
+
+.cafe-menu-filters {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.cafe-menu-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 15px;
+}
+
+.cafe-menu-search svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.cafe-menu-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+}
+
+.cafe-menu-filters select {
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: white;
+  color: var(--cafe-dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Menu cards */
+
+.cafe-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(250px, 100%), 1fr)
+  );
+  gap: 20px;
+}
+
+.cafe-menu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 4px 15px #543c2c08;
+  transition: all 0.2s ease;
+  overflow-wrap: anywhere;
+}
+
+.cafe-menu-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--cafe-primary);
+  box-shadow: 0 8px 24px #543c2c12;
+}
+
+.cafe-menu-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cafe-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--cafe-light);
+  color: var(--cafe-primary);
+}
+
+.cafe-menu-card h3 {
+  font-size: 19px;
+  color: var(--cafe-dark);
+  margin: 4px 0 0;
+}
+
+.cafe-category {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.cafe-menu-price {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cafe-dark);
+}
+
+/* Availability status */
+
+.cafe-availability {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cafe-availability.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.cafe-availability.unavailable {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Item details */
+
+.cafe-menu-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.cafe-menu-details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cafe-menu-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.cafe-reward-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 8px 10px;
+  background: var(--cafe-light);
+  color: #95613c;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Card buttons */
+
+.cafe-toggle-button {
+  width: 100%;
+  padding: 11px;
+  margin-top: auto;
+  border: 1px solid #ead8c8;
+  border-radius: 9px;
+  background: var(--cafe-light);
+  color: var(--cafe-dark);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cafe-toggle-button:hover {
+  border-color: var(--cafe-primary);
+}
+
+.cafe-menu-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.cafe-menu-actions button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: white;
+  color: var(--cafe-dark);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cafe-menu-actions button:hover {
+  background: var(--cafe-light);
+  border-color: var(--cafe-primary);
+}
+
+/* Empty state */
+
+.cafe-menu-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 50px 20px;
+  background: white;
+  border: 1px dashed #d6c4b4;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.cafe-menu-empty svg {
+  color: var(--cafe-primary);
+}
+
+.cafe-menu-empty h3 {
+  color: var(--cafe-dark);
+  margin: 0;
+}
+
+/* Status message */
+
+.cafe-menu-message {
+  background: var(--cafe-light);
+  color: var(--cafe-dark);
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* Modal */
+
+.cafe-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #24170f99;
+}
+
+.cafe-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: white;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 20px 60px #00000030;
+}
+
+.cafe-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.cafe-modal-header h2 {
+  color: var(--cafe-dark);
+  font-size: 22px;
+  margin: 0;
+}
+
+.cafe-modal-header button {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: var(--cafe-dark);
+  cursor: pointer;
+}
+
+/* Menu form */
+
+.cafe-menu-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cafe-menu-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cafe-menu-form input:not([type="checkbox"]),
+.cafe-menu-form select,
+.cafe-menu-form textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #15231f;
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+}
+
+.cafe-menu-form input:focus,
+.cafe-menu-form select:focus,
+.cafe-menu-form textarea:focus {
+  border-color: var(--cafe-primary);
+  box-shadow: 0 0 0 3px #c8794120;
+}
+
+.cafe-menu-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.cafe-form-full,
+.cafe-checkbox,
+.cafe-modal-actions {
+  grid-column: 1 / -1;
+}
+
+.cafe-menu-form .cafe-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--cafe-light);
+  border-radius: 10px;
+}
+
+.cafe-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cafe-dark);
+  flex-shrink: 0;
+}
+
+.cafe-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.cafe-cancel-button {
+  padding: 12px 20px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: white;
+  color: #475569;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Keyboard accessibility */
+
+.cafe-menu-page button:focus-visible,
+.cafe-menu-page input:focus-visible,
+.cafe-menu-page select:focus-visible {
+  outline: 2px solid var(--cafe-primary);
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .cafe-menu-stats {
+    gap: 12px;
+  }
+
+  .cafe-stat-card {
+    padding: 16px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .cafe-menu-heading h1 {
+    font-size: 25px;
+  }
+
+  .cafe-menu-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cafe-menu-heading .cafe-add-button {
+    width: 100%;
+  }
+
+  .cafe-menu-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cafe-menu-filters {
+    flex-direction: column;
+  }
+
+  .cafe-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cafe-menu-form {
+    grid-template-columns: 1fr;
+  }
+
+  .cafe-modal {
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .cafe-menu-card {
+    padding: 18px;
+  }
+
+  .cafe-modal-actions button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cafe-menu-card,
+  .cafe-add-button {
+    transition: none;
+  }
+
+  .cafe-menu-card:hover {
+    transform: none;
+  }
+}

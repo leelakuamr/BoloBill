@@ -1,0 +1,556 @@
+/* Cafe Billing */
+
+.cafe-billing {
+  --cafe-dark: #543c2c;
+  --cafe-primary: #c87941;
+  --cafe-light: #fff4e6;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Heading */
+
+.cafe-billing-heading {
+  margin-bottom: 24px;
+}
+
+.cafe-billing-heading h1 {
+  color: var(--cafe-dark);
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.cafe-billing-heading .eyebrow {
+  color: var(--cafe-primary);
+}
+
+/* Main layout */
+
+.cafe-billing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.cafe-billing-left,
+.cafe-billing-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 20px;
+}
+
+.cafe-billing-panel {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px #543c2c08;
+}
+
+.cafe-billing-panel h2 {
+  color: var(--cafe-dark);
+  font-size: 19px;
+  margin: 0 0 16px;
+}
+
+/* Voice ordering */
+
+.cafe-voice-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    #543c2c,
+    #95613c
+  );
+  color: white;
+}
+
+.cafe-voice-card > svg {
+  flex-shrink: 0;
+  color: #ffd7b5;
+}
+
+.cafe-voice-card > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.cafe-voice-card h3 {
+  margin: 0 0 8px;
+  color: white;
+}
+
+.cafe-voice-card p {
+  color: #f4dfcd;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.cafe-voice-card button {
+  background: #ffffff20;
+  border: 1px solid #ffffff40;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: not-allowed;
+}
+
+/* Order type */
+
+.cafe-order-types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cafe-order-types button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 10px;
+  background: white;
+  color: var(--cafe-dark);
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cafe-order-types button.selected {
+  background: var(--cafe-light);
+  border-color: var(--cafe-primary);
+  font-weight: 600;
+}
+
+/* Input fields */
+
+.cafe-billing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.cafe-billing-field:last-child {
+  margin-bottom: 0;
+}
+
+.cafe-billing-field input,
+.cafe-billing-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #15231f;
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+}
+
+.cafe-billing-field input:focus,
+.cafe-billing-field textarea:focus {
+  border-color: var(--cafe-primary);
+  box-shadow: 0 0 0 3px #c8794120;
+}
+
+.cafe-billing-field textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Menu search */
+
+.cafe-billing-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.cafe-billing-search svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.cafe-billing-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font: inherit;
+}
+
+/* Category tabs */
+
+.cafe-category-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  scrollbar-width: thin;
+}
+
+.cafe-category-tabs button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 9px 14px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  color: #475569;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cafe-category-tabs button.selected {
+  background: var(--cafe-dark);
+  color: white;
+  border-color: var(--cafe-dark);
+}
+
+/* Menu item cards */
+
+.cafe-billing-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(155px, 100%), 1fr)
+  );
+  gap: 14px;
+}
+
+.cafe-billing-menu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 15px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: all 0.2s ease;
+}
+
+.cafe-billing-menu-card:hover {
+  border-color: var(--cafe-primary);
+  background: #fffbf6;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px #543c2c12;
+}
+
+.cafe-billing-item-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  background: var(--cafe-light);
+  color: var(--cafe-primary);
+}
+
+.cafe-billing-menu-card strong {
+  color: var(--cafe-dark);
+  font-size: 15px;
+}
+
+.cafe-billing-menu-card small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.cafe-item-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  color: var(--cafe-dark);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cafe-item-price svg {
+  padding: 5px;
+  box-sizing: content-box;
+  border-radius: 8px;
+  background: var(--cafe-light);
+  color: var(--cafe-primary);
+}
+
+/* Empty cart */
+
+.cafe-billing-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px 15px;
+  text-align: center;
+  color: #64748b;
+}
+
+.cafe-billing-empty svg {
+  color: var(--cafe-primary);
+}
+
+.cafe-billing-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Cart items */
+
+.cafe-cart-item {
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fffcf9;
+  overflow-wrap: anywhere;
+}
+
+.cafe-cart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cafe-cart-heading strong {
+  color: var(--cafe-dark);
+  font-size: 15px;
+}
+
+.cafe-cart-item small {
+  color: #64748b;
+}
+
+.cafe-cart-remove {
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border: none;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.cafe-cart-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cafe-cart-bottom > strong {
+  color: var(--cafe-dark);
+}
+
+/* Quantity controls */
+
+.cafe-quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cafe-quantity-control button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #ead8c8;
+  border-radius: 9px;
+  background: white;
+  color: var(--cafe-dark);
+  cursor: pointer;
+}
+
+.cafe-quantity-control button:hover {
+  background: var(--cafe-light);
+  border-color: var(--cafe-primary);
+}
+
+.cafe-quantity-control strong {
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Grand total */
+
+.cafe-billing-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 18px;
+  background: var(--cafe-light);
+  border-radius: 12px;
+  color: var(--cafe-dark);
+}
+
+.cafe-billing-total span {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cafe-billing-total strong {
+  font-size: 27px;
+  overflow-wrap: anywhere;
+}
+
+/* Payment methods */
+
+.cafe-payment-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cafe-payment-options button {
+  padding: 13px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: white;
+  color: var(--cafe-dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cafe-payment-options button.selected {
+  background: var(--cafe-light);
+  border-color: var(--cafe-primary);
+  font-weight: 600;
+}
+
+/* Save order */
+
+.cafe-save-order {
+  width: 100%;
+  padding: 16px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--cafe-dark);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cafe-save-order:hover:not(:disabled) {
+  background: #74533d;
+}
+
+.cafe-save-order:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Status messages */
+
+.cafe-billing-message {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--cafe-light);
+  color: var(--cafe-dark);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Keyboard accessibility */
+
+.cafe-billing button:focus-visible,
+.cafe-billing input:focus-visible,
+.cafe-billing textarea:focus-visible {
+  outline: 2px solid var(--cafe-primary);
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .cafe-billing-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .cafe-billing-heading h1 {
+    font-size: 25px;
+  }
+
+  .cafe-billing-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .cafe-voice-card {
+    padding: 18px;
+  }
+
+  .cafe-billing-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cafe-billing-menu-card {
+    padding: 12px;
+  }
+
+  .cafe-item-price {
+    font-size: 16px;
+  }
+
+  .cafe-billing-total strong {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cafe-billing-menu-card {
+    transition: none;
+  }
+
+  .cafe-billing-menu-card:hover {
+    transform: none;
+  }
+}

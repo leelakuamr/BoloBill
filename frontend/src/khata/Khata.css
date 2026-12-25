@@ -1,0 +1,456 @@
+    .khata-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.khata-heading {
+  margin-bottom: 24px;
+}
+
+.khata-heading h1 {
+  margin: 8px 0;
+  color: #15231f;
+  font-size: 28px;
+}
+
+/* Statistics */
+
+.khata-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.khata-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px #00000005;
+}
+
+.khata-stat svg {
+  color: var(--business-primary, #087f5b);
+}
+
+.khata-stat span {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.khata-stat strong {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+
+.khata-danger {
+  color: #dc2626;
+}
+
+.khata-success {
+  color: #16a34a;
+}
+
+/* Main layout */
+
+.khata-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.khata-panel {
+  min-width: 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+}
+
+.khata-panel h2 {
+  margin: 0 0 18px;
+  font-size: 18px;
+  color: #15231f;
+}
+
+.khata-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Customer search */
+
+.khata-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 18px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  color: #64748b;
+}
+
+.khata-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+}
+
+.khata-search:focus-within {
+  border-color: var(--business-primary, #087f5b);
+}
+
+/* Customer list */
+
+.khata-customer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 650px;
+  overflow-y: auto;
+}
+
+.khata-customer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.khata-customer:hover,
+.khata-customer.selected {
+  background: var(--business-light, #e6fcf5);
+  border-color: var(--business-primary, #087f5b);
+}
+
+.khata-avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--business-light, #e6fcf5);
+  color: var(--business-dark, #064b3b);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.khata-customer-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.khata-customer-info strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #15231f;
+  font-size: 14px;
+}
+
+.khata-customer-info small,
+.khata-customer-balance small {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.khata-customer-balance {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.khata-customer-balance strong {
+  font-size: 14px;
+}
+
+/* Empty state */
+
+.khata-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 25px 12px;
+  text-align: center;
+  color: #64748b;
+}
+
+.khata-empty svg {
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.khata-empty h3 {
+  margin: 8px 0;
+  color: #334155;
+}
+
+.khata-empty p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Customer account summary */
+
+.khata-mobile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.khata-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.khata-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.khata-summary span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.khata-summary strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.khata-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.khata-balance span {
+  font-weight: 600;
+  color: #475569;
+}
+
+.khata-balance strong {
+  font-size: 26px;
+  color: #15231f;
+}
+
+/* Payment form */
+
+.khata-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.khata-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.khata-form input,
+.khata-form select,
+.khata-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #15231f;
+  font: inherit;
+  outline: none;
+}
+
+.khata-form textarea {
+  resize: vertical;
+}
+
+.khata-form input:focus,
+.khata-form select:focus,
+.khata-form textarea:focus {
+  border-color: var(--business-primary, #087f5b);
+  box-shadow: 0 0 0 3px var(--business-light, #e6fcf5);
+}
+
+.khata-full-payment {
+  align-self: flex-start;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--business-light, #e6fcf5);
+  color: var(--business-dark, #064b3b);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.khata-form .primary-button {
+  width: 100%;
+  min-height: 46px;
+}
+
+.khata-message {
+  margin-top: 16px;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  color: #334155;
+  font-size: 14px;
+}
+
+/* Transaction history */
+
+.khata-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.khata-history-heading svg {
+  color: var(--business-primary, #087f5b);
+}
+
+.khata-history-heading h2 {
+  margin: 0;
+}
+
+.khata-transaction {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.khata-transaction:last-child {
+  border-bottom: none;
+}
+
+.khata-transaction > div {
+  min-width: 0;
+}
+
+.khata-transaction strong {
+  font-size: 14px;
+}
+
+.khata-transaction small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.khata-page button:focus-visible {
+  outline: 2px solid var(--business-primary, #087f5b);
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .khata-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .khata-customer-list {
+    max-height: 350px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .khata-heading h1 {
+    font-size: 23px;
+  }
+
+  .khata-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .khata-stat {
+    padding: 15px;
+  }
+
+  .khata-stat strong {
+    font-size: 20px;
+  }
+
+  .khata-stat:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .khata-panel {
+    padding: 16px;
+  }
+
+  .khata-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .khata-balance strong {
+    font-size: 23px;
+  }
+
+  .khata-customer {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .khata-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khata-customer {
+    transition: none;
+  }
+}

@@ -1,0 +1,401 @@
+.service-page {
+  --service-dark: #14213d;
+  --service-gold: #b68d40;
+  --service-light: #f9f4e8;
+  width: 100%;
+  min-width: 0;
+}
+
+.service-heading,
+.service-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.service-page h1 {
+  color: #14213d;
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.service-page h2,
+.service-page h3 {
+  color: #14213d;
+}
+
+.service-add-button,
+.add-service-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #14213d;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Statistics */
+
+.service-stats,
+.service-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.service-stat,
+.service-stat-card {
+  padding: 22px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+}
+
+.service-stat svg,
+.service-stat-card svg {
+  color: #b68d40;
+}
+
+/* Search */
+
+.service-search,
+.service-search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.service-search input,
+.service-search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+}
+
+/* Service cards */
+
+.service-grid,
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(250px, 100%), 1fr)
+  );
+  gap: 18px;
+}
+
+.service-card {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px #14213d08;
+  transition: 0.2s ease;
+}
+
+.service-card:hover {
+  border-color: #b68d40;
+  transform: translateY(-3px);
+}
+
+.service-card-header,
+.service-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.service-icon,
+.service-card-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: #f9f4e8;
+  color: #b68d40;
+  border-radius: 12px;
+}
+
+.service-price {
+  font-size: 26px;
+  font-weight: 700;
+  color: #14213d;
+  margin: 12px 0;
+}
+
+.service-details,
+.service-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: #64748b;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.service-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.service-reward,
+.service-reward-badge,
+.reward-eligible {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f9f4e8;
+  color: #856322;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.service-actions,
+.service-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.service-actions button,
+.service-card-actions button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 9px;
+  cursor: pointer;
+  color: #14213d;
+}
+
+.service-actions button:hover,
+.service-card-actions button:hover {
+  background: #f9f4e8;
+  border-color: #b68d40;
+}
+
+/* Empty state */
+
+.service-empty,
+.service-empty-state {
+  padding: 45px 20px;
+  background: white;
+  border: 1px dashed #dbe2ea;
+  border-radius: 16px;
+  text-align: center;
+  color: #64748b;
+}
+
+.service-empty svg,
+.service-empty-state svg {
+  color: #b68d40;
+}
+
+/* Add and edit service modal */
+
+.service-modal-overlay,
+.service-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #14213d80;
+  padding: 16px;
+}
+
+.service-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 20px;
+  padding: 26px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 60px #00000030;
+}
+
+.service-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.service-modal-header button,
+.service-close-button {
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.service-form,
+.service-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.service-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.service-modal input:not([type="checkbox"]),
+.service-modal textarea,
+.service-modal select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: #f8fafc;
+  font: inherit;
+  outline: none;
+}
+
+.service-modal input:focus,
+.service-modal textarea:focus {
+  border-color: #b68d40;
+  box-shadow: 0 0 0 3px #b68d4020;
+}
+
+.service-modal textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.service-full-width,
+.service-form-full,
+.service-checkbox,
+.service-modal-actions {
+  grid-column: 1 / -1;
+}
+
+.service-modal label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  grid-column: 1 / -1;
+}
+
+.service-modal input[type="checkbox"] {
+  accent-color: #14213d;
+  width: 18px;
+  height: 18px;
+}
+
+.service-modal-actions,
+.service-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  grid-column: 1 / -1;
+}
+
+.service-modal-actions button,
+.service-form-actions button {
+  padding: 12px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.service-save-button,
+.service-submit {
+  background: #14213d;
+  color: white;
+  border: none;
+}
+
+.service-cancel-button,
+.service-cancel {
+  background: white;
+  color: #475569;
+  border: 1px solid #dbe2ea;
+}
+
+.service-message {
+  background: #f9f4e8;
+  color: #14213d;
+  padding: 13px;
+  border-radius: 10px;
+  margin: 16px 0;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+  .service-page h1 {
+    font-size: 25px;
+  }
+
+  .service-heading,
+  .service-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .service-grid,
+  .services-grid,
+  .service-form,
+  .service-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-modal {
+    padding: 18px;
+  }
+
+  .service-card {
+    padding: 18px;
+  }
+
+  .service-stat,
+  .service-stat-card {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card {
+    transition: none;
+  }
+
+  .service-card:hover {
+    transform: none;
+  }
+}
