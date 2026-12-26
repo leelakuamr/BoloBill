@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 
 import {
@@ -23,7 +24,7 @@ import LoyaltyCard from "./LoyaltyCard";
 import "./Rewards.css";
 
 export default function Rewards({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -114,7 +115,7 @@ export default function Rewards({ shop, telugu }) {
 
       <div className="rewards-heading">
 
-        <p className="eyebrow">BOLOBILL LOYALTY</p>
+        <p className="eyebrow">{t("BOLOBILL LOYALTY")}</p>
 
         <h1>
           {t("Loyalty Rewards", "లాయల్టీ రివార్డ్స్")}
@@ -143,7 +144,7 @@ export default function Rewards({ shop, telugu }) {
             {t("CUSTOMER REWARD PROGRAM", "కస్టమర్ రివార్డ్ ప్రోగ్రామ్")}
           </small>
 
-          <h2>{settings.rewardName}</h2>
+          <h2>{settings.rewardType === "discount" ? "₹" + settings.rewardAmount + " " + t("Discount") : t(settings.rewardName)}</h2>
 
           <p>
             {settings.requiredVisits}{" "}

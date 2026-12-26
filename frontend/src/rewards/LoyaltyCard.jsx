@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { Star, Gift, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -15,7 +16,7 @@ export default function LoyaltyCard({
   customer,
   telugu,
 }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const loyalty = getCustomerLoyalty(
     shop.id,
@@ -92,7 +93,7 @@ export default function LoyaltyCard({
 
         <Gift size={22} />
 
-        <strong>{settings.rewardName}</strong>
+        <strong>{settings.rewardType === "discount" ? "₹" + settings.rewardAmount + " " + t("Discount") : t(settings.rewardName)}</strong>
 
       </div>
 
@@ -153,7 +154,7 @@ export default function LoyaltyCard({
       <div
         className="loyalty-progress-track"
         role="progressbar"
-        aria-label="Loyalty progress"
+        aria-label={t("Loyalty progress")}
         aria-valuemin={0}
         aria-valuemax={requiredVisits}
         aria-valuenow={loyalty.stars}
@@ -210,7 +211,7 @@ export default function LoyaltyCard({
               <Gift size={20} />
 
               <div>
-                <strong>{coupon.name}</strong>
+                <strong>{t(coupon.name)}</strong>
 
                 <small>
                   {coupon.minimumRedemptionAmount > 0

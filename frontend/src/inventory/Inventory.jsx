@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
   Package,
@@ -25,7 +26,7 @@ const money = (value) =>
   })}`;
 
 export default function Inventory({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [products, setProducts] = useState(
     () => getInventory(shop.id)
@@ -215,7 +216,7 @@ export default function Inventory({ shop, telugu }) {
   return (
     <div className="inventory-page">
       <div className="inventory-heading">
-        <p className="eyebrow">STOCK MANAGEMENT</p>
+        <p className="eyebrow">{t("STOCK MANAGEMENT")}</p>
 
         <h1>
           {t("Inventory Management", "స్టాక్ నిర్వహణ")}
@@ -308,7 +309,7 @@ export default function Inventory({ shop, telugu }) {
                         </strong>
 
                         <small>
-                          {product.category}
+                          {t(product.category)}
                         </small>
 
                         {product.supplier && (
@@ -526,7 +527,7 @@ export default function Inventory({ shop, telugu }) {
               {[...movements].reverse().map((item) => (
                 <tr key={item.id}>
                   <td>{item.productName}</td>
-                  <td>{item.type}</td>
+                  <td>{t(item.type)}</td>
 
                   <td>
                     {item.oldStock} {item.unit}

@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState, useRef } from "react";
 import { registerCustomerFromBill } from "../customers/customerData";
 import { awardLoyaltyStar, calculateRewardDiscount, redeemLoyaltyCoupon } from "../rewards/loyaltyEngine";
@@ -64,7 +65,7 @@ function prepareIngredientSale(shopId, items, billId, customer, date) {
 }
 
 export default function CafeBilling({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [menuItems] = useState(() =>
     getMenuItems(shop.id).filter(
@@ -262,7 +263,7 @@ export default function CafeBilling({ shop, telugu }) {
         const credit = validateCreditLimit(shop.id, mobile.trim(), total);
         if (!credit.allowed) {
           setMessage(credit.availableCredit !== undefined
-            ? t(`Credit limit exceeded. Available credit: ₹${credit.availableCredit.toFixed(2)}`, `అప్పు పరిమితి దాటింది. అందుబాటులో ఉన్న అప్పు: ₹${credit.availableCredit.toFixed(2)}`)
+            ? `${t("Credit limit exceeded. Available credit")} — ₹${credit.availableCredit.toFixed(2)}`
             : t(credit.message, "అప్పు మొత్తం సరైనది కాదు."));
           return;
         }
@@ -316,8 +317,7 @@ export default function CafeBilling({ shop, telugu }) {
       setItems([]); setCustomer(""); setMobile(""); setTableNumber("");
       setNotes(""); setPayment("Cash"); setSelectedCouponId(null);
       setBillId(nextBillId); setVisitId(nextVisitId);
-      setMessage(t(`Order saved! Total: ₹${total}${customerWarning ? " (Customer registration failed.)" : ""}`,
-        `ఆర్డర్ సేవ్ అయింది! మొత్తం: ₹${total}${customerWarning ? " (కస్టమర్ నమోదు విఫలమైంది.)" : ""}`));
+      setMessage([t("Order saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
       let rollbackFailed = false;
@@ -337,7 +337,7 @@ export default function CafeBilling({ shop, telugu }) {
     <div className="cafe-billing">
 
       <div className="cafe-billing-heading">
-        <p className="eyebrow">CAFE WORKSPACE</p>
+        <p className="eyebrow">{t("CAFE WORKSPACE")}</p>
 
         <h1>{t("New Order", "కొత్త ఆర్డర్")}</h1>
 
@@ -418,7 +418,7 @@ export default function CafeBilling({ shop, telugu }) {
                   onChange={(e) =>
                     setTableNumber(e.target.value)
                   }
-                  placeholder="Table 01"
+                  placeholder={t("Table 01")}
                 />
               </label>
             )}
@@ -492,7 +492,7 @@ export default function CafeBilling({ shop, telugu }) {
                       : item.name}
                   </strong>
 
-                  <small>{item.category}</small>
+                  <small>{t(item.category)}</small>
 
                   <div className="cafe-item-price">
                     ₹{item.price.toFixed(2)}
@@ -550,7 +550,7 @@ export default function CafeBilling({ shop, telugu }) {
                   <button
                     className="cafe-cart-remove"
                     onClick={() => removeItem(item.id)}
-                    aria-label={`Remove ${item.name}`}
+                    aria-label={`${t("Remove")} ${item.name}`}
                   >
                     <Trash2 size={17} />
                   </button>
@@ -567,7 +567,7 @@ export default function CafeBilling({ shop, telugu }) {
                       onClick={() =>
                         changeQuantity(item.id, -1)
                       }
-                      aria-label="Decrease quantity"
+                      aria-label={t("Decrease quantity")}
                     >
                       <Minus size={16} />
                     </button>
@@ -578,7 +578,7 @@ export default function CafeBilling({ shop, telugu }) {
                       onClick={() =>
                         changeQuantity(item.id, 1)
                       }
-                      aria-label="Increase quantity"
+                      aria-label={t("Increase quantity")}
                     >
                       <Plus size={16} />
                     </button>
@@ -670,7 +670,7 @@ export default function CafeBilling({ shop, telugu }) {
                     }
                     onClick={() => setPayment(method)}
                   >
-                    {telugu ? { Cash: "నగదు", UPI: "UPI", Card: "కార్డు", Credit: "ఖాతా" }[method] : method}
+                    {t(method)}
                   </button>
                 )
               )}

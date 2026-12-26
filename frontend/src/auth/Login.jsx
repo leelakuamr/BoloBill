@@ -1,3 +1,5 @@
+import LanguageSelector from "../LanguageSelector";
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
   Mic,
@@ -16,15 +18,13 @@ function Login({ business, onLogin, onRegister, onBack }) {
   const [otpSent, setOtpSent] = useState(false);
   const [error, setError] = useState("");
 
-  const [telugu, setTelugu] = useState(
-    localStorage.getItem("bolobill_language") === "te"
-  );
+  
 
   const config = businesses.find(
     (item) => item.id === business
   );
 
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   function sendOtp() {
     if (!/^[6-9]\d{9}$/.test(mobile)) {
@@ -67,18 +67,7 @@ function Login({ business, onLogin, onRegister, onBack }) {
         {t("Change Business", "వ్యాపారం మార్చండి")}
       </button>
 
-      <button
-        className="login-language"
-        onClick={() => {
-          localStorage.setItem(
-            "bolobill_language",
-            telugu ? "en" : "te"
-          );
-          setTelugu(!telugu);
-        }}
-      >
-        {telugu ? "English" : "తెలుగు"}
-      </button>
+      <LanguageSelector className="login-language" />
 
       <div className="login-card">
         <div className="login-logo">
@@ -88,7 +77,7 @@ function Login({ business, onLogin, onRegister, onBack }) {
         <h1>BoloBill AI</h1>
 
         <span className="login-business">
-          {telugu ? config?.telugu : config?.name}
+          {t(config?.name, config?.telugu)}
         </span>
 
         <h2>
@@ -139,7 +128,7 @@ function Login({ business, onLogin, onRegister, onBack }) {
             />
 
             <p className="demo-notice">
-              Demo OTP: 123456
+              {t("Demo OTP", "డెమో OTP")}: 123456
             </p>
 
             <button
@@ -178,7 +167,7 @@ function Login({ business, onLogin, onRegister, onBack }) {
         </button>
 
         <p className="demo-notice">
-          Google login — coming soon
+          {t("Google login — coming soon", "Google లాగిన్ త్వరలో వస్తుంది")}
         </p>
 
         <p className="register-link">

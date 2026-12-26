@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { Gift, CheckCircle, X } from "lucide-react";
 
 import {
@@ -18,7 +19,7 @@ export default function RewardSelector({
   selectedCouponId,
   onSelect,
 }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
     return null;
@@ -87,7 +88,7 @@ export default function RewardSelector({
 
             <div className="reward-option-info">
 
-              <strong>{coupon.name}</strong>
+              <strong>{t(coupon.name)}</strong>
 
               {coupon.minimumRedemptionAmount > 0 && (
                 <small>
@@ -105,7 +106,7 @@ export default function RewardSelector({
                 </span>
               ) : (
                 <span className="reward-ineligible">
-                  {reward.reason}
+                  {t(reward.reason)}
                 </span>
               )}
 

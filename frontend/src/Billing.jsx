@@ -1,3 +1,4 @@
+import { useLabels } from "./useLabels";
 import VoiceInput from "./VoiceInput";
 import { useState, useRef } from "react";
 import { getProducts, saveProducts } from "./products/productData";
@@ -15,7 +16,7 @@ import RewardSelector from "./rewards/RewardSelector";
 const money = (value) => `₹${value.toFixed(2)}`;
 
 function Billing({ telugu, shop }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 const [products, setProducts] = useState(() =>
     getProducts(shop.id).filter(
     (product) => !product.archived
@@ -162,10 +163,7 @@ function changePriceType(type) {
 
   if (convertedQuantity > availableStock + 0.000000001) {
     setMessage(
-      t(
-        `Insufficient stock. Available: ${availableStock} ${selectedProduct.unit}`,
-        `తగినంత స్టాక్ లేదు: ${availableStock} ${selectedProduct.unit}`
-      )
+      `${t("Insufficient stock. Available")} — ${availableStock} ${selectedProduct.unit}`
     );
     return;
   }
@@ -265,10 +263,7 @@ setMessage("");
         if (!credit.allowed) {
           setMessage(
             credit.availableCredit !== undefined
-              ? t(
-                  `Credit limit exceeded. Available credit: ${money(credit.availableCredit)}.`,
-                  `అప్పు పరిమితి దాటింది. అందుబాటులో ఉన్న అప్పు: ${money(credit.availableCredit)}.`
-                )
+              ? `${t("Credit limit exceeded. Available credit")} — ${money(credit.availableCredit)}.`
               : t(credit.message, "సరైన అప్పు మొత్తం నమోదు చేయండి.")
           );
           return;
@@ -330,8 +325,7 @@ setMessage("");
       setName(""); setQuantity(""); setRate(""); setUnit("kg");
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setBillId(nextBillId); setVisitId(nextVisitId);
-      setMessage(t(`Bill saved! Total: ₹${total}${customerWarning ? " (Customer registration failed.)" : ""}`,
-        `బిల్లు సేవ్ అయింది! మొత్తం: ₹${total}${customerWarning ? " (కస్టమర్ నమోదు విఫలమైంది.)" : ""}`));
+      setMessage([t("Bill saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
       let rollbackFailed = false;
@@ -351,7 +345,7 @@ setMessage("");
     <div className="billing-page">
 
       <div className="billing-heading">
-        <p className="eyebrow">SMART BILLING</p>
+        <p className="eyebrow">{t("SMART BILLING")}</p>
         <h1>{t("Create New Bill", "కొత్త బిల్లు")}</h1>
         <p className="muted">
           {t(
@@ -585,7 +579,7 @@ onChange={(e) => {
                     <button
                       className="remove-item"
                       onClick={() => removeItem(item.id)}
-                      aria-label={`Remove ${item.name}`}
+                      aria-label={`${t("Remove")} ${item.name}`}
                     >
                       ×
                     </button>
@@ -661,14 +655,7 @@ onChange={(e) => {
                   {method === "UPI" && "▣ "}
                   {method === "Credit" && "▤ "}
 
-                  {telugu
-                    ? {
-                        Cash: "నగదు",
-                        UPI: "UPI",
-                        Card: "కార్డు",
-                        Credit: "ఖాతా",
-                      }[method]
-                    : method}
+                  {t(method)}
                 </button>
               ))}
 

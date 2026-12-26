@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
   Package,
@@ -21,7 +22,7 @@ import {
 import "./Products.css";
 
 export default function Products({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [products, setProducts] = useState(
     () => getProducts(shop.id)
@@ -187,7 +188,7 @@ export default function Products({ shop, telugu }) {
     <div className="products-page">
       <div className="products-heading">
         <div>
-          <p className="eyebrow">PRODUCT MANAGEMENT</p>
+          <p className="eyebrow">{t("PRODUCT MANAGEMENT")}</p>
 
           <h1>{t("Products", "వస్తువులు")}</h1>
 
@@ -269,7 +270,7 @@ export default function Products({ shop, telugu }) {
           </option>
 
           {productCategories.map((item) => (
-            <option key={item}>{item}</option>
+            <option key={item} value={item}>{t(item)}</option>
           ))}
         </select>
       </div>
@@ -327,7 +328,7 @@ export default function Products({ shop, telugu }) {
                   : product.name}
               </h3>
 
-              <p>{product.category}</p>
+              <p>{t(product.category)}</p>
 
               <div className="product-price">
                 ₹{product.retailPrice}/{product.unit}
@@ -389,7 +390,7 @@ export default function Products({ shop, telugu }) {
 
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t("Close")}
                 onClick={() => setShowForm(false)}
               >
                 <X size={22} />
@@ -427,7 +428,7 @@ export default function Products({ shop, telugu }) {
                     onChange={updateField}
                   >
                     {productCategories.map((item) => (
-                      <option key={item}>{item}</option>
+                      <option key={item} value={item}>{t(item)}</option>
                     ))}
                   </select>
                 </label>
@@ -441,7 +442,7 @@ export default function Products({ shop, telugu }) {
                     onChange={updateField}
                   >
                     {productUnits.map((item) => (
-                      <option key={item}>{item}</option>
+                      <option key={item} value={item}>{t(item)}</option>
                     ))}
                   </select>
                 </label>

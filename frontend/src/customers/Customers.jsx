@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 
 import {
@@ -23,7 +24,7 @@ import {
 import "./Customers.css";
 
 export default function Customers({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [customers, setCustomers] = useState(() =>
     getCustomers(shop.id)
@@ -186,10 +187,7 @@ export default function Customers({ shop, telugu }) {
 
   function archiveCustomer(customer) {
     const confirmed = window.confirm(
-      t(
-        `Archive ${customer.name}?`,
-        `${customer.name} వివరాలను ఆర్కైవ్ చేయాలా?`
-      )
+      `${t("Archive", "ఆర్కైవ్")} ${customer.name}?`
     );
 
     if (!confirmed) return;
@@ -230,7 +228,7 @@ export default function Customers({ shop, telugu }) {
 
       <div className="customers-heading">
         <div>
-          <p className="eyebrow">CUSTOMER MANAGEMENT</p>
+          <p className="eyebrow">{t("CUSTOMER MANAGEMENT")}</p>
 
           <h1>{t("Customers", "కస్టమర్లు")}</h1>
 
@@ -425,7 +423,7 @@ export default function Customers({ shop, telugu }) {
                 <button
                   className="customer-archive-button"
                   onClick={() => archiveCustomer(customer)}
-                  aria-label={`Archive ${customer.name}`}
+                  aria-label={`${t("Archive")} ${customer.name}`}
                 >
                   <Archive size={16} />
                 </button>
@@ -463,7 +461,7 @@ export default function Customers({ shop, telugu }) {
                   setShowForm(false);
                   setMessage("");
                 }}
-                aria-label="Close"
+                aria-label={t("Close")}
               >
                 <X size={22} />
               </button>
@@ -626,7 +624,7 @@ export default function Customers({ shop, telugu }) {
 
               <button
                 onClick={() => setSelectedCustomer(null)}
-                aria-label="Close history"
+                aria-label={t("Close history")}
               >
                 <X size={22} />
               </button>
@@ -673,7 +671,7 @@ export default function Customers({ shop, telugu }) {
                           {formatDate(bill.date)}
                         </strong>
 
-                        <p>{bill.payment}</p>
+                        <p>{t(bill.payment)}</p>
                       </div>
 
                       <strong>

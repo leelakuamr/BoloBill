@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 
 import {
@@ -23,7 +24,7 @@ import { getIngredients, ingredientUnits, convertIngredientQuantity } from "./ca
 import "./CafeMenu.css";
 
 export default function CafeMenu({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [items, setItems] = useState(() =>
     getMenuItems(shop.id)
@@ -44,10 +45,10 @@ export default function CafeMenu({ shop, telugu }) {
   function recipeCost(rows, stock = ingredients) {
     return rows.reduce((sum, row) => {
       const ingredient = stock.find(i => i.id === row.ingredientId);
-      if (!ingredient || !(Number(row.quantity) > 0)) throw new Error("Select an active ingredient and positive quantity.");
+      if (!ingredient || !(Number(row.quantity) > 0)) throw new Error(t("Select an active ingredient and positive quantity."));
       const quantity = convertIngredientQuantity(row.quantity, row.unit, ingredient.unit);
       const cost = Number(ingredient.costPrice);
-      if (!Number.isFinite(cost) || cost < 0 || quantity <= 0) throw new Error("Invalid ingredient cost or quantity.");
+      if (!Number.isFinite(cost) || cost < 0 || quantity <= 0) throw new Error(t("Invalid ingredient cost or quantity."));
       return sum + quantity * cost;
     }, 0);
   }
@@ -68,11 +69,11 @@ export default function CafeMenu({ shop, telugu }) {
     try {
       const latest = getMenuItems(shop.id);
       const target = latest.find(item => item.id === recipeItem.id && !item.archived);
-      if (!target) throw new Error("Menu item no longer exists.");
+      if (!target) throw new Error(t("Menu item no longer exists."));
       const stock = getIngredients(shop.id).filter(item => !item.archived);
-      if (new Set(recipeRows.map(row => row.ingredientId)).size !== recipeRows.length) throw new Error("Use each ingredient only once.");
+      if (new Set(recipeRows.map(row => row.ingredientId)).size !== recipeRows.length) throw new Error(t("Use each ingredient only once."));
       const cost = recipeCost(recipeRows, stock);
-      if (!Number.isFinite(cost)) throw new Error("Invalid recipe cost.");
+      if (!Number.isFinite(cost)) throw new Error(t("Invalid recipe cost."));
       const recipe = recipeRows.map(({ingredientId, quantity, unit}) => ({ingredientId, quantity: Number(quantity), unit}));
       const updated = latest.map(item => item.id === target.id ? { ...item, recipe, updatedAt: new Date().toISOString() } : item);
       saveMenuItems(shop.id, updated);
@@ -282,7 +283,7 @@ export default function CafeMenu({ shop, telugu }) {
       <div className="cafe-menu-heading">
 
         <div>
-          <p className="eyebrow">CAFE WORKSPACE</p>
+          <p className="eyebrow">{t("CAFE WORKSPACE")}</p>
 
           <h1>
             {t("Menu Management", "మెనూ నిర్వహణ")}
@@ -377,9 +378,7 @@ export default function CafeMenu({ shop, telugu }) {
           </option>
 
           {cafeCategories.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
+            <option key={item} value={item}>{t(item)}</option>
           ))}
         </select>
 
@@ -457,7 +456,7 @@ export default function CafeMenu({ shop, telugu }) {
             </h3>
 
             <p className="cafe-category">
-              {item.category}
+              {t(item.category)}
             </p>
 
             <div className="cafe-menu-price">
@@ -537,7 +536,7 @@ export default function CafeMenu({ shop, telugu }) {
           <section className="cafe-modal" role="dialog" aria-modal="true" aria-labelledby="recipe-title" style={{maxHeight:"90vh",overflowY:"auto"}}>
             <div className="cafe-modal-header">
               <h2 id="recipe-title">{t("Recipe", "రెసిపీ")}: {recipeItem.name}</h2>
-              <button type="button" aria-label="Close" onClick={() => setRecipeItem(null)}><X size={22}/></button>
+              <button type="button" aria-label={t("Close")} onClick={() => setRecipeItem(null)}><X size={22}/></button>
             </div>
             <form className="cafe-menu-form" onSubmit={saveRecipe}>
               <p className="cafe-form-full muted">{t("Enter ingredients for one serving. Ingredient cost excludes labour and overhead.", "ఒక సర్వింగ్ కోసం పదార్థాలు నమోదు చేయండి.")}</p>
@@ -552,7 +551,7 @@ export default function CafeMenu({ shop, telugu }) {
                     </select>
                   </label>
                   <label>{t("Quantity", "పరిమాణం")}<input required type="number" min="0.000001" step="any" value={row.quantity} onChange={e => updateRecipeRow(row.rowId,{quantity:e.target.value})}/></label>
-                  <label>{t("Unit", "యూనిట్")}<select value={row.unit} onChange={e => updateRecipeRow(row.rowId,{unit:e.target.value})}>{ingredientUnits.map(unit => <option key={unit}>{unit}</option>)}</select></label>
+                  <label>{t("Unit", "యూనిట్")}<select value={row.unit} onChange={e => updateRecipeRow(row.rowId,{unit:e.target.value})}>{ingredientUnits.map(unit => <option key={unit} value={unit}>{t(unit)}</option>)}</select></label>
                   <button type="button" className="cafe-cancel-button" onClick={() => setRecipeRows(rows => rows.filter(r => r.rowId !== row.rowId))}>{t("Remove ingredient", "పదార్థం తొలగించండి")}</button>
                 </div>
               ))}
@@ -589,7 +588,7 @@ export default function CafeMenu({ shop, telugu }) {
 
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t("Close")}
                 onClick={() => setShowForm(false)}
               >
                 <X size={22} />
@@ -618,7 +617,7 @@ export default function CafeMenu({ shop, telugu }) {
                   name="name"
                   value={form.name}
                   onChange={updateField}
-                  placeholder="Mango Juice"
+                  placeholder={t("Mango Juice")}
                   required
                 />
               </label>
@@ -643,9 +642,7 @@ export default function CafeMenu({ shop, telugu }) {
                   onChange={updateField}
                 >
                   {cafeCategories.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
+                    <option key={item} value={item}>{t(item)}</option>
                   ))}
                 </select>
               </label>

@@ -1,8 +1,9 @@
+import { useLabels } from "./useLabels";
 import { useState } from "react";
 import "./App.css";
 
 function Sales({ telugu, shop }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [search, setSearch] = useState("");
 
@@ -77,7 +78,7 @@ function Sales({ telugu, shop }) {
                       {new Date(bill.date).toLocaleString("en-IN")}
                     </p>
 
-                    <span>{bill.payment}</span>
+                    <span>{t(bill.payment)}</span>
                   </div>
 
                   <strong>₹{bill.total}</strong>

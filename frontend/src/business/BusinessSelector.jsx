@@ -1,3 +1,5 @@
+import LanguageSelector from "../LanguageSelector";
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
   Store,
@@ -11,7 +13,6 @@ import {
   Pill,
   Cake,
   Briefcase,
-  Globe,
   Lock,
 } from "lucide-react";
 
@@ -32,11 +33,9 @@ const icons = {
 function BusinessSelector({ onContinue }) {
   const [selected, setSelected] = useState(null);
 
-  const [telugu, setTelugu] = useState(
-    localStorage.getItem("bolobill_language") === "te"
-  );
+  
 
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const descriptions = {
     kirana: "కిరాణా మరియు జనరల్ స్టోర్స్",
@@ -44,13 +43,7 @@ function BusinessSelector({ onContinue }) {
     cafe: "కాఫీ, జ్యూస్ మరియు స్నాక్స్",
   };
 
-  function changeLanguage() {
-    localStorage.setItem(
-      "bolobill_language",
-      telugu ? "en" : "te"
-    );
-    setTelugu(!telugu);
-  }
+
 
   function handleContinue() {
     if (!selected) return;
@@ -76,17 +69,11 @@ function BusinessSelector({ onContinue }) {
               BoloBill <span>AI</span>
             </h2>
 
-            <p>Speak. Calculate. Verify. Bill.</p>
+            <p>{t("Speak. Calculate. Verify. Bill.")}</p>
           </div>
         </div>
 
-        <button
-          className="selector-language"
-          onClick={changeLanguage}
-        >
-          <Globe size={18} />
-          {telugu ? "English" : "తెలుగు"}
-        </button>
+        <LanguageSelector className="selector-language" />
       </header>
 
       <main className="selector-main">
@@ -145,27 +132,21 @@ function BusinessSelector({ onContinue }) {
 
                   <div className="business-info">
                     <h2>
-                      {telugu
-                        ? business.telugu
-                        : business.name}
+                      {t(business.name, business.telugu)}
                     </h2>
 
                     <p>
-                      {telugu
-                        ? descriptions[business.id]
-                        : business.description}
+                      {t(business.description, descriptions[business.id])}
                     </p>
 
                     <span className="business-reward">
                       {t("12 visits", "12 సందర్శనలు")}
                       {" = "}
-                      {telugu
-                        ? {
+                      {t(business.reward, {
                             kirana: "₹100 తగ్గింపు",
                             barber: "ఉచిత హెయిర్‌కట్",
                             cafe: "ఉచిత జ్యూస్",
-                          }[business.id]
-                        : business.reward}
+                          }[business.id])}
                     </span>
                   </div>
                 </button>
@@ -204,9 +185,7 @@ function BusinessSelector({ onContinue }) {
                     <Icon size={25} />
 
                     <span>
-                      {telugu
-                        ? business.telugu
-                        : business.name}
+                      {t(business.name, business.telugu)}
                     </span>
 
                     <Lock size={13} />
@@ -218,7 +197,7 @@ function BusinessSelector({ onContinue }) {
       </main>
 
       <footer className="selector-footer">
-        BoloBill AI · Built for Indian Businesses
+        BoloBill AI · {t("Built for Indian Businesses", "భారతీయ వ్యాపారాల కోసం")}
       </footer>
     </div>
   );

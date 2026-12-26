@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import { Gift, Save, RotateCcw } from "lucide-react";
 
@@ -10,7 +11,7 @@ import {
 import "./RewardSettings.css";
 
 export default function RewardSettings({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [form, setForm] = useState(
     () => getRewardSettings(shop)
@@ -251,15 +252,12 @@ export default function RewardSettings({ shop, telugu }) {
           <div>
             <h3>
               {shop.businessType === "kirana"
-                ? `₹${form.rewardAmount} Discount`
-                : form.rewardName}
+                ? `₹${form.rewardAmount} ${t("Discount")}`
+                : t(form.rewardName)}
             </h3>
 
             <p>
-              {t(
-                `Unlock after ${form.requiredVisits} eligible paid visits.`,
-                `${form.requiredVisits} సందర్శనల తర్వాత రివార్డ్ పొందండి.`
-              )}
+              {form.requiredVisits + " " + t("eligible paid visits unlock a reward.")}
             </p>
 
             {shop.businessType === "barber" && (

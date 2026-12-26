@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "./LanguageSelector";
+import "./dashboardTranslations";
 import { businesses } from "./business/businessConfig";
 import { businessMenus } from "./business/businessMenus";
 import Billing from "./Billing";
@@ -12,6 +15,7 @@ import CafeDashboard from "./cafe/CafeDashboard";
 import Products from "./products/Products";
 import ServiceManagement from "./services/ServiceManagement";
 import BarberBilling from "./barber/BarberBilling";
+import TableManagement from "./cafe/TableManagement";
 import CafeMenu from "./cafe/CafeMenu";
 import CafeBilling from "./cafe/CafeBilling";
 import Customers from "./customers/Customers";
@@ -43,11 +47,9 @@ function App() {
 
   const [active, setActive] = useState("Dashboard");
 
-  const [telugu, setTelugu] = useState(
-    localStorage.getItem("bolobill_language") === "te"
-  );
-
-  const t = (en, te) => (telugu ? te : en);
+  const { t: translate, i18n } = useTranslation();
+  const telugu = i18n.resolvedLanguage === "te";
+  const t = (en, te) => translate(en, { keySeparator: false, defaultValue: telugu ? te : en });
   const menu =
   businessMenus[business] || businessMenus.kirana;
 
@@ -131,9 +133,8 @@ function openShop(selectedShop) {
   setBusiness(selectedShop.businessType);
   setShop(selectedShop);
 
-  setTelugu(
-    localStorage.getItem("bolobill_language") === "te"
-  );
+  const savedLanguage = localStorage.getItem("bolobill_language") || "en";
+  if (savedLanguage !== i18n.language) i18n.changeLanguage(savedLanguage);
 }
 
 if (!business) {
@@ -201,11 +202,11 @@ return (
           <div className="brand-icon">B</div>
           <div>
             <h2>BoloBill<span> AI</span></h2>
-            <small>Smart Voice Billing</small>
+            <small>{t("Smart Voice Billing", "స్మార్ట్ వాయిస్ బిల్లింగ్")}</small>
           </div>
         </div>
 
-        <p className="menu-label">WORKSPACE</p>
+        <p className="menu-label">{t("WORKSPACE", "వర్క్‌స్పేస్")}</p>
 
         <nav className="navigation">
           {menu.map((item) => (
@@ -216,7 +217,7 @@ return (
               aria-current={active === item.name ? "page" : undefined}
             >
               <span className="nav-icon">{item.icon}</span>
-              <span>{telugu ? item.te : item.name}</span>
+              <span>{t(item.name, item.te)}</span>
             </button>
           ))}
         </nav>
@@ -251,18 +252,7 @@ return (
           </div>
 
           <div className="header-actions">
-            <button
-              className="language-button"
-            onClick={() => {
-  localStorage.setItem(
-    "bolobill_language",
-    telugu ? "en" : "te"
-  );
-  setTelugu(!telugu);
-}}
-            >
-              {telugu ? "English" : "తెలుగు"}
-            </button>
+            <LanguageSelector />
             <div className="avatar">S</div>
           </div>
         </header>
@@ -290,7 +280,7 @@ return (
               <section className="welcome">
                 <div>
                   <p className="eyebrow">
-                    YOUR SMART BILLING PARTNER
+                    {t("YOUR SMART BILLING PARTNER", "మీ స్మార్ట్ బిల్లింగ్ భాగస్వామి")}
                   </p>
                   <h1>
                     {t("Welcome", "నమస్కారం")}, {shop.ownerName}!
@@ -314,7 +304,7 @@ return (
               <section className="voice-card">
                 <div className="voice-content">
                   <span className="ai-label">
-                    AI POWERED BILLING
+                    {t("AI POWERED BILLING", "ఏఐ బిల్లింగ్")}
                   </span>
 
                   <h2>
@@ -382,7 +372,7 @@ return (
                     onClick={() => setActive(item.name)}
                   >
                     <span className="quick-icon">{item.icon}</span>
-                    <strong>{telugu ? item.te : item.name}</strong>
+                    <strong>{t(item.name, item.te)}</strong>
                     <span className="arrow">→</span>
                   </button>
                 ))}
@@ -424,6 +414,8 @@ return (
     shop={shop}
     telugu={telugu}
   />
+) : active === "Table Management" && business === "cafe" ? (
+  <TableManagement key={shop.id} shop={shop} telugu={telugu} />
 ) : active === "Menu Management" && business === "cafe" ? (
   <CafeMenu
     key={shop.id}
@@ -463,9 +455,7 @@ return (
 ) : (
   <section className="feature-page">
               <h1>
-                {telugu
-                  ? menu.find((item) => item.name === active)?.te
-                  : active}
+                {t(active, menu.find((item) => item.name === active)?.te || active)}
               </h1>
 
               <p>
@@ -485,7 +475,7 @@ return (
           )}
 
           <footer className="footer">
-            BoloBill AI · Speak. Calculate. Verify. Bill.
+            BoloBill AI · {t("Speak. Calculate. Verify. Bill.", "మాట్లాడండి. బిల్లు పొందండి.")}
           </footer>
         </div>
       </main>

@@ -1,9 +1,10 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import { Armchair, Plus, Search, Pencil, Archive, Users, X } from "lucide-react";
 import { emptyTable, tableStatuses, getTables, saveTables, updateTableStatus } from "./cafeTableData";
 
 export default function TableManagement({ shop, telugu }) {
-  const t = (en, te) => telugu ? te : en;
+  const t = useLabels();
   const [tables, setTables] = useState(() => getTables(shop.id));
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
@@ -59,7 +60,7 @@ export default function TableManagement({ shop, telugu }) {
   return (
     <div className="table-management-page">
       <header className="table-management-heading">
-        <div><p className="eyebrow">CAFE WORKSPACE</p><h1>{t("Table Management","టేబుల్ నిర్వహణ")}</h1><p className="muted">{t("Manage seating and table availability.","సీట్లు మరియు టేబుల్ లభ్యతను నిర్వహించండి.")}</p></div>
+        <div><p className="eyebrow">{t("CAFE WORKSPACE")}</p><h1>{t("Table Management","టేబుల్ నిర్వహణ")}</h1><p className="muted">{t("Manage seating and table availability.","సీట్లు మరియు టేబుల్ లభ్యతను నిర్వహించండి.")}</p></div>
         <button className="primary-button" onClick={() => openForm()}><Plus size={18}/> {t("Add Table","టేబుల్ జోడించండి")}</button>
       </header>
       <div className="table-management-stats">
@@ -86,7 +87,7 @@ export default function TableManagement({ shop, telugu }) {
         <header><h2 id="table-form-title">{editingId ? t("Edit Table","టేబుల్ మార్చండి") : t("Add Table","టేబుల్ జోడించండి")}</h2><button type="button" aria-label={t("Close","మూసివేయండి")} onClick={() => {setForm(null);notify("");}}><X size={20}/></button></header>
         {message && <p role={error ? "alert" : "status"}>{message}</p>}
         <form onSubmit={submit}>
-          <label>{t("Table Name","టేబుల్ పేరు")}<input required maxLength={60} value={form.name} placeholder="Table 01" onChange={event => setForm({...form,name:event.target.value})}/></label>
+          <label>{t("Table Name","టేబుల్ పేరు")}<input required maxLength={60} value={form.name} placeholder={t("Table 01")} onChange={event => setForm({...form,name:event.target.value})}/></label>
           <label>{t("Seating Capacity","సీట్ల సంఖ్య")}<input required type="number" min="1" max="100" step="1" value={form.capacity} onChange={event => setForm({...form,capacity:event.target.value})}/></label>
           <button type="submit" className="primary-button">{t("Save Table","టేబుల్ సేవ్ చేయండి")}</button>
         </form>

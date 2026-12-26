@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState, useRef } from "react";
 import { registerCustomerFromBill } from "../customers/customerData";
 import { awardLoyaltyStar, calculateRewardDiscount, redeemLoyaltyCoupon } from "../rewards/loyaltyEngine";
@@ -16,7 +17,7 @@ import { getServices } from "../services/serviceData";
 import "./BarberBilling.css";
 
 export default function BarberBilling({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [services] = useState(() =>
     getServices(shop.id).filter(
@@ -178,7 +179,7 @@ export default function BarberBilling({ shop, telugu }) {
         if (!credit.allowed) {
           const available = credit.availableCredit;
           setMessage(Number.isFinite(available)
-            ? t(`Credit limit exceeded. Available credit: ₹${available.toFixed(2)}`, `అప్పు పరిమితి దాటింది. అందుబాటులో ఉన్న అప్పు: ₹${available.toFixed(2)}`)
+            ? `${t("Credit limit exceeded. Available credit")} — ₹${available.toFixed(2)}`
             : t(credit.message, "సరైన అప్పు మొత్తం నమోదు చేయండి."));
           return;
         }
@@ -212,8 +213,7 @@ export default function BarberBilling({ shop, telugu }) {
       catch (error) { customerWarning = true; console.error(error); }
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setBillId(nextBillId); setVisitId(nextVisitId);
-      setMessage(t(`Bill saved! Total: ₹${total}${customerWarning ? " (Customer registration failed.)" : ""}`,
-        `బిల్లు సేవ్ అయింది! మొత్తం: ₹${total}${customerWarning ? " (కస్టమర్ నమోదు విఫలమైంది.)" : ""}`));
+      setMessage([t("Bill saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
       let rollbackFailed = false;
@@ -233,7 +233,7 @@ export default function BarberBilling({ shop, telugu }) {
     <div className="barber-billing">
 
       <div className="barber-billing-heading">
-        <p className="eyebrow">BARBER BILLING</p>
+        <p className="eyebrow">{t("BARBER BILLING")}</p>
 
         <h1>
           {t("Create New Bill", "కొత్త బిల్లు")}
@@ -397,7 +397,7 @@ export default function BarberBilling({ shop, telugu }) {
 
                   <button
                     className="barber-remove"
-                    aria-label={`Remove ${item.name}`}
+                    aria-label={`${t("Remove")} ${item.name}`}
                     onClick={() => removeItem(item.id)}
                   >
                     <Trash2 size={18} />
@@ -434,7 +434,7 @@ export default function BarberBilling({ shop, telugu }) {
                         e.target.value
                       )
                     }
-                    placeholder="Optional"
+                    placeholder={t("Optional")}
                   />
 
                 </label>
@@ -472,7 +472,7 @@ export default function BarberBilling({ shop, telugu }) {
                   onChange={(e) =>
                     setCustomer(e.target.value)
                   }
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                 />
 
               </label>
@@ -519,14 +519,7 @@ export default function BarberBilling({ shop, telugu }) {
                   aria-pressed={payment === method}
                   onClick={() => setPayment(method)}
                 >
-                  {telugu
-                    ? {
-                        Cash: "నగదు",
-                        UPI: "UPI",
-                        Card: "కార్డు",
-                        Credit: "ఖాతా",
-                      }[method]
-                    : method}
+                  {t(method)}
                 </button>
               ))}
 

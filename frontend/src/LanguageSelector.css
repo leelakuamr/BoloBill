@@ -1,0 +1,39 @@
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  color: var(--business-primary, #087f5b);
+}
+
+.language-selector select {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #15231f;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  max-width: 130px;
+}
+
+.language-selector:focus-within {
+  outline: 2px solid #087f5b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .language-selector {
+    padding: 8px;
+    gap: 5px;
+  }
+
+  .language-selector select {
+    max-width: 95px;
+    font-size: 12px;
+  }
+}

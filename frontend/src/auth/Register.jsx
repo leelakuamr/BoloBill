@@ -1,3 +1,6 @@
+import i18n from "../i18n";
+import LanguageSelector from "../LanguageSelector";
+import { useLabels } from "../useLabels";
     import { useState } from "react";
 import {
   Store,
@@ -19,9 +22,7 @@ function Register({ business, onRegister, onBack }) {
 
   const [error, setError] = useState("");
 
-  const [telugu, setTelugu] = useState(
-    localStorage.getItem("bolobill_language") === "te"
-  );
+  
 
   const [form, setForm] = useState({
     ownerName: "",
@@ -34,10 +35,10 @@ function Register({ business, onRegister, onBack }) {
     gst: "",
     upi: "",
     logo: "",
-    language: telugu ? "te" : "en",
+
   });
 
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   function updateField(e) {
     const { name, value } = e.target;
@@ -54,12 +55,12 @@ function Register({ business, onRegister, onBack }) {
     if (!file) return;
 
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setError("Please upload a PNG, JPG or WebP image");
+      setError(t("Please upload a PNG, JPG or WebP image"));
       return;
     }
 
     if (file.size > 500 * 1024) {
-      setError("Logo size must be below 500 KB");
+      setError(t("Logo size must be below 500 KB"));
       return;
     }
 
@@ -80,22 +81,23 @@ function Register({ business, onRegister, onBack }) {
     e.preventDefault();
 
     if (!form.ownerName.trim() || !form.shopName.trim()) {
-      setError("Owner name and shop name are required");
+      setError(t("Owner name and shop name are required"));
       return;
     }
 
     if (!/^[6-9]\d{9}$/.test(form.mobile)) {
-      setError("Enter a valid mobile number");
+      setError(t("Enter a valid mobile number"));
       return;
     }
 
     if (!/^[1-9]\d{5}$/.test(form.pincode)) {
-      setError("Enter a valid 6-digit PIN code");
+      setError(t("Enter a valid 6-digit PIN code"));
       return;
     }
 
     const shop = {
       ...form,
+      language: i18n.resolvedLanguage,
       id: crypto.randomUUID(),
       businessType: business,
       createdAt: new Date().toISOString(),
@@ -118,13 +120,13 @@ function Register({ business, onRegister, onBack }) {
 
       localStorage.setItem(
         "bolobill_language",
-        form.language
+        i18n.resolvedLanguage
       );
 
       setError("");
       onRegister(shop);
     } catch {
-      setError("Unable to save shop details. Please try again.");
+      setError(t("Unable to save shop details. Please try again."));
     }
   }
 
@@ -146,19 +148,7 @@ function Register({ business, onRegister, onBack }) {
           {t("Back to Login", "లాగిన్‌కు తిరిగి వెళ్ళండి")}
         </button>
 
-        <button
-          className="register-language"
-          onClick={() => {
-            const language = telugu ? "en" : "te";
-            setTelugu(!telugu);
-            setForm((previous) => ({
-              ...previous,
-              language,
-            }));
-          }}
-        >
-          {telugu ? "English" : "తెలుగు"}
-        </button>
+        <LanguageSelector className="register-language" />
       </div>
 
       <div className="register-container">
@@ -179,7 +169,7 @@ function Register({ business, onRegister, onBack }) {
           </p>
 
           <span className="register-business">
-            {telugu ? config?.telugu : config?.name}
+            {t(config?.name, config?.telugu)}
           </span>
         </div>
 
@@ -197,7 +187,7 @@ function Register({ business, onRegister, onBack }) {
                   name="ownerName"
                   value={form.ownerName}
                   onChange={updateField}
-                  placeholder="Enter owner name"
+                  placeholder={t("Enter owner name")}
                   required
                 />
               </div>
@@ -229,7 +219,7 @@ function Register({ business, onRegister, onBack }) {
                 name="shopName"
                 value={form.shopName}
                 onChange={updateField}
-                placeholder="Enter your shop name"
+                placeholder={t("Enter your shop name")}
                 required
               />
             </div>
@@ -245,7 +235,7 @@ function Register({ business, onRegister, onBack }) {
                 {t("Upload Shop Logo", "షాప్ లోగో అప్‌లోడ్ చేయండి")}
               </span>
 
-              <small>PNG, JPG, WebP — Max 500 KB</small>
+              <small>PNG, JPG, WebP — {t("Max 500 KB", "గరిష్ఠంగా 500 KB")}</small>
 
               <input
                 type="file"
@@ -267,7 +257,7 @@ function Register({ business, onRegister, onBack }) {
                 name="address"
                 value={form.address}
                 onChange={updateField}
-                placeholder="Street, area, door number"
+                placeholder={t("Street, area, door number")}
                 required
               />
             </div>
@@ -315,18 +305,18 @@ function Register({ business, onRegister, onBack }) {
 
             <div className="register-grid">
               <div className="register-field">
-                <label>GST Number (Optional)</label>
+                <label>{t("GST Number (Optional)")}</label>
                 <input
                   name="gst"
                   maxLength={15}
                   value={form.gst}
                   onChange={updateField}
-                  placeholder="GSTIN"
+                  placeholder={t("GSTIN")}
                 />
               </div>
 
               <div className="register-field">
-                <label>UPI ID (Optional)</label>
+                <label>{t("UPI ID (Optional)")}</label>
                 <input
                   name="upi"
                   value={form.upi}
@@ -343,14 +333,7 @@ function Register({ business, onRegister, onBack }) {
                 {t("Preferred Language", "ఇష్టమైన భాష")}
               </label>
 
-              <select
-                name="language"
-                value={form.language}
-                onChange={updateField}
-              >
-                <option value="en">English</option>
-                <option value="te">తెలుగు</option>
-              </select>
+              <LanguageSelector />
             </div>
           </div>
 

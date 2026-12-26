@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
   Scissors,
@@ -22,7 +23,7 @@ export default function ServiceManagement({
   shop,
   telugu,
 }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [services, setServices] = useState(() =>
     getServices(shop.id)
@@ -166,7 +167,7 @@ export default function ServiceManagement({
 
       <div className="service-heading">
         <div>
-          <p className="eyebrow">BARBER MANAGEMENT</p>
+          <p className="eyebrow">{t("BARBER MANAGEMENT")}</p>
 
           <h1>
             {t("Service Management", "సేవల నిర్వహణ")}
@@ -341,7 +342,7 @@ export default function ServiceManagement({
 
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t("Close")}
                 onClick={() => setShowForm(false)}
               >
                 <X size={22} />
@@ -361,7 +362,7 @@ export default function ServiceManagement({
                   name="name"
                   value={form.name}
                   onChange={updateField}
-                  placeholder="e.g. Haircut"
+                  placeholder={t("e.g. Haircut")}
                   required
                 />
               </label>
@@ -389,7 +390,7 @@ export default function ServiceManagement({
                     step="0.01"
                     value={form.price}
                     onChange={updateField}
-                    placeholder="Enter price"
+                    placeholder={t("Enter price")}
                     required
                   />
                 </label>
@@ -404,7 +405,7 @@ export default function ServiceManagement({
                     step="1"
                     value={form.duration}
                     onChange={updateField}
-                    placeholder="Enter duration"
+                    placeholder={t("Enter duration")}
                     required
                   />
                 </label>
@@ -418,7 +419,7 @@ export default function ServiceManagement({
                   name="staff"
                   value={form.staff}
                   onChange={updateField}
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                 />
               </label>
 

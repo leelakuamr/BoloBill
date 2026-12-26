@@ -1,3 +1,4 @@
+import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
   BookOpen,
@@ -24,7 +25,7 @@ const money = (value) =>
   })}`;
 
 export default function Khata({ shop, telugu }) {
-  const t = (en, te) => (telugu ? te : en);
+  const t = useLabels();
 
   const [ledgers, setLedgers] = useState(
     () => getKhataCustomers(shop.id)
@@ -126,7 +127,7 @@ export default function Khata({ shop, telugu }) {
     <div className="khata-page">
 
       <div className="khata-heading">
-        <p className="eyebrow">CUSTOMER CREDIT</p>
+        <p className="eyebrow">{t("CUSTOMER CREDIT")}</p>
 
         <h1>
           {t("Khata Management", "ఖాతా నిర్వహణ")}
