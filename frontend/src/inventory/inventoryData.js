@@ -14,8 +14,7 @@ export function getInventory(shopId) {
   );
 }
 
-export function getInventorySummary(shopId) {
-  const products = getInventory(shopId);
+export function getInventorySummary(shopId, products = getInventory(shopId)) {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);

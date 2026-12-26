@@ -1,3 +1,4 @@
+import KiranaCloud,{shopSales} from "./KiranaCloud";
 import { useTranslation } from "react-i18next";
 import LanguageSelector from "./LanguageSelector";
 import "./dashboardTranslations";
@@ -25,8 +26,10 @@ import CafeInventory from "./cafe/CafeInventory";
 import "./supabaseClient";
 
 function App() {
-  return <OwnerGate Dashboard={Dashboard} Register={Register} Selector={BusinessSelector} />;
+  return <OwnerGate Dashboard={CloudDashboard} Register={Register} Selector={BusinessSelector} />;
 }
+
+function CloudDashboard(props){return <KiranaCloud View={Dashboard} {...props}/>;}
 
 function Dashboard({shop, logout, switchBusiness, active, setActive}) {
   const business = shop.businessType;
@@ -44,9 +47,7 @@ const billingPage =
   businesses.find((item) => item.id === business) ||
   businesses[0];
 
-  const bills = JSON.parse(
-  localStorage.getItem("bolobill_bills") || "[]"
-).filter((bill) => shop && bill.shopId === shop.id);
+  const bills = shopSales(shop);
 
   const today = new Date().toDateString();
 

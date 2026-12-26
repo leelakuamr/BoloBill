@@ -1,3 +1,4 @@
+import {shopSales} from "./KiranaCloud";
 import Receipt, { ReceiptButton } from "./Receipt";
 import { useLabels } from "./useLabels";
 import { useState } from "react";
@@ -9,9 +10,7 @@ function Sales({ telugu, shop }) {
   const [receipt,setReceipt] = useState(null);
   const [search, setSearch] = useState("");
 
-  const bills = JSON.parse(
-  localStorage.getItem("bolobill_bills") || "[]"
-).filter((bill) => bill.shopId === shop.id);
+  const bills = shopSales(shop);
 
   const filteredBills = [...bills]
     .reverse()

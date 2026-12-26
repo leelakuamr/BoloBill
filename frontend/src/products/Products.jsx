@@ -15,8 +15,7 @@ import {
   productCategories,
   productUnits,
   emptyProduct,
-  getProducts,
-  saveProducts,
+
 } from "./productData";
 
 import "./Products.css";
@@ -25,7 +24,7 @@ export default function Products({ shop, telugu }) {
   const t = useLabels();
 
   const [products, setProducts] = useState(
-    () => getProducts(shop.id)
+    () => shop.cloud.products
   );
 
   const [search, setSearch] = useState("");
@@ -93,20 +92,18 @@ export default function Products({ shop, telugu }) {
     setShowForm(true);
   }
 
-  function persistProducts(updatedProducts) {
+  async function persistProducts(product) {
     try {
-      saveProducts(shop.id, updatedProducts);
-      setProducts(updatedProducts);
+      await shop.cloud.write("product",product);
+      setProducts(shop.cloud.products);
       return true;
-    } catch {
-      setMessage(
-        t("Unable to save products.", "వస్తువులు సేవ్ కాలేదు.")
-      );
+    } catch(err) {
+      setMessage(err.message);
       return false;
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (
@@ -142,13 +139,7 @@ export default function Products({ shop, telugu }) {
       updatedAt: new Date().toISOString(),
     };
 
-    const updatedProducts = editingId
-      ? products.map((item) =>
-          item.id === editingId ? product : item
-        )
-      : [...products, product];
-
-    if (persistProducts(updatedProducts)) {
+    if (await persistProducts(product)) {
       setShowForm(false);
       setEditingId(null);
 
@@ -161,7 +152,7 @@ export default function Products({ shop, telugu }) {
     }
   }
 
-  function archiveProduct(id) {
+  async function archiveProduct(id) {
     const confirmed = window.confirm(
       t(
         "Archive this product?",
@@ -171,13 +162,7 @@ export default function Products({ shop, telugu }) {
 
     if (!confirmed) return;
 
-    const updatedProducts = products.map((product) =>
-      product.id === id
-        ? { ...product, archived: true }
-        : product
-    );
-
-    if (persistProducts(updatedProducts)) {
+    if (await persistProducts({...products.find(item=>item.id===id),archived:true})) {
       setMessage(
         t("Product archived.", "వస్తువు ఆర్కైవ్ అయింది.")
       );

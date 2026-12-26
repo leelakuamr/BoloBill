@@ -2,9 +2,8 @@ import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
 import { reviewRows, voiceBillItems } from "./voiceItem";
 import VoiceInput from "./VoiceInput";
-import { useState, useRef, useEffect } from "react";
-import { getProducts, saveProducts } from "./products/productData";
-import { getStockMovements } from "./inventory/inventoryData";
+import { useState, useRef } from "react";
+
 import { registerCustomerFromBill } from "./customers/customerData";
 import { validateCreditLimit } from "./khata/khataData";
 import {
@@ -21,7 +20,7 @@ function Billing({ telugu, shop }) {
   const t = useLabels();
   const [receipt,setReceipt] = useState(null);
 const [products, setProducts] = useState(() =>
-    getProducts(shop.id).filter(
+    shop.cloud.products.filter(
     (product) => !product.archived
   )
 );
@@ -51,19 +50,12 @@ const filteredProducts = products.filter((product) =>
   const saving = useRef(false);
   const [spoken, setSpoken] = useState("");
   const [reviewIndex, setReviewIndex] = useState(null);
-  useEffect(() => {
-    function refreshStock(event) {
-      if (event.key === "bolobill_products_" + shop.id || event.key === null)
-        setProducts(getProducts(shop.id).filter(p=>!p.archived));
-    }
-    window.addEventListener("storage",refreshStock);
-    return () => window.removeEventListener("storage",refreshStock);
-  },[shop.id]);
+
 
   const rows = reviewRows(spoken, products, priceType, items);
   function addAll() {
     if (reviewIndex !== null || !spoken.trim()) return;
-    const fresh = getProducts(shop.id).filter(p=>!p.archived);
+    const fresh = shop.cloud.products.filter(p=>!p.archived);
     const checked = reviewRows(spoken, fresh, priceType, items);
     if (JSON.stringify(checked) !== JSON.stringify(rows)) {
       setProducts(fresh);
@@ -242,7 +234,7 @@ setMessage("");
     setItems(items.filter((item) => item.id !== id));
   }
 
-  function saveBill() {
+  async function saveBill() {
     if (spoken.trim()) {
       setMessage(t("Voice Billing")+" — "+t("Add to Bill")+" / "+t("Remove"));
       document.querySelector(".bb-voice textarea")?.scrollIntoView({block:"center"});
@@ -276,10 +268,7 @@ setMessage("");
     saving.current = true;
     const billsKey = "bolobill_bills";
     const loyaltyKey = `bolobill_loyalty_${shop.id}`;
-    const productsKey = `bolobill_products_${shop.id}`;
-    const movementsKey = `bolobill_stock_movements_${shop.id}`;
-    const snapshots = new Map();
-    let writesStarted = false;
+    let cloudSaved = false;
     try {
       const latestReward = selectedCouponId
         ? calculateRewardDiscount(shop, draft, selectedCouponId)
@@ -316,7 +305,7 @@ setMessage("");
           return;
         }
       }
-      const currentProducts = getProducts(shop.id);
+      const currentProducts = shop.cloud.products;
       const deductions = new Map();
       for (const item of items) {
         if (item.productId) deductions.set(item.productId, (deductions.get(item.productId) || 0) + item.stockQuantity);
@@ -330,34 +319,13 @@ setMessage("");
           return;
         }
       }
-      const updatedProducts = currentProducts.map(product => deductions.has(product.id) ? {
-        ...product,
-        stock: Math.max(0, Number((Number(product.stock) - deductions.get(product.id)).toFixed(9))),
-        updatedAt: new Date().toISOString(),
-      } : product);
-      const stockMovements = currentProducts.filter(product => deductions.has(product.id)).map(product => {
-        const oldStock = Number(product.stock);
-        const newStock = updatedProducts.find(p => p.id === product.id).stock;
-        return {
-          id: crypto.randomUUID(), shopId: shop.id, productId: product.id,
-          productName: product.name, type: "Sale", unit: product.unit,
-          quantity: deductions.get(product.id), oldStock, newStock,
-          change: Number((newStock - oldStock).toFixed(9)),
-          billId: bill.id, customer: bill.customer,
-          reason: `Sale | Bill: ${bill.id} | Customer: ${bill.customer}`,
-          date: bill.date,
-        };
-      });
-      const movementHistory = deductions.size ? getStockMovements(shop.id) : [];
       const nextBillId = crypto.randomUUID();
       const nextVisitId = crypto.randomUUID();
-      for (const key of [billsKey, loyaltyKey, productsKey, movementsKey]) snapshots.set(key, localStorage.getItem(key));
-      writesStarted = true;
-      if (deductions.size) {
-        saveProducts(shop.id, updatedProducts);
-        localStorage.setItem(movementsKey, JSON.stringify([...movementHistory, ...stockMovements]));
-      }
-      localStorage.setItem(billsKey, JSON.stringify([...history, bill]));
+      await shop.cloud.write("sale",bill);
+      cloudSaved=true;
+      const updatedProducts=shop.cloud.products;
+      const latest=JSON.parse(localStorage.getItem(billsKey)||"[]");
+      localStorage.setItem(billsKey, JSON.stringify([...latest, bill]));
       if (bill.rewardCouponId) {
         const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
         if (!redemption.success) throw new Error(redemption.message);
@@ -366,9 +334,9 @@ setMessage("");
       if (earned) {
         bill.receiptStars = earned.stars;
         bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
-        localStorage.setItem(billsKey, JSON.stringify([...history,bill]));
+        localStorage.setItem(billsKey, JSON.stringify([...latest,bill]));
       }
-      writesStarted = false;
+
       let customerWarning = false;
       try { registerCustomerFromBill(shop.id, bill); }
       catch (error) { customerWarning = true; console.error(error); }
@@ -381,16 +349,11 @@ setMessage("");
       setMessage([t("Bill saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
-      let rollbackFailed = false;
-      if (writesStarted) {
-        for (const [key, value] of snapshots) {
-          try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); }
-          catch (restoreError) { rollbackFailed = true; console.error(restoreError); }
-        }
-      }
-      setMessage(rollbackFailed
-        ? t("Storage recovery failed. Check sales and stock before retrying.", "మళ్లీ ప్రయత్నించే ముందు అమ్మకాలు, స్టాక్ తనిఖీ చేయండి.")
-        : t("Unable to save bill. Please try again.", "బిల్లు సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."));
+      if(cloudSaved){
+        setItems([]);setBillId(crypto.randomUUID());setVisitId(crypto.randomUUID());
+        setProducts(shop.cloud.products.filter(p=>!p.archived));
+        setMessage("Bill saved online. Check Sales and local rewards before continuing. Do not bill again.");
+      } else setMessage(error.message || "Verify Sales before retrying.");
     } finally { saving.current = false; }
   }
 

@@ -11,12 +11,7 @@ import {
   Warehouse,
 } from "lucide-react";
 
-import {
-  getInventory,
-  getInventorySummary,
-  getStockMovements,
-  updateStock,
-} from "./inventoryData";
+import {getInventorySummary} from "./inventoryData";
 
 import "./Inventory.css";
 
@@ -29,15 +24,15 @@ export default function Inventory({ shop, telugu }) {
   const t = useLabels();
 
   const [products, setProducts] = useState(
-    () => getInventory(shop.id)
+    () => shop.cloud.products.filter(p=>!p.archived)
   );
 
   const [summary, setSummary] = useState(
-    () => getInventorySummary(shop.id)
+    () => getInventorySummary(shop.id,shop.cloud.products.filter(p=>!p.archived))
   );
 
   const [movements, setMovements] = useState(
-    () => getStockMovements(shop.id)
+    () => shop.cloud.moves
   );
 
   const [search, setSearch] = useState("");
@@ -89,12 +84,12 @@ export default function Inventory({ shop, telugu }) {
   });
 
   function refreshInventory() {
-    setProducts(getInventory(shop.id));
-    setSummary(getInventorySummary(shop.id));
-    setMovements(getStockMovements(shop.id));
+    setProducts(shop.cloud.products.filter(p=>!p.archived));
+    setSummary(getInventorySummary(shop.id,shop.cloud.products.filter(p=>!p.archived)));
+    setMovements(shop.cloud.moves);
   }
 
-  function handleUpdate(event) {
+  async function handleUpdate(event) {
     event.preventDefault();
 
     setMessage("");
@@ -111,13 +106,8 @@ export default function Inventory({ shop, telugu }) {
     }
 
     try {
-      updateStock(
-        shop.id,
-        selectedId,
-        type,
-        quantity,
-        reason
-      );
+      if(!String(quantity).trim() || !Number.isFinite(Number(quantity)) || Number(quantity)<0 || (Number(quantity)===0 && type!=="Adjustment"))throw Error("Enter a valid quantity.");
+      await shop.cloud.write("stock",{productId:selectedId,type,quantity:Number(quantity),reason});
 
       refreshInventory();
       setQuantity("");
