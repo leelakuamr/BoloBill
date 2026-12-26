@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import LanguageSelector from "./LanguageSelector";
 import "./dashboardTranslations";
@@ -8,7 +7,7 @@ import Billing from "./Billing";
 import Sales from "./Sales";
 import BusinessSelector from "./business/BusinessSelector";
 import "./App.css";
-import Login from "./auth/Login";
+import OwnerGate from "./auth/OwnerGate";
 import Register from "./auth/Register";
 import BarberDashboard from "./barber/BarberDashboard";
 import CafeDashboard from "./cafe/CafeDashboard";
@@ -23,29 +22,15 @@ import Rewards from "./rewards/Rewards";
 import Khata from "./khata/Khata";
 import Inventory from "./inventory/Inventory";
 import CafeInventory from "./cafe/CafeInventory";
+import "./supabaseClient";
 
 function App() {
-  const [business, setBusiness] = useState(
-    localStorage.getItem("bolobill_business") || null
-  );
+  return <OwnerGate Dashboard={Dashboard} Register={Register} Selector={BusinessSelector} />;
+}
 
-  const [page, setPage] = useState("login");
-
-  const [shop, setShop] = useState(() => {
-    const shops = JSON.parse(
-      localStorage.getItem("bolobill_shops") || "[]"
-    );
-
-    const activeShopId = localStorage.getItem(
-      "bolobill_active_shop"
-    );
-
-    return shops.find(
-      (item) => item.id === activeShopId
-    ) || null;
-  });
-
-  const [active, setActive] = useState("Dashboard");
+function Dashboard({shop, logout, switchBusiness, active, setActive}) {
+  const business = shop.businessType;
+  
 
   const { t: translate, i18n } = useTranslation();
   const telugu = i18n.resolvedLanguage === "te";
@@ -102,92 +87,6 @@ const billingPage =
       value: "0",
     },
   ];
-function logout() {
-  localStorage.removeItem("bolobill_active_shop");
-
-  setShop(null);
-  setPage("login");
-  setActive("Dashboard");
-}
-
-function switchBusiness() {
-  localStorage.removeItem("bolobill_active_shop");
-  localStorage.removeItem("bolobill_business");
-
-  setShop(null);
-  setBusiness(null);
-  setPage("login");
-  setActive("Dashboard");
-}
-function openShop(selectedShop) {
-  localStorage.setItem(
-    "bolobill_active_shop",
-    selectedShop.id
-  );
-
-  localStorage.setItem(
-    "bolobill_business",
-    selectedShop.businessType
-  );
-
-  setBusiness(selectedShop.businessType);
-  setShop(selectedShop);
-
-  const savedLanguage = localStorage.getItem("bolobill_language") || "en";
-  if (savedLanguage !== i18n.language) i18n.changeLanguage(savedLanguage);
-}
-
-if (!business) {
-  return (
-    <BusinessSelector
-      onContinue={(selectedBusiness) => {
-        setBusiness(selectedBusiness);
-        setPage("login");
-      }}
-    />
-  );
-}
-
-if (!shop && page === "register") {
-  return (
-    <Register
-      business={business}
-      onBack={() => setPage("login")}
-      onRegister={openShop}
-    />
-  );
-}
-
-if (!shop) {
-  return (
-    <Login
-      business={business}
-      onBack={() => {
-        localStorage.removeItem("bolobill_business");
-        setBusiness(null);
-      }}
-      onRegister={() => setPage("register")}
-      onLogin={(mobile) => {
-        const shops = JSON.parse(
-          localStorage.getItem("bolobill_shops") || "[]"
-        );
-
-        const existingShop = shops.find(
-          (item) =>
-            item.mobile === mobile &&
-            item.businessType === business
-        );
-
-        if (existingShop) {
-          openShop(existingShop);
-        } else {
-          setPage("register");
-        }
-      }}
-    />
-  );
-}
-
 return (
    <div
   className={`app-layout theme-${business}`}

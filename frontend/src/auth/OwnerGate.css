@@ -1,0 +1,14 @@
+.bb-owner{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(140deg,#e1f6eb,#f7faf9);color:#153a32}
+.bb-owner section{width:min(100%,460px);padding:clamp(18px,5vw,38px);background:white;border:1px solid #d2e4dc;border-radius:22px;box-shadow:0 14px 50px #093d2812;overflow-wrap:anywhere}
+.bb-owner header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#08624d;font-size:20px}
+.bb-owner h1{font-size:28px;margin:28px 0 16px}
+.bb-owner p{line-height:1.6;margin:12px 0}
+.bb-owner label{display:block;margin:14px 0;font-weight:600}
+.bb-owner input:not([type=checkbox]),.bb-owner section>button,.bb-owner form button,.bb-back{box-sizing:border-box;display:block;width:100%;border:1px solid #b7d5c8;background:#fff;color:#153a32;padding:13px;border-radius:12px;font-size:17px;margin-top:9px;min-height:48px}
+.bb-owner form button,.bb-owner section>button,.bb-back{cursor:pointer;background:#06694e;color:white;font-weight:650}
+.bb-owner section>button.bb-alt{background:white;color:#075c47}
+.bb-owner label.bb-show{display:flex;align-items:center;gap:10px;font-weight:400}
+.bb-owner input[type=checkbox]{width:20px;height:20px;accent-color:#06694e}
+.bb-owner :focus-visible{outline:3px solid #cd811d;outline-offset:3px}
+.bb-owner button:disabled{opacity:.6}
+.bb-back{width:auto;margin:12px}

@@ -21,6 +21,7 @@ function Register({ business, onRegister, onBack }) {
   );
 
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   
 
@@ -77,7 +78,7 @@ function Register({ business, onRegister, onBack }) {
     reader.readAsDataURL(file);
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!form.ownerName.trim() || !form.shopName.trim()) {
@@ -103,30 +104,15 @@ function Register({ business, onRegister, onBack }) {
       createdAt: new Date().toISOString(),
     };
 
+    if (saving) return;
+    setSaving(true);
+    setError("");
     try {
-      const shops = JSON.parse(
-        localStorage.getItem("bolobill_shops") || "[]"
-      );
-
-      localStorage.setItem(
-        "bolobill_shops",
-        JSON.stringify([...shops, shop])
-      );
-
-      localStorage.setItem(
-        "bolobill_active_shop",
-        shop.id
-      );
-
-      localStorage.setItem(
-        "bolobill_language",
-        i18n.resolvedLanguage
-      );
-
-      setError("");
-      onRegister(shop);
-    } catch {
-      setError(t("Unable to save shop details. Please try again."));
+      await onRegister(shop);
+    } catch (err) {
+      setError(t("Could not save shop", "షాప్ సేవ్ కాలేదు") + " (" + (err.code || "network") + ")");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -145,7 +131,7 @@ function Register({ business, onRegister, onBack }) {
           onClick={onBack}
         >
           <ArrowLeft size={18} />
-          {t("Back to Login", "లాగిన్‌కు తిరిగి వెళ్ళండి")}
+          {t("Back", "వెనక్కి")}
         </button>
 
         <LanguageSelector className="register-language" />
@@ -342,7 +328,7 @@ function Register({ business, onRegister, onBack }) {
           )}
 
           <button
-            type="submit"
+            type="submit" disabled={saving}
             className="register-submit"
           >
             {t("Create Shop", "షాప్ సృష్టించండి")}
