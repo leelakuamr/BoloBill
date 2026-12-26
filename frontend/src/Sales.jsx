@@ -1,3 +1,4 @@
+import Receipt, { ReceiptButton } from "./Receipt";
 import { useLabels } from "./useLabels";
 import { useState } from "react";
 import "./App.css";
@@ -5,6 +6,7 @@ import "./App.css";
 function Sales({ telugu, shop }) {
   const t = useLabels();
 
+  const [receipt,setReceipt] = useState(null);
   const [search, setSearch] = useState("");
 
   const bills = JSON.parse(
@@ -26,6 +28,7 @@ function Sales({ telugu, shop }) {
 
   return (
     <div className="sales-page">
+      {receipt && <Receipt history shop={shop} bill={receipt} onClose={()=>setReceipt(null)} />}
       <div className="billing-heading">
         <h1>{t("Sales History", "అమ్మకాల చరిత్ర")}</h1>
         <p>
@@ -98,6 +101,7 @@ function Sales({ telugu, shop }) {
                     </div>
                   ))}
                   {bill.rewardDiscount > 0 && <p>{t("Reward Discount", "రివార్డ్ తగ్గింపు")}: -₹{bill.rewardDiscount}</p>}
+                  <ReceiptButton onClick={()=>setReceipt(bill)} />
                 </div>
               </details>
             ))}

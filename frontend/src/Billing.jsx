@@ -1,6 +1,8 @@
+import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
+import { reviewRows, voiceBillItems } from "./voiceItem";
 import VoiceInput from "./VoiceInput";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { getProducts, saveProducts } from "./products/productData";
 import { getStockMovements } from "./inventory/inventoryData";
 import { registerCustomerFromBill } from "./customers/customerData";
@@ -17,6 +19,7 @@ const money = (value) => `₹${value.toFixed(2)}`;
 
 function Billing({ telugu, shop }) {
   const t = useLabels();
+  const [receipt,setReceipt] = useState(null);
 const [products, setProducts] = useState(() =>
     getProducts(shop.id).filter(
     (product) => !product.archived
@@ -46,6 +49,39 @@ const filteredProducts = products.filter((product) =>
   const [billId, setBillId] = useState(() => crypto.randomUUID());
   const [visitId, setVisitId] = useState(() => crypto.randomUUID());
   const saving = useRef(false);
+  const [spoken, setSpoken] = useState("");
+  const [reviewIndex, setReviewIndex] = useState(null);
+  useEffect(() => {
+    function refreshStock(event) {
+      if (event.key === "bolobill_products_" + shop.id || event.key === null)
+        setProducts(getProducts(shop.id).filter(p=>!p.archived));
+    }
+    window.addEventListener("storage",refreshStock);
+    return () => window.removeEventListener("storage",refreshStock);
+  },[shop.id]);
+
+  const rows = reviewRows(spoken, products, priceType, items);
+  function addAll() {
+    if (reviewIndex !== null || !spoken.trim()) return;
+    const fresh = getProducts(shop.id).filter(p=>!p.archived);
+    const checked = reviewRows(spoken, fresh, priceType, items);
+    if (JSON.stringify(checked) !== JSON.stringify(rows)) {
+      setProducts(fresh);
+      setMessage(t("Product or stock changed. Please review your bill."));
+      return;
+    }
+    const batch = voiceBillItems(checked);
+    if (!batch.length) return;
+    setItems([...items, ...batch]);
+    setSelectedCouponId(null);
+    setSpoken("");
+    setMessage("");
+  }
+  function cancelVoiceReview() {
+    setReviewIndex(null);
+    setSelectedProduct(null);
+    setName(""); setQuantity(""); setRate(""); setUnit("kg"); setMessage("");
+  }
 
   const rateUnit = selectedProduct
   ? selectedProduct.unit
@@ -86,7 +122,8 @@ const convertedQuantity = compatibleUnit
   const rawAmount = convertedQuantity * Number(rate);
 
   function roundAmount(amount) {
-  return Math.round(amount);
+  const paise = Math.round(amount * 100);
+  return Math.floor(paise / 100) + (paise % 100 > 10 ? 1 : 0);
 }
   const subtotal = items.reduce((sum, item) => sum + Number(item.amount), 0);
   const draft = { id: billId, visitId, shopId: shop.id, mobile, items, total: subtotal };
@@ -95,6 +132,7 @@ const convertedQuantity = compatibleUnit
   const total = Math.round((subtotal - rewardDiscount) * 100) / 100;
 
 function selectProduct(product) {
+  setReviewIndex(null);
   setSelectedProduct(product);
   setName(product.name);
   setUnit(product.unit);
@@ -188,6 +226,10 @@ function changePriceType(type) {
 };
 
    setItems([...items, item]);
+   if (reviewIndex !== null) {
+     setSpoken(rows.filter((_,i)=>i!==reviewIndex).map(r=>r.line).join("\n"));
+     setReviewIndex(null);
+   }
 setSelectedProduct(null);
 setName("");
 setQuantity("");
@@ -201,6 +243,11 @@ setMessage("");
   }
 
   function saveBill() {
+    if (spoken.trim()) {
+      setMessage(t("Voice Billing")+" — "+t("Add to Bill")+" / "+t("Remove"));
+      document.querySelector(".bb-voice textarea")?.scrollIntoView({block:"center"});
+      return;
+    }
     if (items.length === 0) {
       setMessage(t(
         "Add at least one item.",
@@ -315,7 +362,12 @@ setMessage("");
         const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
         if (!redemption.success) throw new Error(redemption.message);
       }
-      awardLoyaltyStar(shop, bill);
+      const earned = awardLoyaltyStar(shop, bill);
+      if (earned) {
+        bill.receiptStars = earned.stars;
+        bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
+        localStorage.setItem(billsKey, JSON.stringify([...history,bill]));
+      }
       writesStarted = false;
       let customerWarning = false;
       try { registerCustomerFromBill(shop.id, bill); }
@@ -324,7 +376,8 @@ setMessage("");
       setSelectedProduct(null);
       setName(""); setQuantity(""); setRate(""); setUnit("kg");
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
-      setSelectedCouponId(null); setBillId(nextBillId); setVisitId(nextVisitId);
+      setSelectedCouponId(null); setSpoken(""); setReviewIndex(null); setBillId(nextBillId); setVisitId(nextVisitId);
+      setReceipt(bill);
       setMessage([t("Bill saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
@@ -343,6 +396,7 @@ setMessage("");
 
   return (
     <div className="billing-page">
+      {receipt && <Receipt bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
 
       <div className="billing-heading">
         <p className="eyebrow">{t("SMART BILLING")}</p>
@@ -433,11 +487,21 @@ setMessage("");
           <section className="billing-panel">
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
-            <div className="voice-placeholder">
-              <div className="billing-mic">🎙</div>
-
-              <VoiceInput />
-                          </div>
+            <VoiceInput rows={rows} onAddAll={addAll}
+              key={billId}
+              transcript={spoken} setTranscript={setSpoken} reviewIndex={reviewIndex}
+              onCancel={cancelVoiceReview}
+              onReview={(draft,index) => {
+                setReviewIndex(index);
+                setSelectedProduct(draft.product);
+                setName(draft.name);
+                setQuantity(draft.quantity);
+                setRate(draft.rate);
+                setUnit(draft.unit);
+                setMessage("");
+                document.querySelector(".billing-form input[type=number]")?.focus();
+              }}
+            />
           </section>
 
           <section className="billing-panel">

@@ -1,3 +1,4 @@
+import Receipt from "../Receipt";
 import { useLabels } from "../useLabels";
 import { useState, useRef } from "react";
 import { registerCustomerFromBill } from "../customers/customerData";
@@ -18,6 +19,7 @@ import "./BarberBilling.css";
 
 export default function BarberBilling({ shop, telugu }) {
   const t = useLabels();
+  const [receipt,setReceipt] = useState(null);
 
   const [services] = useState(() =>
     getServices(shop.id).filter(
@@ -206,13 +208,19 @@ export default function BarberBilling({ shop, telugu }) {
         const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
         if (!redemption.success) throw new Error(redemption.message);
       }
-      awardLoyaltyStar(shop, bill);
+      const earned = awardLoyaltyStar(shop, bill);
+      if (earned) {
+        bill.receiptStars = earned.stars;
+        bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
+        localStorage.setItem(billsKey, JSON.stringify([...history,bill]));
+      }
       writesStarted = false;
       let customerWarning = false;
       try { registerCustomerFromBill(shop.id, bill); }
       catch (error) { customerWarning = true; console.error(error); }
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setBillId(nextBillId); setVisitId(nextVisitId);
+      setReceipt(bill);
       setMessage([t("Bill saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
@@ -231,6 +239,7 @@ export default function BarberBilling({ shop, telugu }) {
 
   return (
     <div className="barber-billing">
+      {receipt && <Receipt bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
 
       <div className="barber-billing-heading">
         <p className="eyebrow">{t("BARBER BILLING")}</p>

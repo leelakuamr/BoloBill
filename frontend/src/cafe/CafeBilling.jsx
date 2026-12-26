@@ -1,3 +1,4 @@
+import Receipt from "../Receipt";
 import { useLabels } from "../useLabels";
 import { useState, useRef } from "react";
 import { registerCustomerFromBill } from "../customers/customerData";
@@ -66,6 +67,7 @@ function prepareIngredientSale(shopId, items, billId, customer, date) {
 
 export default function CafeBilling({ shop, telugu }) {
   const t = useLabels();
+  const [receipt,setReceipt] = useState(null);
 
   const [menuItems] = useState(() =>
     getMenuItems(shop.id).filter(
@@ -309,7 +311,12 @@ export default function CafeBilling({ shop, telugu }) {
         const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
         if (!redemption.success) throw new Error(redemption.message);
       }
-      awardLoyaltyStar(shop, bill);
+      const earned = awardLoyaltyStar(shop, bill);
+      if (earned) {
+        bill.receiptStars = earned.stars;
+        bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
+        localStorage.setItem(billsKey, JSON.stringify([...history,bill]));
+      }
       writesStarted = false;
       let customerWarning = false;
       try { registerCustomerFromBill(shop.id, bill); }
@@ -317,6 +324,7 @@ export default function CafeBilling({ shop, telugu }) {
       setItems([]); setCustomer(""); setMobile(""); setTableNumber("");
       setNotes(""); setPayment("Cash"); setSelectedCouponId(null);
       setBillId(nextBillId); setVisitId(nextVisitId);
+      setReceipt(bill);
       setMessage([t("Order saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
     } catch (error) {
       console.error(error);
@@ -335,6 +343,7 @@ export default function CafeBilling({ shop, telugu }) {
 
   return (
     <div className="cafe-billing">
+      {receipt && <Receipt bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
 
       <div className="cafe-billing-heading">
         <p className="eyebrow">{t("CAFE WORKSPACE")}</p>

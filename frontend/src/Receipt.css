@@ -1,0 +1,30 @@
+.br-layer{position:fixed;inset:0;z-index:9999;background:#062f29a8;display:grid;place-items:center;padding:12px;color:#173b33;font:16px/1.5 system-ui,sans-serif}
+.br-window{background:#fff;max-height:calc(100dvh - 24px);overflow:auto;border-radius:20px;box-shadow:0 22px 75px #022c2355;width:min(100%,490px);outline:0;overflow-wrap:anywhere}
+.br-top,.br-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.br-top{background:#eff9f5;padding:12px 18px}
+.br-top strong,.br-layer button,.br-tools a,.br-link{display:inline-flex;justify-content:center;align-items:center;gap:8px}
+.br-layer button,.br-tools a,.br-link{border:1px solid #c4dcd3;border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;background:#fff;color:#056447;font:600 15px/1.4 system-ui;text-decoration:none;text-align:center}
+.br-layer :focus-visible,.br-link:focus-visible{outline:3px solid #007959;outline-offset:2px}
+.br-paper{padding:18px clamp(14px,4vw,28px)}
+.br-paper header{text-align:center;margin-bottom:16px}
+.br-paper img{max-height:68px;max-width:146px;object-fit:contain}
+.br-paper h2,.br-paper p{margin:0}
+.br-paper h2{font-size:23px}
+.br-paper p,.br-meta,.br-row small{color:#50645e;font-size:14px}
+.br-meta{border-top:1px dashed #afc8c0;flex-wrap:wrap}
+.br-row{padding:7px 0;break-inside:avoid;font-variant-numeric:tabular-nums}
+.br-row>:last-child{text-align:right}
+.br-row small{display:block}
+.br-items{border-block:1px dashed #afc8c0;margin:8px 0;padding:6px 0}
+.br-total{background:#e5f7ed;color:#075c41;padding:13px 14px;border-radius:10px;font-size:20px}
+.br-star{color:#8a5000}
+.br-tools{display:flex;flex-wrap:wrap;gap:10px;padding:0 18px 18px}
+.br-tools>*{flex:1 1 160px}
+.br-tools .br-done{flex-basis:100%;background:#07694f;color:white}
+.br-link{margin-top:12px}
+@media print{
+ body.br-open{overflow:visible!important;display:block!important;height:auto!important;background:white!important;margin:0}
+ body.br-open>*:not(.br-layer),.br-layer .br-tools,.br-layer .br-top{display:none!important}
+ .br-layer,.br-window,.br-paper{position:static;display:block;width:100%;max-height:none;overflow:visible;box-shadow:none;background:white;color:black;padding:0}
+ .br-paper{max-width:170mm;margin:auto}.br-total{border-block:1px solid black;border-radius:0;color:black}
+}
