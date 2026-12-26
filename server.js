@@ -1,47 +1,104 @@
-
-require("dotenv").config();
-
+"use strict";
 const express = require("express");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
 
+const devOrigins = ["http://localhost:5173", "http://127.0.0.1:5173"];
+const types = new Map([["audio/webm","webm"],["audio/ogg","ogg"],["audio/mp4","mp4"]]);
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-const allowedOrigins = new Set(["http://localhost:5173", "http://127.0.0.1:5173", process.env.FRONTEND_ORIGIN].filter(Boolean));
-app.use((req, res, next) => {
-    const origin = req.headers.origin;
-    if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: "Origin not allowed." });
+function createApp(env, request = fetch, local = false) {
+  if (local && (env.RENDER || env.NODE_ENV === "production")) {
+    throw new Error("Local mode is disabled in production");
+  }
+  const app = express();
+  app.use(helmet());
+  const origins = new Set(local ? devOrigins : [env.FRONTEND_ORIGIN].filter(Boolean));
+  app.get("/", (_, res) => res.send("Welcome to BoloBill AI!"));
+  app.get("/health", (_, res) => res.json({ok:true}));
+
+  app.use("/api/transcribe", (req,res,next) => {
+    res.set("Cache-Control","no-store");
+    res.vary("Origin");
+    const origin = req.get("Origin");
+    if ((origin && !origins.has(origin)) ||
+        (local && (!origin || !["127.0.0.1","localhost"].includes(req.hostname)))) {
+      return res.status(403).json({error:"Origin not allowed"});
+    }
     if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
-    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.set("Access-Control-Allow-Origin",origin);
+      res.set("Access-Control-Allow-Methods","POST, OPTIONS");
+      res.set("Access-Control-Allow-Headers","Content-Type, Authorization");
     }
     if (req.method === "OPTIONS") return res.sendStatus(204);
     next();
+  });
+
+  // Global limit avoids relying on proxy IP headers. Single-instance demo only.
+  const limit = (max, keyGenerator) => rateLimit({
+    windowMs:60000, limit:max, keyGenerator,
+    standardHeaders:"draft-7", legacyHeaders:false,
+    message:{error:"Too many requests. Try again in a minute."}
+  });
+
+  async function authorize(req,res,next) {
+    if (local) {
+      req.voiceUser = "local";
+      return next();
+    }
+    const authorization = req.get("Authorization") || "";
+    if (!/^Bearer [^\s]+$/i.test(authorization)) return res.sendStatus(401);
+    const {SUPABASE_URL:url, SUPABASE_PUBLISHABLE_KEY:key, VOICE_OWNER_ID:owner} = env;
+    if (!owner || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url || "")) {
+      return res.status(503).json({error:"Voice login is not configured"});
+    }
+    try {
+      const auth = await request(new URL("/auth/v1/user",url), {
+        headers:{apikey:key,Authorization:authorization},
+        redirect:"error", signal:AbortSignal.timeout(6000)
+      });
+      if (!auth.ok) return res.sendStatus([400,401,403].includes(auth.status) ? 401 : 503);
+      const user = await auth.json();
+      if (!user?.id || user.is_anonymous || user.id !== owner) return res.sendStatus(403);
+      req.voiceUser = user.id;
+    } catch { return res.sendStatus(503); }
+    next();
+  }
+
+  app.post("/api/transcribe", limit(60, () => "all"), authorize,
+    limit(10, req => req.voiceUser),
+    express.raw({type:[...types.keys()], limit:"5mb", inflate:false}),
+    async (req,res) => {
+      const mime = (req.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (!types.has(mime)) return res.sendStatus(415);
+      if (!Buffer.isBuffer(req.body) || !req.body.length) return res.sendStatus(400);
+      if (!env.SARVAM_API_KEY) return res.status(503).json({error:"Voice service is not configured"});
+      const form = new FormData();
+      form.append("file", new Blob([req.body],{type:mime}), "recording."+types.get(mime));
+      form.append("model","saaras:v4");
+      form.append("mode","transcribe");
+      try {
+        const response = await request("https://api.sarvam.ai/speech-to-text",{
+          method:"POST", headers:{"api-subscription-key":env.SARVAM_API_KEY},
+          body:form, signal:AbortSignal.timeout(30000), redirect:"error"
+        });
+        if (!response.ok) return res.sendStatus(502);
+        const result = await response.json();
+        if (typeof result?.transcript !== "string") return res.sendStatus(502);
+        return res.json({transcript:result.transcript});
+      } catch { return res.sendStatus(502); }
     });
+  app.use((err,req,res,next) => {
+    if (res.headersSent) return next(err);
+    res.sendStatus([400,413,415].includes(err.status) ? err.status : 500);
+  });
+  return app;
+}
 
-
-app.use(express.json());
-
-app.get("/", (req, res) => {
-    res.send("Welcome to BoloBill AI!");
-});
-
-app.post("/api/transcribe", express.raw({ type: ["audio/webm", "audio/ogg", "audio/mp4"], limit: "5mb" }), async (req, res) => {
-    const key = process.env.SARVAM_API_KEY;
-    if (!key) return res.status(503).json({ error: "SARVAM_API_KEY is not configured on the server." });
-    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "A supported audio clip is required." });
-    const mime = (req.get("content-type") || "").split(";")[0];
-    const extension = mime === "audio/ogg" ? "ogg" : mime === "audio/mp4" ? "mp4" : "webm";
-    const form = new FormData();
-    form.append("file", new Blob([req.body], { type: mime }), `recording.${extension}`);
-    form.append("model", "saaras:v4");
-    form.append("mode", "transcribe");
-    const response = await fetch("https://api.sarvam.ai/speech-to-text", { method: "POST", headers: { "api-subscription-key": key }, body: form, signal: AbortSignal.timeout(30000) }).catch(() => null);
-    if (!response || !response.ok) return res.status(502).json({ error: "Transcription failed. Check server configuration and try again." });
-    const result = await response.json().catch(() => null);
-    return res.json({ transcript: result?.transcript || "" });
-})
-app.listen(PORT, () => {
-    console.log(`BoloBill AI server running on port ${PORT}`);
-});
+if (require.main === module) {
+  require("dotenv").config({quiet:true});
+  const local = process.argv.includes("--local");
+  const port = Number(process.env.PORT || 3000);
+  createApp(process.env, fetch, local).listen(port,local ? "127.0.0.1" : "0.0.0.0", () =>
+    console.log("BoloBill AI " + (local ? "local only" : "protected") + " on port " + port));
+}
+module.exports = createApp;
