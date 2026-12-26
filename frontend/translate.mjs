@@ -1,4 +1,4 @@
-// Run in frontend with Node 20+. This file is never imported into React.
+  // Run in frontend with Node 20+. This file is never imported into React.
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
