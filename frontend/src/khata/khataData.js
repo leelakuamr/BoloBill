@@ -1,6 +1,8 @@
+import {accounts} from "../cloudAccounts";
 import { getCustomers } from "../customers/customerData";
 
 export function getKhataPayments(shopId) {
+  if(accounts.has(shopId))return accounts.get(shopId).payments;
   return JSON.parse(
     localStorage.getItem(
       `bolobill_khata_payments_${shopId}`
@@ -9,7 +11,7 @@ export function getKhataPayments(shopId) {
 }
 
 export function getCreditBills(shopId) {
-  const bills = JSON.parse(
+  const bills = accounts.get(shopId)?.bills ?? JSON.parse(
     localStorage.getItem("bolobill_bills") || "[]"
   );
 
@@ -161,6 +163,7 @@ export function recordKhataPayment(
     date: new Date().toISOString(),
   };
 
+  if(accounts.has(shopId))return accounts.get(shopId).write("repay",payment);
   const payments = getKhataPayments(shopId);
 
   localStorage.setItem(

@@ -1,3 +1,4 @@
+import {accounts} from "../cloudAccounts";
 export const emptyCustomer = {
   name: "",
   mobile: "",
@@ -12,6 +13,7 @@ export const emptyCustomer = {
 // Get shop-wise customers
 
 export function getCustomers(shopId) {
+  if(accounts.has(shopId))return accounts.get(shopId).customers;
   const key = `bolobill_customers_${shopId}`;
 
   return JSON.parse(
@@ -43,7 +45,7 @@ export function findCustomerByMobile(shopId, mobile) {
 // Get customer purchase history
 
 export function getCustomerBills(shopId, mobile) {
-  const bills = JSON.parse(
+  const bills = accounts.get(shopId)?.bills ?? JSON.parse(
     localStorage.getItem("bolobill_bills") || "[]"
   );
 

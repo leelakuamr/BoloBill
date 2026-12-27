@@ -30,6 +30,7 @@ export const rewardConfig = {
 
 export function getRewardSettings(shop) {
   const defaults = rewardConfig[shop.businessType];
+  if(shop.cloud && shop.businessType==="kirana")return defaults;
 
   const savedSettings = JSON.parse(
     localStorage.getItem(

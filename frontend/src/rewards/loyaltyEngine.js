@@ -1,8 +1,10 @@
+import {accounts} from "../cloudAccounts";
 import { getRewardSettings } from "./rewardConfig";
 
 // Get shop-wise loyalty records
 
 export function getLoyaltyRecords(shopId) {
+  if(accounts.has(shopId))return accounts.get(shopId).loyalty;
   return JSON.parse(
     localStorage.getItem(
       `bolobill_loyalty_${shopId}`

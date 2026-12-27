@@ -77,8 +77,15 @@ export default function Customers({ shop, telugu }) {
     setShowForm(true);
   }
 
-  function persistCustomers(updatedCustomers) {
+  async function persistCustomers(updatedCustomers) {
     try {
+      if(shop.cloud){
+        const changed=updatedCustomers.find(c=>!customers.includes(c));
+        if(!changed)return false;
+        await shop.cloud.write("customer",changed);
+        setCustomers(shop.cloud.customers);
+        return true;
+      }
       saveCustomers(shop.id, updatedCustomers);
       setCustomers(updatedCustomers);
       return true;
@@ -94,7 +101,7 @@ export default function Customers({ shop, telugu }) {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (!form.name.trim()) {
@@ -173,7 +180,7 @@ export default function Customers({ shop, telugu }) {
         )
       : [...customers, customer];
 
-    if (persistCustomers(updatedCustomers)) {
+    if (await persistCustomers(updatedCustomers)) {
       setShowForm(false);
 
       setMessage(
@@ -185,7 +192,7 @@ export default function Customers({ shop, telugu }) {
     }
   }
 
-  function archiveCustomer(customer) {
+  async function archiveCustomer(customer) {
     const confirmed = window.confirm(
       `${t("Archive", "ఆర్కైవ్")} ${customer.name}?`
     );
@@ -198,7 +205,7 @@ export default function Customers({ shop, telugu }) {
         : item
     );
 
-    if (persistCustomers(updatedCustomers)) {
+    if (await persistCustomers(updatedCustomers)) {
       setMessage(
         t(
           "Customer archived.",
@@ -494,7 +501,7 @@ export default function Customers({ shop, telugu }) {
                 {t("Mobile Number", "మొబైల్ నంబర్")} *
 
                 <input
-                  name="mobile"
+                  name="mobile" readOnly={Boolean(shop.cloud && editingId)}
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}

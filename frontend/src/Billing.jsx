@@ -4,12 +4,12 @@ import { reviewRows, voiceBillItems } from "./voiceItem";
 import VoiceInput from "./VoiceInput";
 import { useState, useRef } from "react";
 
-import { registerCustomerFromBill } from "./customers/customerData";
+
 import { validateCreditLimit } from "./khata/khataData";
 import {
-  awardLoyaltyStar,
+
   calculateRewardDiscount,
-  redeemLoyaltyCoupon,
+
 } from "./rewards/loyaltyEngine";
 
 import RewardSelector from "./rewards/RewardSelector";
@@ -266,8 +266,8 @@ setMessage("");
 
     if (saving.current) return;
     saving.current = true;
-    const billsKey = "bolobill_bills";
-    const loyaltyKey = `bolobill_loyalty_${shop.id}`;
+
+
     let cloudSaved = false;
     try {
       const latestReward = selectedCouponId
@@ -281,7 +281,7 @@ setMessage("");
         setMessage(t("Rewards require completed payment.", "రివార్డ్ కోసం చెల్లింపు పూర్తి చేయాలి."));
         return;
       }
-      const history = JSON.parse(localStorage.getItem(billsKey) || "[]");
+      const history = shop.cloud.bills;
       if (history.some(entry => entry.id === billId)) {
         setMessage(t("This bill is already saved.", "ఈ బిల్లు ఇప్పటికే సేవ్ అయింది."));
         return;
@@ -324,35 +324,21 @@ setMessage("");
       await shop.cloud.write("sale",bill);
       cloudSaved=true;
       const updatedProducts=shop.cloud.products;
-      const latest=JSON.parse(localStorage.getItem(billsKey)||"[]");
-      localStorage.setItem(billsKey, JSON.stringify([...latest, bill]));
-      if (bill.rewardCouponId) {
-        const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
-        if (!redemption.success) throw new Error(redemption.message);
-      }
-      const earned = awardLoyaltyStar(shop, bill);
-      if (earned) {
-        bill.receiptStars = earned.stars;
-        bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
-        localStorage.setItem(billsKey, JSON.stringify([...latest,bill]));
-      }
-
-      let customerWarning = false;
-      try { registerCustomerFromBill(shop.id, bill); }
-      catch (error) { customerWarning = true; console.error(error); }
+      const receipt=shop.cloud.bills.find(b=>b.id===bill.id);
+      if(receipt)Object.assign(bill,receipt);
       setProducts(updatedProducts.filter(product => !product.archived));
       setSelectedProduct(null);
       setName(""); setQuantity(""); setRate(""); setUnit("kg");
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setSpoken(""); setReviewIndex(null); setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
-      setMessage([t("Bill saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
+      setMessage([t("Bill saved!"), t("Total"), "₹" + total, ""].join(" ").trim());
     } catch (error) {
       console.error(error);
       if(cloudSaved){
         setItems([]);setBillId(crypto.randomUUID());setVisitId(crypto.randomUUID());
         setProducts(shop.cloud.products.filter(p=>!p.archived));
-        setMessage("Bill saved online. Check Sales and local rewards before continuing. Do not bill again.");
+        setMessage("Bill saved online. Check Sales and Rewards before continuing. Do not bill again.");
       } else setMessage(error.message || "Verify Sales before retrying.");
     } finally { saving.current = false; }
   }

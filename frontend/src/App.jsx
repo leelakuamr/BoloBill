@@ -80,12 +80,12 @@ const billingPage =
     {
       icon: "♙",
       title: t("Customers", "కస్టమర్లు"),
-      value: totalCustomers,
+      value: shop.cloud?.customers.filter(c=>!c.archived).length ?? totalCustomers,
     },
     {
       icon: "☆",
       title: t("Active Coupons", "కూపన్లు"),
-      value: "0",
+      value: shop.cloud?.loyalty.reduce((n,l)=>n+l.coupons.filter(c=>c.status==="Available").length,0) ?? 0,
     },
   ];
 return (

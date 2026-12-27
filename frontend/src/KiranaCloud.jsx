@@ -1,3 +1,4 @@
+import {accounts} from "./cloudAccounts";
 import {useEffect,useState} from "react";
 import {supabase} from "./supabaseClient";
 import {useLabels} from "./useLabels";
@@ -6,6 +7,7 @@ async function snapshot(id){
  const {data,error}=await supabase.rpc("bb_snapshot",{p_shop:id});
  if(error)throw error;
  if(!data)throw Error("This shop is unavailable. Sign in again.");
+ if(!Array.isArray(data.customers))throw Error("Run database/003_customers.sql first.");
  return data;
 }
 export function shopSales(shop){
@@ -15,7 +17,7 @@ export function shopSales(shop){
  return [...byId.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
 }
 export default function KiranaCloud({View,...props}){
- if(props.shop.businessType!=="kirana" || !["Dashboard","Products","Inventory","New Bill","Sales"].includes(props.active))return <View {...props}/>;
+ if(props.shop.businessType!=="kirana" || !["Dashboard","Products","Inventory","New Bill","Sales","Customers","Rewards","Khata"].includes(props.active))return <View {...props}/>;
  return <Load key={props.shop.id+props.active} View={View} {...props}/>;
 }
 function Load({View,...props}){
@@ -49,7 +51,7 @@ function Load({View,...props}){
         Object.assign(data,latest);
       }catch(e){
         data.blocked=true;
-        const msg=committed?"Saved in cloud. Reload to see the latest data.":(e.message||"Network error") + " — Reopen this page and check Sales or Inventory before retrying.";
+        const msg=committed?"Saved in cloud. Reload to see the latest data.":(e.message||"Network error") + " — Reload and check your records before retrying.";
         if(live)report(msg);
         if(!committed)throw Error(msg);
       }finally{
@@ -57,11 +59,12 @@ function Load({View,...props}){
         if(live)setPending(false);
       }
     };
+    accounts.set(shop.id,data);
     ready(data);
    }catch(e){if(live)report(e.message||"Cloud unavailable");}
   }
   load();
-  return ()=>{live=false;};
+  return ()=>{live=false;accounts.delete(shop.id);};
  },[shop.id,active,retry]);
  function again(){ready(null);setLegacy([]);report("");refresh(i=>i+1);}
  async function migrate(){
@@ -73,6 +76,7 @@ function Load({View,...props}){
  {message && <div role="alert" style={style}>{message} <button onClick={again}>Reload page data</button> <button onClick={props.switchBusiness}>My shops</button></div>}
  {!cloud && !message && <div style={style}>{t("Loading…","లోడ్ అవుతోంది…")}</div>}
  {cloud && legacy.length>0 && <div style={style}><button disabled={pending} onClick={migrate}>Import {legacy.length} local products with opening stock</button> · Import before creating any new product. <button onClick={props.switchBusiness}>My shops</button></div>}
+ {active==="Khata" && <div style={style}>Cloud balances only. Check earlier offline payments before collecting or sending reminders.</div>}
  {pending && <div role="status" style={style}>{t("Saving…","సేవ్ అవుతోంది…")}</div>}
  {cloud && !legacy.length && <div style={{display:"contents"}} inert={pending || undefined}><View {...props} shop={{...shop,cloud}}/></div>}
  </>;

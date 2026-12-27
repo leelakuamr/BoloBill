@@ -88,13 +88,13 @@ export default function Khata({ shop, telugu }) {
     setMessage("");
   }
 
-  function collectPayment(event) {
+  async function collectPayment(event) {
     event.preventDefault();
 
     if (!selected) return;
 
     try {
-      recordKhataPayment(
+      await recordKhataPayment(
         shop.id,
         selected.mobile,
         amount,
