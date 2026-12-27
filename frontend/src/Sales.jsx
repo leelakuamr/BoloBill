@@ -1,10 +1,10 @@
-import {shopSales} from "./KiranaCloud";
+import {shopSales} from "./shopSales";
 import Receipt, { ReceiptButton } from "./Receipt";
 import { useLabels } from "./useLabels";
 import { useState } from "react";
 import "./App.css";
 
-function Sales({ telugu, shop }) {
+function Sales({ shop }) {
   const t = useLabels();
 
   const [receipt,setReceipt] = useState(null);

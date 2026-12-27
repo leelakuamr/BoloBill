@@ -1,3 +1,4 @@
+import {storageFor} from "../businessStore.mjs";
 export const cafeCategories = [
   "Tea",
   "Coffee",
@@ -25,14 +26,14 @@ export const emptyMenuItem = {
 
 export function getMenuItems(shopId) {
   return JSON.parse(
-    localStorage.getItem(
+    storageFor(shopId).getItem(
       `bolobill_cafe_menu_${shopId}`
     ) || "[]"
   );
 }
 
 export function saveMenuItems(shopId, items) {
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     `bolobill_cafe_menu_${shopId}`,
     JSON.stringify(items)
   );

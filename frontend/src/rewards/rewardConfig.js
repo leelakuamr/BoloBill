@@ -1,3 +1,4 @@
+import {storageFor} from "../businessStore.mjs";
 export const rewardConfig = {
   kirana: {
     enabled: true,
@@ -33,7 +34,7 @@ export function getRewardSettings(shop) {
   if(shop.cloud && shop.businessType==="kirana")return defaults;
 
   const savedSettings = JSON.parse(
-    localStorage.getItem(
+    storageFor(shop.id).getItem(
       `bolobill_rewards_settings_${shop.id}`
     ) || "{}"
   );
@@ -45,7 +46,7 @@ export function getRewardSettings(shop) {
 }
 
 export function saveRewardSettings(shopId, settings) {
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     `bolobill_rewards_settings_${shopId}`,
     JSON.stringify(settings)
   );

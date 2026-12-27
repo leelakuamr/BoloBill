@@ -1,3 +1,4 @@
+import {transact} from "../businessStore.mjs";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 import { Package, IndianRupee, AlertTriangle, PackageX, CalendarClock, Search, History } from "lucide-react";
@@ -26,7 +27,7 @@ export default function CafeInventory({ shop, telugu }) {
   const notify = (msg, failed = false) => { setMessage(msg); setError(failed); };
   const reset = () => { setForm({ ...emptyIngredient }); setEditing(null); };
   const change = (key, value) => setForm(f => ({ ...f, [key]: value }));
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     try {
       const all = getIngredients(shop.id);
@@ -40,23 +41,23 @@ export default function CafeInventory({ shop, telugu }) {
       }
       const now = new Date().toISOString();
       const item = { ...old, ...form, id: old?.id || crypto.randomUUID(), shopId: shop.id, name, teluguName: form.teluguName.trim(), supplier: form.supplier.trim(), stock: old ? old.stock : Number(form.stock), unit: old ? old.unit : form.unit, lowStock: Number(form.lowStock), costPrice: Number(form.costPrice), archived: false, createdAt: old?.createdAt || now, updatedAt: now };
-      saveIngredients(shop.id, old ? all.map(i => i.id === old.id ? item : i) : [...all, item]);
+      await transact(shop.id,()=>saveIngredients(shop.id, old ? all.map(i => i.id === old.id ? item : i) : [...all, item]));
       reset(); refresh(); notify(t("Ingredient saved.", "పదార్థం సేవ్ అయింది."));
     } catch (e) { notify(e.message, true); }
   }
-  function archive(item) {
+  async function archive(item) {
     if (!window.confirm(`${t("Archive", "ఆర్కైవ్")} ${item.name}?`)) return;
     try {
-      saveIngredients(shop.id, getIngredients(shop.id).map(i => i.id === item.id ? { ...i, archived: true, updatedAt: new Date().toISOString() } : i));
+      await transact(shop.id,()=>saveIngredients(shop.id, getIngredients(shop.id).map(i => i.id === item.id ? { ...i, archived: true, updatedAt: new Date().toISOString() } : i)));
       if (editing === item.id) reset();
       if (selectedId === item.id) setSelectedId("");
       refresh(); notify(t("Ingredient archived.", "పదార్థం ఆర్కైవ్ అయింది."));
     } catch (e) { notify(e.message, true); }
   }
-  function move(event) {
+  async function move(event) {
     event.preventDefault();
     try {
-      updateIngredientStock(shop.id, selectedId, type, quantity, reason);
+      await transact(shop.id,()=>updateIngredientStock(shop.id, selectedId, type, quantity, reason));
       setQuantity(""); setReason(""); refresh(); notify(t("Stock updated.", "స్టాక్ నవీకరించబడింది."));
     } catch (e) { notify(e.message, true); }
   }

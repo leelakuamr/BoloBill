@@ -98,9 +98,8 @@ export default function MenuVoice(props){
    if(reviewed!==snapshot())return review();
    const p=live.current;
    // Close the microphone before writing, so one approval saves only once.
-   let ok=false;
    stop();
-   flushSync(()=>{ok=p.save()===true;});
+   const ok=await p.save();
    if(!ok)return;
    let url;
    try{

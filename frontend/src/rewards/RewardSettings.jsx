@@ -1,3 +1,4 @@
+import {transact} from "../businessStore.mjs";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 import { Gift, Save, RotateCcw } from "lucide-react";
@@ -10,7 +11,7 @@ import {
 
 import "./RewardSettings.css";
 
-export default function RewardSettings({ shop, telugu }) {
+export default function RewardSettings({ shop }) {
   const t = useLabels();
 
   const [form, setForm] = useState(
@@ -28,7 +29,7 @@ export default function RewardSettings({ shop, telugu }) {
     setMessage("");
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault();
 
     const requiredVisits = Number(form.requiredVisits);
@@ -85,7 +86,8 @@ export default function RewardSettings({ shop, telugu }) {
     }
 
     try {
-      saveRewardSettings(shop.id, settings);
+      if(shop.businessType==="kirana") saveRewardSettings(shop.id,settings);
+      else await transact(shop.id,()=>saveRewardSettings(shop.id,settings));
       setForm(settings);
 
       setMessage(

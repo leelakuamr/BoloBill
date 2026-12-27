@@ -10,7 +10,6 @@ import "./RewardSelector.css";
 
 export default function RewardSelector({
   shop,
-  telugu,
   mobile,
   items,
   subtotal,

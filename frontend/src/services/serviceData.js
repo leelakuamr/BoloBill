@@ -1,3 +1,4 @@
+import {storageFor} from "../businessStore.mjs";
 export const emptyService = {
   name: "",
   teluguName: "",
@@ -13,12 +14,12 @@ export function getServices(shopId) {
   const key = `bolobill_services_${shopId}`;
 
   return JSON.parse(
-    localStorage.getItem(key) || "[]"
+    storageFor(shopId).getItem(key) || "[]"
   );
 }
 
 export function saveServices(shopId, services) {
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     `bolobill_services_${shopId}`,
     JSON.stringify(services)
   );

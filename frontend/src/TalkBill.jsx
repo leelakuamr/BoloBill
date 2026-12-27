@@ -62,12 +62,6 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
        }
        x.fast=true;
        x.cache=new Map();
-       function choose(kind,rows=[]){
-         return new Promise(resolve=>{
-           x.pauseLive?.(true);x.choose=value=>{x.pauseLive?.(false);x.choose=null;setWait(null);resolve(value);};
-           setWait({kind,rows});show("paused");
-         });
-       }
        async function assist(text,products,recent,local){
          if(text.length>420||/\d{7}/.test(text))return null;
          try{
@@ -75,13 +69,13 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
            const r=await voiceRequest("transcribe/assist",JSON.stringify(body),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(17000)]));
            setAiStatus("");
            return groundedIntent(await r.json(),state,candidates,products,priceType,lang,cloud,text,local);
-         }catch(e){if(live())setAiStatus(te?"AI అర్థం చేసుకునే service ప్రస్తుతం అందుబాటులో లేదు. Backend log చూడండి.":"AI interpretation service unavailable. Check backend log.");return groundedIntent(null,state,products,products,priceType,lang,cloud,text,local);}
+         }catch{if(live())setAiStatus(te?"AI అర్థం చేసుకునే service ప్రస్తుతం అందుబాటులో లేదు. Backend log చూడండి.":"AI interpretation service unavailable. Check backend log.");return groundedIntent(null,state,products,products,priceType,lang,cloud,text,local);}
        }
        const play=async(kind,delta=[])=>{
          const batch=state.cart;
          const body={lang,payment,count:1,paise:0};
          if(kind==="final"||kind==="billList"){
-           body.count=batch.length;body.paise=sumCart(batch)*100;
+           body.count=batch.length;body.paise=Math.round(sumCart(batch)*100);
            body.details=batch.map(({name,quantity,unit})=>({name,quantity,unit}));
            if(kind==="billList")body.prompt="billList";
          }else body.prompt=kind;

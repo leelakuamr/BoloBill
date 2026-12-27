@@ -1,3 +1,4 @@
+import {transact} from "../businessStore.mjs";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 
@@ -64,7 +65,7 @@ export default function CafeMenu({ shop, telugu }) {
     setRecipeError("");
   }
 
-  function saveRecipe(event) {
+  async function saveRecipe(event) {
     event.preventDefault();
     try {
       const latest = getMenuItems(shop.id);
@@ -76,7 +77,7 @@ export default function CafeMenu({ shop, telugu }) {
       if (!Number.isFinite(cost)) throw new Error(t("Invalid recipe cost."));
       const recipe = recipeRows.map(({ingredientId, quantity, unit}) => ({ingredientId, quantity: Number(quantity), unit}));
       const updated = latest.map(item => item.id === target.id ? { ...item, recipe, updatedAt: new Date().toISOString() } : item);
-      saveMenuItems(shop.id, updated);
+      await transact(shop.id,()=>saveMenuItems(shop.id, updated));
       setItems(updated);
       setRecipeItem(null);
       setMessage(t("Recipe saved.", "రెసిపీ సేవ్ అయింది."));
@@ -144,9 +145,9 @@ export default function CafeMenu({ shop, telugu }) {
     setShowForm(true);
   }
 
-  function persistItems(updatedItems) {
+  async function persistItems(updatedItems) {
     try {
-      saveMenuItems(shop.id, updatedItems);
+      await transact(shop.id,()=>saveMenuItems(shop.id, updatedItems));
       setItems(updatedItems);
       return true;
     } catch {
@@ -160,7 +161,7 @@ export default function CafeMenu({ shop, telugu }) {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const price = Number(form.price);
@@ -208,7 +209,7 @@ export default function CafeMenu({ shop, telugu }) {
         )
       : [...items, menuItem];
 
-    if (persistItems(updatedItems)) {
+    if (await persistItems(updatedItems)) {
       setShowForm(false);
 
       setMessage(
@@ -225,7 +226,7 @@ export default function CafeMenu({ shop, telugu }) {
     }
   }
 
-  function toggleAvailability(item) {
+  async function toggleAvailability(item) {
     const updatedItems = items.map((current) =>
       current.id === item.id
         ? {
@@ -236,7 +237,7 @@ export default function CafeMenu({ shop, telugu }) {
         : current
     );
 
-    if (persistItems(updatedItems)) {
+    if (await persistItems(updatedItems)) {
       setMessage(
         t(
           "Availability updated.",
@@ -246,7 +247,7 @@ export default function CafeMenu({ shop, telugu }) {
     }
   }
 
-  function archiveItem(id) {
+  async function archiveItem(id) {
     const confirmed = window.confirm(
       t(
         "Archive this menu item?",
@@ -267,7 +268,7 @@ export default function CafeMenu({ shop, telugu }) {
         : item
     );
 
-    if (persistItems(updatedItems)) {
+    if (await persistItems(updatedItems)) {
       setMessage(
         t(
           "Menu item archived.",

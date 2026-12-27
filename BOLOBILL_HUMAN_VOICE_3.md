@@ -2,7 +2,7 @@
 
 Barber and Cafe now have voice billing in New Bill / New Order, Voice Billing and AI Assistant.
 Kirana behaviour is unchanged (its microphone code moved to `frontend/src/voiceCapture.mjs`).
-The AI Bill Scanner stays in Kirana only. No SQL migration or new environment variable.
+The AI Bill Scanner stays in Kirana only. The cloud update requires database/004_business_cloud.sql. See CLOUD_SETUP.md.
 
 ## Try it
 - Barber: "Add two haircuts and one shaving" → "total" → "save bill" → "yes"
@@ -16,7 +16,7 @@ Anything only the AI model understood must be confirmed with yes. Cafe ingredien
 ## Limits
 - Turn-based conversation (speak, pause, reply), not full-duplex streaming.
 - Built-in commands and spoken replies: English, Telugu, Hindi. Other languages depend on the AI interpreter and reply in English.
-- Barber and Cafe records remain in this browser's storage, as before.
+- Barber and Cafe use Supabase. Import earlier browser records from the original device.
 - Tested with automated tests and a browser run with a mocked Sarvam. Live microphone accuracy still needs testing.
 
 ## Voice for all registered users

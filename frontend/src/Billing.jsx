@@ -1,4 +1,5 @@
-import ScanList, {scanRows} from "./ScanList";
+import ScanList from "./ScanList";
+import {scanRows} from "./scanRows";
 import {stockLabel} from "./stockDisplay.mjs";
 import {matchesShopAlias} from "./voiceItem.js";
 import Receipt from "./Receipt";
@@ -58,33 +59,12 @@ const filteredProducts = products.filter((product) =>
   const [billId, setBillId] = useState(() => crypto.randomUUID());
   const [visitId, setVisitId] = useState(() => crypto.randomUUID());
   const saving = useRef(false);
+  const [savingNow,setSavingNow]=useState(false);
   const [spoken, setSpoken] = useState("");
   const [reviewIndex, setReviewIndex] = useState(null);
 
 
   const rows = reviewRows(spoken, products, priceType, items);
-  function addAll() {
-    if (reviewIndex !== null || !spoken.trim()) return;
-    const fresh = shop.cloud.products.filter(p=>!p.archived);
-    const checked = reviewRows(spoken, fresh, priceType, items);
-    if (JSON.stringify(checked) !== JSON.stringify(rows)) {
-      setProducts(fresh);
-      setMessage(t("Product or stock changed. Please review your bill."));
-      return;
-    }
-    const batch = voiceBillItems(checked);
-    if (!batch.length) return;
-    setItems([...items, ...batch]);
-    setSelectedCouponId(null);
-    setSpoken("");
-    setMessage("");
-  }
-  function cancelVoiceReview() {
-    setReviewIndex(null);
-    setSelectedProduct(null);
-    setName(""); setQuantity(""); setRate(""); setUnit("kg"); setMessage("");
-  }
-
   const rateUnit = selectedProduct
   ? selectedProduct.unit
   : unit === "g" || unit === "kg"
@@ -282,7 +262,7 @@ setMessage("");
     }
 
     if (saving.current) return;
-    saving.current = true;
+    saving.current = true; setSavingNow(true);
 
 
     let cloudSaved = false;
@@ -358,7 +338,7 @@ setMessage("");
         setProducts(shop.cloud.products.filter(p=>!p.archived));
         setMessage("Bill saved online. Check Sales and Rewards before continuing. Do not bill again.");
       } else setMessage(error.message || "Verify Sales before retrying.");
-    } finally { saving.current = false; }
+    } finally { saving.current = false; setSavingNow(false); }
   }
 
   return (
@@ -379,7 +359,7 @@ setMessage("");
       <div className="billing-layout" data-entry={entryMode}>
 
         <div className="billing-left" style={entryMode === "Voice Billing" ? {display:"flex",flexDirection:"column"} : undefined}>
-          {shop.businessType === "kirana" && entryMode === "Scan & Bill" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(saving.current||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
+          {shop.businessType === "kirana" && entryMode === "Scan & Bill" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(savingNow||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
 
           {shop.businessType === "kirana" && (
   <section className="billing-panel">
@@ -458,7 +438,7 @@ setMessage("");
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
             <TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
-              busy={saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
+              busy={savingNow} cloud={shop.cloud} payment={payment} priceType={priceType}
               blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
               onReview={setSpoken} onSave={saveSpoken} onNavigate={onNavigate}
               onDraft={(batch,reason)=>{setItems(batch);setMessage((telugu?"సేవ్ కాలేదు. బిల్లు సరిచూడండి. ":"Unsaved draft. Review before saving. ")+reason);}}/>

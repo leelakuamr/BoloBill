@@ -17,7 +17,7 @@ export default function AgentPanel({shop}){
      }catch{if(live)warn("Session unavailable. Check Sales before retrying. Reopen this page after expiry.");}
    }
    poll();return ()=>{live=false;clearTimeout(timer);};
- },[id,state.status==="saved"]);
+ },[id,state.status]);
  async function act(action){
    lock(true);warn("");
    try{

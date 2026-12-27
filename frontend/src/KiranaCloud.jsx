@@ -1,3 +1,4 @@
+import BusinessCloud from "./BusinessCloud";
 import {accounts} from "./cloudAccounts";
 import {useEffect,useState} from "react";
 import {supabase} from "./supabaseClient";
@@ -10,13 +11,8 @@ async function snapshot(id){
  if(!Array.isArray(data.customers))throw Error("Run database/003_customers.sql first.");
  return data;
 }
-export function shopSales(shop){
- const local=JSON.parse(localStorage.getItem("bolobill_bills")||"[]").filter(b=>b.shopId===shop.id);
- const byId=new Map(local.map(b=>[b.id,b]));
- for(const b of shop.cloud?.bills||[])byId.set(b.id,{...byId.get(b.id),...b});
- return [...byId.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
-}
 export default function KiranaCloud({View,...props}){
+ if(["barber","cafe"].includes(props.shop.businessType))return <BusinessCloud key={props.shop.id+props.active} View={View} {...props}/>;
  if(props.shop.businessType!=="kirana" || !["Dashboard","Products","Inventory","New Bill","Scan & Bill","Voice Billing","Sales","Customers","Rewards","Khata","AI Assistant"].includes(props.active))return <View {...props}/>;
  return <Load key={props.shop.id+props.active} View={View} {...props}/>;
 }
@@ -53,7 +49,7 @@ function Load({View,...props}){
         data.blocked=true;
         const msg=committed?"Saved in cloud. Reload to see the latest data.":(e.message||"Network error") + " — Reload and check your records before retrying.";
         if(live)report(msg);
-        if(!committed)throw Error(msg);
+        if(!committed)throw Error(msg,{cause:e});
       }finally{
         busy.delete(shop.id);
         if(live)setPending(false);

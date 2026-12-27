@@ -1,3 +1,4 @@
+import {transact} from "../businessStore.mjs";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
@@ -73,9 +74,9 @@ export default function ServiceManagement({
     setShowForm(true);
   }
 
-  function persistServices(updatedServices) {
+  async function persistServices(updatedServices) {
     try {
-      saveServices(shop.id, updatedServices);
+      await transact(shop.id,()=>saveServices(shop.id, updatedServices));
       setServices(updatedServices);
       return true;
     } catch {
@@ -89,7 +90,7 @@ export default function ServiceManagement({
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const price = Number(form.price);
@@ -127,7 +128,7 @@ export default function ServiceManagement({
         )
       : [...services, service];
 
-    if (persistServices(updatedServices)) {
+    if (await persistServices(updatedServices)) {
       setShowForm(false);
 
       setMessage(
@@ -139,7 +140,7 @@ export default function ServiceManagement({
     }
   }
 
-  function archiveService(id) {
+  async function archiveService(id) {
     const confirmed = window.confirm(
       t(
         "Archive this service?",
@@ -155,7 +156,7 @@ export default function ServiceManagement({
         : service
     );
 
-    if (persistServices(updatedServices)) {
+    if (await persistServices(updatedServices)) {
       setMessage(
         t("Service archived.", "సేవ ఆర్కైవ్ అయింది.")
       );

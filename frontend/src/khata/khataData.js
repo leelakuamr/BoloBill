@@ -1,10 +1,11 @@
-import {accounts} from "../cloudAccounts";
-import { getCustomers } from "../customers/customerData";
+import {storageFor,transact} from "../businessStore.mjs";
+import {accounts} from "../cloudAccounts.js";
+import { getCustomers } from "../customers/customerData.js";
 
 export function getKhataPayments(shopId) {
   if(accounts.has(shopId))return accounts.get(shopId).payments;
   return JSON.parse(
-    localStorage.getItem(
+    storageFor(shopId).getItem(
       `bolobill_khata_payments_${shopId}`
     ) || "[]"
   );
@@ -12,7 +13,7 @@ export function getKhataPayments(shopId) {
 
 export function getCreditBills(shopId) {
   const bills = accounts.get(shopId)?.bills ?? JSON.parse(
-    localStorage.getItem("bolobill_bills") || "[]"
+    storageFor(shopId).getItem("bolobill_bills") || "[]"
   );
 
   return bills.filter(
@@ -166,12 +167,9 @@ export function recordKhataPayment(
   if(accounts.has(shopId))return accounts.get(shopId).write("repay",payment);
   const payments = getKhataPayments(shopId);
 
-  localStorage.setItem(
-    `bolobill_khata_payments_${shopId}`,
-    JSON.stringify([...payments, payment])
-  );
-
-  return payment;
+  return transact(shopId,store=>{
+    store.setItem("bolobill_khata_payments_"+shopId,JSON.stringify([...payments,payment]));
+  }).then(()=>payment);
 }
 export function validateCreditLimit(
   shopId,

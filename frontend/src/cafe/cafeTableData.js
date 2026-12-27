@@ -1,3 +1,4 @@
+import {storageFor} from "../businessStore.mjs";
 export const tableStatuses = [
   "Available",
   "Occupied",
@@ -15,14 +16,14 @@ export const emptyTable = {
 
 export function getTables(shopId) {
   return JSON.parse(
-    localStorage.getItem(
+    storageFor(shopId).getItem(
       `bolobill_tables_${shopId}`
     ) || "[]"
   );
 }
 
 export function saveTables(shopId, tables) {
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     `bolobill_tables_${shopId}`,
     JSON.stringify(tables)
   );

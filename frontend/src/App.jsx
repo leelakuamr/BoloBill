@@ -1,6 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import ScanList from "./ScanList";
-import KiranaCloud,{shopSales} from "./KiranaCloud";
+import {shopSales} from "./shopSales";
+import KiranaCloud from "./KiranaCloud";
 import { useTranslation } from "react-i18next";
 import LanguageSelector from "./LanguageSelector";
 import "./dashboardTranslations";

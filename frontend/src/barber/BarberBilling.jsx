@@ -1,7 +1,8 @@
-﻿import Receipt from "../Receipt";
+import {transact,businessBills} from "../businessStore.mjs";
+import Receipt from "../Receipt";
 import MenuVoice from "../MenuVoice.jsx";
 import { getCustomerLoyalty, getAvailableCoupons } from "../rewards/loyaltyEngine";
-import { shopSales } from "../KiranaCloud";
+import { shopSales } from "../shopSales";
 import { useLabels } from "../useLabels";
 import { useState, useRef } from "react";
 import { registerCustomerFromBill } from "../customers/customerData";
@@ -112,12 +113,12 @@ export default function BarberBilling({ shop, telugu }) {
     );
   }
 
-  function saveBill() {
+  async function saveBill() {
     if (items.length === 0) {
       setMessage(
         t(
           "Select at least one service.",
-          "à°•à°¨à±€à°¸à°‚ à°’à°• à°¸à±‡à°µà°¨à± à°Žà°‚à°šà±à°•à±‹à°‚à°¡à°¿."
+          "కనీసం ఒక సేవను ఎంచుకోండి."
         )
       );
       return;
@@ -134,7 +135,7 @@ export default function BarberBilling({ shop, telugu }) {
       setMessage(
         t(
           "Enter valid service prices.",
-          "à°¸à°°à±ˆà°¨ à°¸à±‡à°µà°² à°§à°°à°²à°¨à± à°¨à°®à±‹à°¦à± à°šà±‡à°¯à°‚à°¡à°¿."
+          "సరైన సేవల ధరలను నమోదు చేయండి."
         )
       );
       return;
@@ -144,7 +145,7 @@ export default function BarberBilling({ shop, telugu }) {
       setMessage(
         t(
           "Enter a valid mobile number.",
-          "à°¸à°°à±ˆà°¨ à°®à±Šà°¬à±ˆà°²à± à°¨à°‚à°¬à°°à± à°¨à°®à±‹à°¦à± à°šà±‡à°¯à°‚à°¡à°¿."
+          "సరైన మొబైల్ నంబర్ నమోదు చేయండి."
         )
       );
       return;
@@ -157,7 +158,7 @@ export default function BarberBilling({ shop, telugu }) {
       setMessage(
         t(
           "Customer name and mobile are required for credit.",
-          "à°–à°¾à°¤à°¾ à°•à±‹à°¸à°‚ à°ªà±‡à°°à± à°®à°°à°¿à°¯à± à°®à±Šà°¬à±ˆà°²à± à°¨à°‚à°¬à°°à± à°…à°µà°¸à°°à°‚."
+          "ఖాతా కోసం పేరు మరియు మొబైల్ నంబర్ అవసరం."
         )
       );
       return;
@@ -166,18 +167,15 @@ export default function BarberBilling({ shop, telugu }) {
     if (saving.current) return;
     saving.current = true;
     const billsKey = "bolobill_bills";
-    const loyaltyKey = `bolobill_loyalty_${shop.id}`;
-    const snapshots = new Map();
-    let writesStarted = false;
     try {
       const latestReward = selectedCouponId
         ? calculateRewardDiscount(shop, draft, selectedCouponId) : null;
       if (selectedCouponId && (!latestReward?.eligible || latestReward.discount !== rewardDiscount)) {
-        setMessage(t("Reward changed. Remove and select it again.", "à°°à°¿à°µà°¾à°°à±à°¡à± à°®à°¾à°°à°¿à°‚à°¦à°¿. à°®à°³à±à°²à±€ à°Žà°‚à°šà±à°•à±‹à°‚à°¡à°¿."));
+        setMessage(t("Reward changed. Remove and select it again.", "రివార్డ్ మారింది. మళ్లీ ఎంచుకోండి."));
         return;
       }
       if (latestReward?.eligible && payment === "Credit") {
-        setMessage(t("Rewards require completed payment.", "à°°à°¿à°µà°¾à°°à±à°¡à± à°•à±‹à°¸à°‚ à°šà±†à°²à±à°²à°¿à°‚à°ªà± à°ªà±‚à°°à±à°¤à°¿ à°šà±‡à°¯à°¾à°²à°¿."));
+        setMessage(t("Rewards require completed payment.", "రివార్డ్ కోసం చెల్లింపు పూర్తి చేయాలి."));
         return;
       }
       if (payment === "Credit") {
@@ -185,14 +183,14 @@ export default function BarberBilling({ shop, telugu }) {
         if (!credit.allowed) {
           const available = credit.availableCredit;
           setMessage(Number.isFinite(available)
-            ? `${t("Credit limit exceeded. Available credit")} â€” â‚¹${available.toFixed(2)}`
-            : t(credit.message, "à°¸à°°à±ˆà°¨ à°…à°ªà±à°ªà± à°®à±Šà°¤à±à°¤à°‚ à°¨à°®à±‹à°¦à± à°šà±‡à°¯à°‚à°¡à°¿."));
+            ? `${t("Credit limit exceeded. Available credit")} — ₹${available.toFixed(2)}`
+            : t(credit.message, "సరైన అప్పు మొత్తం నమోదు చేయండి."));
           return;
         }
       }
-      const history = JSON.parse(localStorage.getItem(billsKey) || "[]");
+      const history = businessBills(shop.id);
       if (history.some(entry => entry.id === billId)) {
-        setMessage(t("This bill is already saved.", "à°ˆ à°¬à°¿à°²à±à°²à± à°‡à°ªà±à°ªà°Ÿà°¿à°•à±‡ à°¸à±‡à°µà± à°…à°¯à°¿à°‚à°¦à°¿."));
+        setMessage(t("This bill is already saved.", "ఈ బిల్లు ఇప్పటికే సేవ్ అయింది."));
         return;
       }
       const bill = {
@@ -205,40 +203,29 @@ export default function BarberBilling({ shop, telugu }) {
       };
       const nextBillId = crypto.randomUUID();
       const nextVisitId = crypto.randomUUID();
-      for (const key of [billsKey, loyaltyKey]) snapshots.set(key, localStorage.getItem(key));
-      writesStarted = true;
-      localStorage.setItem(billsKey, JSON.stringify([...history, bill]));
-      if (bill.rewardCouponId) {
-        const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
-        if (!redemption.success) throw new Error(redemption.message);
-      }
-      const earned = awardLoyaltyStar(shop, bill);
-      if (earned) {
-        bill.receiptStars = earned.stars;
-        bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
-        localStorage.setItem(billsKey, JSON.stringify([...history,bill]));
-      }
-      writesStarted = false;
-      let customerWarning = false;
-      try { registerCustomerFromBill(shop.id, bill); }
-      catch (error) { customerWarning = true; console.error(error); }
+      await transact(shop.id,store=>{
+        store.setItem(billsKey, JSON.stringify([...history, bill]));
+        if (bill.rewardCouponId) {
+          const redemption = redeemLoyaltyCoupon(shop, bill, bill.rewardCouponId);
+          if (!redemption.success) throw new Error(redemption.message);
+        }
+        const earned = awardLoyaltyStar(shop, bill);
+        if (earned) {
+          bill.receiptStars = earned.stars;
+          bill.receiptUnlocked = earned.history.some(e => e.billId === bill.id && e.type === "Reward Unlocked");
+          store.setItem(billsKey, JSON.stringify([...history,bill]));
+        }
+        registerCustomerFromBill(shop.id,bill);
+      });
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
-      setMessage([t("Bill saved!"), t("Total"), "â‚¹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
+      setMessage([t("Bill saved!"), t("Total"), "₹" + total].join(" ").trim());
       return true;
     } catch (error) {
       console.error(error);
-      let rollbackFailed = false;
-      if (writesStarted) {
-        for (const [key, value] of snapshots) {
-          try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); }
-          catch (restoreError) { rollbackFailed = true; console.error(restoreError); }
-        }
-      }
-      setMessage(rollbackFailed
-        ? t("Storage recovery failed. Check sales and rewards before retrying.", "à°®à°³à±à°²à±€ à°ªà±à°°à°¯à°¤à±à°¨à°¿à°‚à°šà±‡ à°®à±à°‚à°¦à± à°…à°®à±à°®à°•à°¾à°²à±, à°°à°¿à°µà°¾à°°à±à°¡à±à°¸à± à°¤à°¨à°¿à°–à±€ à°šà±‡à°¯à°‚à°¡à°¿.")
-        : t("Unable to save bill. Please try again.", "à°¬à°¿à°²à±à°²à± à°¸à±‡à°µà± à°•à°¾à°²à±‡à°¦à±. à°®à°³à±à°²à±€ à°ªà±à°°à°¯à°¤à±à°¨à°¿à°‚à°šà°‚à°¡à°¿."));
+      setMessage(error.message || t("Unable to save bill. Please try again."));
+      return false;
     } finally { saving.current = false; }
   }
 
@@ -250,13 +237,13 @@ export default function BarberBilling({ shop, telugu }) {
         <p className="eyebrow">{t("BARBER BILLING")}</p>
 
         <h1>
-          {t("Create New Bill", "à°•à±Šà°¤à±à°¤ à°¬à°¿à°²à±à°²à±")}
+          {t("Create New Bill", "కొత్త బిల్లు")}
         </h1>
 
         <p className="muted">
           {t(
             "Select services and complete billing.",
-            "à°¸à±‡à°µà°²à°¨à± à°Žà°‚à°šà±à°•à±Šà°¨à°¿ à°¬à°¿à°²à±à°²à± à°¤à°¯à°¾à°°à± à°šà±‡à°¯à°‚à°¡à°¿."
+            "సేవలను ఎంచుకొని బిల్లు తయారు చేయండి."
           )}
         </p>
       </div>
@@ -268,7 +255,7 @@ export default function BarberBilling({ shop, telugu }) {
           <section className="barber-panel">
 
             <MenuVoice
-                business="barber" catalog={services} items={items} setItems={setItems}
+                business="barber" mobile={mobile} catalog={services} items={items} setItems={setItems}
                 itemKey="serviceId" total={total} payment={payment} setPayment={setPayment} bills={shopSales(shop)}
                 perLine make={id => { const s = services.find(x => x.id === id); return s && serviceLine(s); }}
                 save={saveBill}
@@ -287,7 +274,7 @@ export default function BarberBilling({ shop, telugu }) {
           <section className="barber-panel">
 
             <h2>
-              {t("Select Services", "à°¸à±‡à°µà°²à°¨à± à°Žà°‚à°šà±à°•à±‹à°‚à°¡à°¿")}
+              {t("Select Services", "సేవలను ఎంచుకోండి")}
             </h2>
 
             <div className="barber-search">
@@ -301,7 +288,7 @@ export default function BarberBilling({ shop, telugu }) {
                 }
                 placeholder={t(
                   "Search services...",
-                  "à°¸à±‡à°µà°²à°¨à± à°µà±†à°¤à°•à°‚à°¡à°¿..."
+                  "సేవలను వెతకండి..."
                 )}
               />
 
@@ -329,11 +316,11 @@ export default function BarberBilling({ shop, telugu }) {
                   <small>
                     <Clock size={14} />
                     {service.duration}{" "}
-                    {t("min", "à°¨à°¿à°®à°¿")}
+                    {t("min", "నిమి")}
                   </small>
 
                   <div className="barber-service-price">
-                    <strong>â‚¹{service.price}</strong>
+                    <strong>₹{service.price}</strong>
                     <Plus size={20} />
                   </div>
 
@@ -351,11 +338,11 @@ export default function BarberBilling({ shop, telugu }) {
                   {services.length === 0
                     ? t(
                         "Add services in Service Management first.",
-                        "à°®à±à°‚à°¦à±à°—à°¾ à°¸à±‡à°µà°² à°¨à°¿à°°à±à°µà°¹à°£à°²à±‹ à°¸à±‡à°µà°²à°¨à± à°œà±‹à°¡à°¿à°‚à°šà°‚à°¡à°¿."
+                        "ముందుగా సేవల నిర్వహణలో సేవలను జోడించండి."
                       )
                     : t(
                         "No matching services.",
-                        "à°¸à±‡à°µà°²à± à°•à°¨à±à°—à±Šà°¨à°¬à°¡à°²à±‡à°¦à±."
+                        "సేవలు కనుగొనబడలేదు."
                       )}
                 </p>
 
@@ -371,7 +358,7 @@ export default function BarberBilling({ shop, telugu }) {
           <section className="barber-panel">
 
             <h2>
-              {t("Current Bill", "à°ªà±à°°à°¸à±à°¤à±à°¤ à°¬à°¿à°²à±à°²à±")}
+              {t("Current Bill", "ప్రస్తుత బిల్లు")}
             </h2>
 
             {items.length === 0 && (
@@ -379,7 +366,7 @@ export default function BarberBilling({ shop, telugu }) {
                 <p>
                   {t(
                     "Select a service to get started.",
-                    "à°®à±Šà°¦à°Ÿ à°’à°• à°¸à±‡à°µà°¨à± à°Žà°‚à°šà±à°•à±‹à°‚à°¡à°¿."
+                    "మొదట ఒక సేవను ఎంచుకోండి."
                   )}
                 </p>
               </div>
@@ -410,7 +397,7 @@ export default function BarberBilling({ shop, telugu }) {
                 </div>
 
                 <label>
-                  {t("Amount (â‚¹)", "à°®à±Šà°¤à±à°¤à°‚ (â‚¹)")}
+                  {t("Amount (₹)", "మొత్తం (₹)")}
 
                   <input
                     type="number"
@@ -428,7 +415,7 @@ export default function BarberBilling({ shop, telugu }) {
                 </label>
 
                 <label>
-                  {t("Staff Name", "à°¸à°¿à°¬à±à°¬à°‚à°¦à°¿ à°ªà±‡à°°à±")}
+                  {t("Staff Name", "సిబ్బంది పేరు")}
 
                   <input
                     value={item.staff}
@@ -446,15 +433,15 @@ export default function BarberBilling({ shop, telugu }) {
               </div>
             ))}
 
-            <div className="amount-preview"><span>{t("Subtotal", "à°‰à°ª à°®à±Šà°¤à±à°¤à°‚")}</span><strong>â‚¹{subtotal.toFixed(2)}</strong></div>
-            <div className="amount-preview"><span>{t("Reward discount", "à°°à°¿à°µà°¾à°°à±à°¡à± à°¤à°—à±à°—à°¿à°‚à°ªà±")}</span><strong>âˆ’ â‚¹{rewardDiscount.toFixed(2)}</strong></div>
+            <div className="amount-preview"><span>{t("Subtotal", "ఉప మొత్తం")}</span><strong>₹{subtotal.toFixed(2)}</strong></div>
+            <div className="amount-preview"><span>{t("Reward discount", "రివార్డ్ తగ్గింపు")}</span><strong>− ₹{rewardDiscount.toFixed(2)}</strong></div>
             <div className="barber-total">
 
               <span>
-                {t("Grand Total", "à°®à±Šà°¤à±à°¤à°‚ à°¬à°¿à°²à±à°²à±")}
+                {t("Grand Total", "మొత్తం బిల్లు")}
               </span>
 
-              <strong>â‚¹{total.toFixed(2)}</strong>
+              <strong>₹{total.toFixed(2)}</strong>
 
             </div>
 
@@ -463,13 +450,13 @@ export default function BarberBilling({ shop, telugu }) {
           <section className="barber-panel">
 
             <h2>
-              {t("Customer Details", "à°•à°¸à±à°Ÿà°®à°°à± à°µà°¿à°µà°°à°¾à°²à±")}
+              {t("Customer Details", "కస్టమర్ వివరాలు")}
             </h2>
 
             <div className="barber-form">
 
               <label>
-                {t("Customer Name", "à°•à°¸à±à°Ÿà°®à°°à± à°ªà±‡à°°à±")}
+                {t("Customer Name", "కస్టమర్ పేరు")}
 
                 <input
                   value={customer}
@@ -482,7 +469,7 @@ export default function BarberBilling({ shop, telugu }) {
               </label>
 
               <label>
-                {t("Mobile Number", "à°®à±Šà°¬à±ˆà°²à± à°¨à°‚à°¬à°°à±")}
+                {t("Mobile Number", "మొబైల్ నంబర్")}
 
                 <input
                   type="tel"
@@ -509,7 +496,7 @@ export default function BarberBilling({ shop, telugu }) {
           <section className="barber-panel">
 
             <h2>
-              {t("Payment Method", "à°šà±†à°²à±à°²à°¿à°‚à°ªà± à°µà°¿à°§à°¾à°¨à°‚")}
+              {t("Payment Method", "చెల్లింపు విధానం")}
             </h2>
 
             <div className="barber-payment-options">
@@ -529,7 +516,7 @@ export default function BarberBilling({ shop, telugu }) {
 
             </div>
 
-            <p className="muted">{t("Payments are manually recorded; no online verification.", "à°šà±†à°²à±à°²à°¿à°‚à°ªà±à°²à± à°®à°¾à°¨à±à°¯à±à°µà°²à±â€Œà°—à°¾ à°¨à°®à±‹à°¦à± à°…à°µà±à°¤à°¾à°¯à°¿.")}</p>
+            <p className="muted">{t("Payments are manually recorded; no online verification.", "చెల్లింపులు మాన్యువల్‌గా నమోదు అవుతాయి.")}</p>
             <button
               className="primary-button barber-save"
               disabled={items.length === 0}
@@ -537,7 +524,7 @@ export default function BarberBilling({ shop, telugu }) {
             >
               {t(
                 "Confirm & Save Bill",
-                "à°¬à°¿à°²à±à°²à± à°¨à°¿à°°à±à°§à°¾à°°à°¿à°‚à°šà°¿ à°¸à±‡à°µà± à°šà±‡à°¯à°‚à°¡à°¿"
+                "బిల్లు నిర్ధారించి సేవ్ చేయండి"
               )}
             </button>
 

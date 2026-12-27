@@ -1,3 +1,4 @@
+import {transact} from "../businessStore.mjs";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 
@@ -23,7 +24,7 @@ import {
 
 import "./Customers.css";
 
-export default function Customers({ shop, telugu }) {
+export default function Customers({ shop }) {
   const t = useLabels();
 
   const [customers, setCustomers] = useState(() =>
@@ -86,7 +87,7 @@ export default function Customers({ shop, telugu }) {
         setCustomers(shop.cloud.customers);
         return true;
       }
-      saveCustomers(shop.id, updatedCustomers);
+      await transact(shop.id,()=>saveCustomers(shop.id, updatedCustomers));
       setCustomers(updatedCustomers);
       return true;
     } catch {

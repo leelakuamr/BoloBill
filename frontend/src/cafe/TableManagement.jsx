@@ -1,9 +1,10 @@
+import {transact} from "../businessStore.mjs";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 import { Armchair, Plus, Search, Pencil, Archive, Users, X } from "lucide-react";
 import { emptyTable, tableStatuses, getTables, saveTables, updateTableStatus } from "./cafeTableData";
 
-export default function TableManagement({ shop, telugu }) {
+export default function TableManagement({ shop }) {
   const t = useLabels();
   const [tables, setTables] = useState(() => getTables(shop.id));
   const [search, setSearch] = useState("");
@@ -16,13 +17,13 @@ export default function TableManagement({ shop, telugu }) {
   const statusLabel = status => ({Available:t("Available","అందుబాటులో ఉంది"),Occupied:t("Occupied","వినియోగంలో ఉంది"),Reserved:t("Reserved","రిజర్వ్ చేయబడింది"),Cleaning:t("Cleaning","శుభ్రపరుస్తున్నారు")})[status] || status;
   const filtered = active.filter(table => table.name.toLowerCase().includes(search.trim().toLowerCase()) && (filter === "All" || table.status === filter));
   function notify(text, failed = false) { setMessage(text); setError(failed); }
-  function persist(next) { saveTables(shop.id, next); setTables(next); }
+  async function persist(next) { await transact(shop.id,()=>saveTables(shop.id, next)); setTables(next); }
   function openForm(table = null) {
     setEditingId(table?.id || null);
     setForm(table ? {...table} : {...emptyTable});
     notify("");
   }
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const name = form.name.trim();
     const capacity = Number(form.capacity);
@@ -38,22 +39,22 @@ export default function TableManagement({ shop, telugu }) {
       if (editingId && !existing) throw new Error(t("Table not found.","టేబుల్ కనుగొనబడలేదు."));
       const now = new Date().toISOString();
       const table = {...(existing || emptyTable), id: existing?.id || crypto.randomUUID(), shopId:shop.id, name, capacity, createdAt:existing?.createdAt || now, updatedAt:now};
-      persist(existing ? latest.map(item => item.id === editingId ? table : item) : [...latest, table]);
+      await persist(existing ? latest.map(item => item.id === editingId ? table : item) : [...latest, table]);
       setForm(null); notify(t("Table saved successfully.","టేబుల్ సేవ్ అయింది."));
     } catch (err) { notify(err.message, true); }
   }
-  function changeStatus(id, status) {
-    try { updateTableStatus(shop.id,id,status); setTables(getTables(shop.id)); notify(t("Status updated.","స్థితి మార్చబడింది.")); }
+  async function changeStatus(id, status) {
+    try { await transact(shop.id,()=>updateTableStatus(shop.id,id,status)); setTables(getTables(shop.id)); notify(t("Status updated.","స్థితి మార్చబడింది.")); }
     catch (err) { notify(err.message,true); }
   }
-  function archive(id) {
+  async function archive(id) {
     if (!window.confirm(t("Archive this table?","ఈ టేబుల్‌ను ఆర్కైవ్ చేయాలా?"))) return;
     try {
       const latest = getTables(shop.id);
       const table = latest.find(item => item.id === id && !item.archived);
       if (!table) throw new Error(t("Table not found.","టేబుల్ కనుగొనబడలేదు."));
       if (table.activeOrderId || ["Occupied","Reserved"].includes(table.status)) throw new Error(t("Release the occupied or reserved table first.","ముందుగా టేబుల్‌ను ఖాళీ చేయండి."));
-      persist(latest.map(item => item.id === id ? {...item, archived:true, updatedAt:new Date().toISOString()} : item));
+      await persist(latest.map(item => item.id === id ? {...item, archived:true, updatedAt:new Date().toISOString()} : item));
       notify(t("Table archived.","టేబుల్ ఆర్కైవ్ అయింది."));
     } catch (err) { notify(err.message,true); }
   }

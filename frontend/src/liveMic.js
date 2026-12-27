@@ -1,3 +1,4 @@
+/* global AudioWorkletProcessor, sampleRate, registerProcessor */
 // Downsample mono input to 16 kHz. Send 40 ms per frame.
 class BoloMic extends AudioWorkletProcessor {
  constructor(){super();this.buf=new Int16Array(640);this.i=this.phase=this.sum=this.n=0}

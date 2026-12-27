@@ -1,4 +1,5 @@
-import {accounts} from "../cloudAccounts";
+import {storageFor} from "../businessStore.mjs";
+import {accounts} from "../cloudAccounts.js";
 export const emptyCustomer = {
   name: "",
   mobile: "",
@@ -17,7 +18,7 @@ export function getCustomers(shopId) {
   const key = `bolobill_customers_${shopId}`;
 
   return JSON.parse(
-    localStorage.getItem(key) || "[]"
+    storageFor(shopId).getItem(key) || "[]"
   );
 }
 
@@ -26,7 +27,7 @@ export function getCustomers(shopId) {
 export function saveCustomers(shopId, customers) {
   const key = `bolobill_customers_${shopId}`;
 
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     key,
     JSON.stringify(customers)
   );
@@ -46,7 +47,7 @@ export function findCustomerByMobile(shopId, mobile) {
 
 export function getCustomerBills(shopId, mobile) {
   const bills = accounts.get(shopId)?.bills ?? JSON.parse(
-    localStorage.getItem("bolobill_bills") || "[]"
+    storageFor(shopId).getItem("bolobill_bills") || "[]"
   );
 
   return bills.filter(

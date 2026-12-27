@@ -14,7 +14,6 @@ import "./LoyaltyCard.css";
 export default function LoyaltyCard({
   shop,
   customer,
-  telugu,
 }) {
   const t = useLabels();
 

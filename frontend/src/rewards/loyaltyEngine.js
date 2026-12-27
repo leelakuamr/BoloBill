@@ -1,12 +1,13 @@
-import {accounts} from "../cloudAccounts";
-import { getRewardSettings } from "./rewardConfig";
+import {storageFor} from "../businessStore.mjs";
+import {accounts} from "../cloudAccounts.js";
+import { getRewardSettings } from "./rewardConfig.js";
 
 // Get shop-wise loyalty records
 
 export function getLoyaltyRecords(shopId) {
   if(accounts.has(shopId))return accounts.get(shopId).loyalty;
   return JSON.parse(
-    localStorage.getItem(
+    storageFor(shopId).getItem(
       `bolobill_loyalty_${shopId}`
     ) || "[]"
   );
@@ -15,7 +16,7 @@ export function getLoyaltyRecords(shopId) {
 // Save loyalty records
 
 export function saveLoyaltyRecords(shopId, records) {
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     `bolobill_loyalty_${shopId}`,
     JSON.stringify(records)
   );
@@ -335,7 +336,7 @@ export function redeemLoyaltyCoupon(shop, bill, couponId) {
   // Verify that the bill is saved
 
   const bills = JSON.parse(
-    localStorage.getItem("bolobill_bills") || "[]"
+    storageFor(shop.id).getItem("bolobill_bills") || "[]"
   );
 
   const savedBill = bills.find(

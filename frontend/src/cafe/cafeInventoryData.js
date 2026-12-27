@@ -1,3 +1,4 @@
+import {storageFor} from "../businessStore.mjs";
 export const ingredientCategories = [
   "Dairy",
   "Fruits",
@@ -35,14 +36,14 @@ export const emptyIngredient = {
 
 export function getIngredients(shopId) {
   return JSON.parse(
-    localStorage.getItem(
+    storageFor(shopId).getItem(
       `bolobill_ingredients_${shopId}`
     ) || "[]"
   );
 }
 
 export function saveIngredients(shopId, ingredients) {
-  localStorage.setItem(
+  storageFor(shopId).setItem(
     `bolobill_ingredients_${shopId}`,
     JSON.stringify(ingredients)
   );
@@ -50,7 +51,7 @@ export function saveIngredients(shopId, ingredients) {
 
 export function getIngredientMovements(shopId) {
   return JSON.parse(
-    localStorage.getItem(
+    storageFor(shopId).getItem(
       `bolobill_ingredient_movements_${shopId}`
     ) || "[]"
   );
@@ -202,14 +203,14 @@ export function updateIngredientStock(
     `bolobill_ingredient_movements_${shopId}`;
 
   const snapshots = new Map([
-    [ingredientsKey, localStorage.getItem(ingredientsKey)],
-    [movementsKey, localStorage.getItem(movementsKey)],
+    [ingredientsKey, storageFor(shopId).getItem(ingredientsKey)],
+    [movementsKey, storageFor(shopId).getItem(movementsKey)],
   ]);
 
   try {
     saveIngredients(shopId, updatedIngredients);
 
-    localStorage.setItem(
+    storageFor(shopId).setItem(
       movementsKey,
       JSON.stringify([...movements, movement])
     );
@@ -219,9 +220,9 @@ export function updateIngredientStock(
     for (const [key, value] of snapshots) {
       try {
         if (value === null) {
-          localStorage.removeItem(key);
+          storageFor(shopId).removeItem(key);
         } else {
-          localStorage.setItem(key, value);
+          storageFor(shopId).setItem(key, value);
         }
       } catch (restoreError) {
         rollbackFailed = true;
@@ -231,7 +232,7 @@ export function updateIngredientStock(
 
     if (rollbackFailed) {
       throw new Error(
-        "Storage recovery failed. Check stock before retrying."
+        "Storage recovery failed. Check stock before retrying.", {cause:error}
       );
     }
 

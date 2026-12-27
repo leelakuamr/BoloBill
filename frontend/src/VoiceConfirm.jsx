@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Volume2,Mic} from "lucide-react";
 import {voiceRequest} from "./voiceApi";
@@ -13,7 +13,7 @@ export default function VoiceConfirm({count,paise,payment,onSave,disabled}){
   const v=voices[lang];
   const [phase,set]=useState("idle"),[error,warn]=useState("");
   const dialog=useRef(), player=useRef(), active=useRef(null);
-  function cancel(){
+  const cancel=useCallback(()=>{
     const x=active.current;active.current=null;
     if(x){
       x.abort();clearTimeout(x.timer);
@@ -22,14 +22,14 @@ export default function VoiceConfirm({count,paise,payment,onSave,disabled}){
       if(x.url)URL.revokeObjectURL(x.url);
     }
     player.current?.pause();
-  }
+  },[]);
+  const close=useCallback(()=>{cancel();dialog.current?.close();set("idle");warn("");},[cancel]);
   useEffect(()=>{
     const hide=()=>{if(document.visibilityState!=="visible" && active.current)close();};
     document.addEventListener("visibilitychange",hide);
     return ()=>{document.removeEventListener("visibilitychange",hide);cancel();};
-  },[]);
-  function close(){cancel();dialog.current?.close();set("idle");warn("");}
-  useEffect(()=>{close();},[lang]);
+  },[cancel,close]);
+  useEffect(()=>()=>{cancel();},[lang,cancel]);
   async function post(x,...args){
     const timer=setTimeout(()=>x.abort(),40000);
     try{return await voiceRequest(...args,x.signal);}finally{clearTimeout(timer);}
