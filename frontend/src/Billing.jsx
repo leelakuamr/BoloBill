@@ -1,3 +1,4 @@
+import ScanList from "./ScanList";
 import {stockLabel} from "./stockDisplay.mjs";
 import {matchesShopAlias} from "./voiceItem.js";
 import Receipt from "./Receipt";
@@ -443,6 +444,7 @@ setMessage("");
   </section>
 )}
 
+          {shop.businessType === "kirana" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(saving.current||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
           <section className="billing-panel">
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 

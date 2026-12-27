@@ -165,3 +165,6 @@ human-like voice experience for shop owners.
 Make digital billing as simple and natural as
 speaking to another human.
 
+
+## AI Bill Scanner (beta)
+Scan a JPEG, PNG or PDF shopping list in Kirana Billing. Sarvam Document AI reads the list and Sarvam LLM proposes product names, quantities and units. Prices and stock come from the selected shop, not the model. Review every row before adding to the normal bill. Existing payment and save flow remains unchanged. Uses the existing authorized voice owner and SARVAM_API_KEY. Live OCR accuracy and deployment still require testing.

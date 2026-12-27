@@ -16,7 +16,7 @@ function createApp(env, request = fetch, local = false) {
   app.get("/", (_, res) => res.send("Welcome to BoloBill AI!"));
   app.get("/health", (_, res) => res.json({ok:true}));
 
-  app.use(["/api/transcribe","/api/bill-speech","/api/voice-owner"], (req,res,next) => {
+  app.use(["/api/transcribe","/api/bill-speech","/api/voice-owner","/api/scan-list"], (req,res,next) => {
     res.set("Cache-Control","no-store");
     res.vary("Origin");
     const origin = req.get("Origin");
@@ -66,6 +66,7 @@ function createApp(env, request = fetch, local = false) {
 
   require("./liveVoice.cjs").attach(app,env,origins,authorize,limit);
   require("./voiceTools.cjs")(app,env,request,limit);
+  app.post("/api/scan-list",limit(12,()=>"all"),authorize,limit(4,req=>req.voiceUser),express.raw({type:["image/jpeg","image/png","application/pdf"],limit:"5mb",inflate:false}),require("./scanList.cjs")(env,request));
   app.post("/api/bill-speech", limit(40, () => "all"), authorize,
     limit(local||env.BOLO_BUSY_SHOP==="1"?20:8, req => req.voiceUser), express.json({limit:"5kb",inflate:false}),
     require("./billSpeech.cjs")(env,request));
