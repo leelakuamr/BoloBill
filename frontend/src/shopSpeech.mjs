@@ -5,7 +5,7 @@ function put(map,value,spellings){
  for(const w of spellings.split(" "))map.set(w,value);
 }
 for(const [k,v] of Object.entries({
- kg:"kg kgs kgs. kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
+ kg:"kg kgs kgs. k.g. kaygee kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
  g:"g gm gms gram grams గ్రా గ్రా. గ్రాము గ్రాములు గ్రాముల గ్రామ్స్ గ్రాములకు గ్రాములకి",
  l:"l lt ltr ltrs litre liter litres liters లీటరు లీటర్ లీటర్లు లీటర్ల లీటర్‌ లీటర్లకు",
  ml:"ml mls millilitre millilitres milliliter milliliters మిల్లీలీటర్లు మిల్లీలీటర్ ఎంఎల్ ఎమ్ఎల్",
@@ -23,12 +23,12 @@ for(const [k,v] of Object.entries({
  "0.75":"ముప్పావు ముక్కాలు ¾ 3/4", "1.5":"ఒకటిన్నర", "2.5":"రెండున్నర", "3.5":"మూడున్నర"
 }))put(nums,k,v);
 const variants=[
- "sugar|suger|cheeni|chini|chakkera|chakkara|panchadara|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
- "rice|బియ్యం|బియ్యము|biyyam|రైస్","oil|నూనె|ఆయిల్|ఆయిలు|noone|nune",
- "salt|ఉప్పు|uppu","milk|పాలు|paalu","tea powder|టీపొడి|టీ పొడి|టీ పౌడర్",
- "కందిపప్పు|కంది పప్పు|kandi pappu|kandipappu|toor dal",
- "శనగ పప్పు|శనగపప్పు|సెనగపప్పు|సెనగ పప్పు|సనగపప్పు|సనగ పప్పు|senaga pappu|chana dal",
- "పెసరపప్పు|పెసర పప్పు|moong dal","మినపప్పు|మినప్పప్పు|మినప పప్పు|urad dal"
+ "sugar|suger|cheeni|chini|chakkera|chakkara|panchadara|panchadhara|suggar|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
+ "rice|బియ్యం|బియ్యము|biyyam|biyyamu|biyam|రైస్","oil|నూనె|ఆయిల్|ఆయిలు|noone|nune",
+ "salt|ఉప్పు|uppu","milk|పాలు|paalu","tea powder|tee powder|tea podi|టీపొడి|టీ పొడి|టీ పౌడర్",
+ "కందిపప్పు|కంది పప్పు|kandi pappu|kandipappu|kandippappu|kandipuppu|kandippuppu|kandipapu|kandhipappu|kandi papu|kandi puppu|kandhipuppu|kandi dal|toor dal|tur dal|కందిపపు|కందిపప్పు",
+ "శనగ పప్పు|శనగపప్పు|సెనగపప్పు|సెనగ పప్పు|సనగపప్పు|సనగ పప్పు|senaga pappu|sanaga pappu|shanaga pappu|senaga puppu|shenaga pappu|chana dal",
+ "పెసరపప్పు|పెసర పప్పు|pesara pappu|pesarappu|moong dal","మినపప్పు|మినప్పప్పు|మినప పప్పు|minapa pappu|minapappu|urad dal"
 ].map(s=>s.split("|"));
 const tidy=s=>s.normalize("NFC").replace(/[\u200b-\u200d]/g,"").trim().replace(/\s+/g," ").toLowerCase();
 const compact=s=>tidy(s).replace(/ /g,"");
@@ -60,8 +60,8 @@ function dictionary(products){
  };
 }
 function clean(s){
- return tidy(s).replace(/^(?:(?:please|add|give me|i need|i want|నాకు|ఒక్కసారి|ఇంకా|ఇంకో|మరి|అలాగే|బిల్లులో|బిల్ లో|అన్నా|సార్) +)+/u,"")
- .replace(/(?: +(?:అన్నా|సార్|అండి|please|కూడా|కావాలి|ఇవ్వు|ఇవ్వండి|జోడించు|జోడించండి|వేయి|వేయండి|వెయ్యి|వెయ్యండి|పెట్టు|పెట్టండి|కలుపు|కలపండి|(?:యాడ్|add) (?:చేయి|చెయ్యి|చెయ్|చేయండి)|add))+$|[.!?।]+$/u,"").trim();
+ return tidy(s).replace(/^(?:(?:please|anna|naaku|naku|inka|koncham|bro|add|give me|i need|i want|నాకు|ఒక్కసారి|ఇంకా|ఇంకో|మరి|అలాగే|బిల్లులో|బిల్ లో|అన్నా|సార్) +)+/u,"")
+ .replace(/(?: +(?:anna|ivvu|ivvandi|kavali|veyi|veyyi|add chey|add cheyi|వేసుకో|వేసుకోండి|అన్నా|సార్|అండి|please|కూడా|కావాలి|ఇవ్వు|ఇవ్వండి|జోడించు|జోడించండి|వేయి|వేయండి|వెయ్యి|వెయ్యండి|పెట్టు|పెట్టండి|కలుపు|కలపండి|(?:యాడ్|add) (?:చేయి|చెయ్యి|చెయ్|చేయండి)|add))+$|[.!?।]+$/u,"").trim();
 }
 function measure(text){
  let t=text.replace(/(\d)(?=[a-zఅ-హ])/gu,"$1 ").replace(/^(?:a |one |ఒక )?(half|quarter|అర|పావు) (?:a |of a )?/u,"$1 ")
@@ -149,13 +149,62 @@ export function understand(text,products,target){
    return product?{value:measure(s)+" "+product.label}:{prompt:"unknown"};
  }
  if(/[,;]\s*[,;]|^[,;]|[,;]$/.test(s))return {prompt:"unknown"};
- const parts=s.replace(/,\s*(?:and|మరియు|అండ్) /gu,", ").split(/\s*[,;।]\s*|\s+(?:and|అండ్|మరియు|ఇంకా|అలాగే|plus)\s+/u);
+ const parts=s.replace(/\s*\.\s+(?=[a-z0-9అ-హ])/gu,", ").replace(/,\s*(?:and|మరియు|అండ్) /gu,", ").split(/\s*[,;।]\s*|\s+(?:and|అండ్|మరియు|ఇంకా|అలాగే|plus|inka|తర్వాత)\s+/u);
  // A pause can separate a single item from its measure.
  if(parts.length===2&&s.includes(",")&&!s.includes(";")){
    const joined=line(parts.join(" "),lookup);
    if(joined)return {value:joined};
  }
+ if(parts.length>12)return {prompt:"limit"};
  const lines=parts.map(part=>splitOrder(part,lookup));
  if(lines.length&&lines.every(Boolean))return {value:lines.join(", ")};
- return {prompt:"unknown"};
+ return {prompt:"unknown",parts};
+}
+
+// Suggest a similar catalogue label only for a clearly delimited measure.
+// A suggestion is never a product selection until confirmed by the speaker.
+export function measureAndName(chunk){
+ const words=clean(chunk).split(" "),list=[];
+ for(let i=1;i<words.length;i++){
+   const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");
+   for(const [part,item] of [[a,b],[b,a]]){
+     const q=measure(part);
+     if(q&&!/[0-9₹@]/u.test(item)&&!item.split(" ").some(w=>nums.has(w)||units.has(w))){
+       list.push({q,item:item.replace(/^of /,"")});
+     }
+   }
+ }
+ return list.length===1?list[0]:null;
+}
+const fold=s=>compact(s).replace(/([a-z])\1+/gu,"$1");
+function distance(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=0;i<a.length;i++){
+   const next=[i+1];
+   for(let j=0;j<b.length;j++)next.push(Math.min(row[j+1]+1,next[j]+1,row[j]+Number(a[i]!==b[j])));
+   row=next;
+ }
+ return row[b.length];
+}
+export function hint(chunk,products){
+ const info=measureAndName(chunk);
+ if(!info)return null;
+ const key=fold(info.item);
+ if(key.length<4||key.length>45||!/^([a-z]+|[\u0c00-\u0c7f]+)$/u.test(key))return null;
+ const limit=key.length>=8?2:1;
+ const hits=new Map();
+ for(const product of products){
+   if(product.archived)continue;
+   for(const label of [product.name,product.teluguName,...String(product.aliases||"").split(/[,;|\n]/)]){
+     if(!label)continue;
+     const tag=fold(label);
+     if(tag.length<4||tag[0]!==key[0]||Math.abs(tag.length-key.length)>limit)continue;
+     if(distance(key,tag)<=limit)hits.set(product.id,product);
+   }
+ }
+ if(hits.size!==1)return null;
+ const [p]=hits.values();
+ const check=dictionary(products)(p.name);
+ if(!check||check.product.id!==p.id)return null;
+ return {id:p.id,line:info.q+" "+check.label};
 }

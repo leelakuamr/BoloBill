@@ -165,7 +165,12 @@ module.exports = function billSpeech(env, request) {
       intro=details.map(i=>i.name+", "+i.quantity+" "+(units[i.unit]||i.unit)+". ").join("");
     }
     const prompt=req.body.prompt;
-    const phrase=typeof prompt==="string"?require("./voicePhrases.cjs")(prompt,lang):null;
+    if(prompt==="clarify"&&(!["en","te"].includes(lang)||count!==1||!Number.isInteger(req.body.position)||req.body.position<1||req.body.position>12))return res.sendStatus(400);
+    const pos=req.body.position;
+    const clarify=lang==="te"?
+      (intro?"వస్తువు నంబర్ "+pos+". "+intro+" ఇదేనా? అవును లేదా కాదు అనండి.":"వస్తువు నంబర్ "+pos+" సరిచూడండి. ఆ వస్తువు పేరు, పరిమాణం మళ్లీ చెప్పండి లేదా స్కిప్ అనండి."):
+      (intro?"Item "+pos+". "+intro+" Is that right? Say yes or no.":"Please check item "+pos+". Repeat just that product and quantity, or say skip.");
+    const phrase=prompt==="clarify"?clarify:typeof prompt==="string"?require("./voicePhrases.cjs")(prompt,lang):null;
     if(prompt!==undefined&&!phrase)return res.sendStatus(400);
     if(phrase){res.set("X-Bolo-Turn","1");res.set("Access-Control-Expose-Headers","X-Bolo-Turn");}
     const text=phrase?(prompt==="more"?intro+phrase:phrase):`${intro}${v.lines} ${count}. ${v.total} ${rs} ${v.rupees}${p?" "+p+" "+v.paise:""}. ${v.method} ${v[payment]}. ${v.prompt}`;

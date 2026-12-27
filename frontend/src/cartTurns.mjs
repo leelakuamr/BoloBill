@@ -2,7 +2,7 @@ import {reviewRows,voiceBillItems} from './voiceItem.js';
 import {decision,digits} from './billLanguages.mjs';
 
 const clean=t=>digits(t).toLowerCase().trim().replace(/[.!।]+$/u,"").trim().replace(/\s+/gu," ");
-import {understand} from "./shopSpeech.mjs";
+import {understand,hint,measureAndName} from "./shopSpeech.mjs";
 export const freshTurn=()=>({cart:[],prompt:"items",target:""});
 export const sumCart=cart=>cart.reduce((a,b)=>a+b.amount,0);
 export function stillValid(cart,products,type){
@@ -15,7 +15,7 @@ export function stillValid(cart,products,type){
   return Number(rate)===i.rate&&Number(p.stock)+1e-9>=n;
  });
 }
-export function turn(prev,raw,products,type,lang){
+function applyTurn(prev,raw,products,type,lang){
  const {cart,prompt,target}=prev;
  const keep=(prompt,target="")=>({cart,prompt,target});
  const text=clean(raw);
@@ -30,6 +30,7 @@ export function turn(prev,raw,products,type,lang){
  if(intent==="cancel"&&prompt!=="more")return keep("cancel");
  if(done||intent==="cancel")return keep(cart.length?"final":"items");
  const order=understand(text,products,prompt==="quantity"?target:"");
+ if(order.parts)return repair(prev,order.parts,products,type,lang);
  if(order.prompt)return keep(order.prompt,order.target);
  if("remove" in order){
    const p=order.remove;
@@ -46,6 +47,7 @@ export function turn(prev,raw,products,type,lang){
  }
  const base=replace?cart.filter(i=>i.productId!==replace.id):cart;
  const rows=reviewRows(s,products,type,base);
+ if(!replace&&rows.length>1&&rows.some(r=>!r.draft?.product||r.short))return repair(prev,s.split(", "),products,type,lang);
  if(!rows.length||rows.some(r=>!r.draft?.product))return keep("unknown");
  if(rows.some(r=>r.short))return keep("short");
  const lines=voiceBillItems(rows);
@@ -54,4 +56,71 @@ export function turn(prev,raw,products,type,lang){
  if(next.length>12)return keep("limit");
  if(!stillValid(next,products,type)||!sumCart(next))return keep("changed");
  return {cart:next,prompt:"more",target:""};
+}
+
+// Keep recognised items in a draft, outside the payable cart. A reply
+// can repair one line, never approve the sale in the same turn.
+function repair(prev,parts,products,type,lang){
+ const base={cart:prev.cart,prompt:"items",target:""};
+ const draft=[],unresolved=[];
+ for(let i=0;i<parts.length;i++){
+   if(!parts[i])continue;
+   const order=understand(parts[i],products,"");
+   if(!order.value||order.replace){unresolved.push(i);continue;}
+   const rows=reviewRows(order.value,products,type,base.cart.concat(draft));
+   if(!rows.length||rows.some(r=>!r.draft?.product||r.short)){unresolved.push(i);continue;}
+   draft.push(...voiceBillItems(rows));
+ }
+ if(base.cart.length+draft.length+unresolved.length>12)return {...base,prompt:"limit"};
+ if(!unresolved.length){
+   if(!draft.length)return {...base,prompt:base.cart.length?"more":"items"};
+   const cart=base.cart.concat(draft);
+   if(!stillValid(cart,products,type)||!sumCart(cart))return {...base,prompt:"changed"};
+   return {cart,prompt:"more",target:""};
+ }
+ const index=unresolved[0],heard=parts[index];
+ const match=hint(heard,products);
+ let suggestion=null;
+ if(match){
+   const rows=reviewRows(match.line,products,type,base.cart.concat(draft));
+   const [i]=voiceBillItems(rows);
+   if(rows.length===1&&i?.productId===match.id&&/^[\p{L}\p{N}\p{M} .&()'’+/-]{1,56}$/u.test(i.name)){
+     suggestion={name:i.name,quantity:i.quantity,unit:i.unit,id:i.productId,line:match.line,rate:i.rate};
+   }
+ }
+ if(!draft.length&&!suggestion&&!prev.pending)return {...base,prompt:"unknown"};
+ return {...base,prompt:"clarify",pending:{parts,index,heard,draft,suggestion}};
+}
+export function turn(prev,raw,products,type,lang){
+ const text=clean(raw);
+ if(prev.pending){
+   if(/^(cancel|cancel bill|రద్దు|బిల్లు రద్దు|క్యాన్సిల్)$/u.test(text))return {cart:prev.cart,prompt:"cancel",target:""};
+   const {parts,index,suggestion,heard}=prev.pending;
+   const next=parts.slice();
+   const answer=decision(text,lang);
+   if(/^(skip|skip this|skip item|వదిలేయి|వదిలేయండి|స్కిప్|తీసేయి)$/u.test(text)){
+     next[index]="";
+   }else if(answer==="save"){
+     if(!suggestion)return prev;
+     const rows=reviewRows(suggestion.line,products,type,prev.cart);
+     if(rows.length!==1||rows[0]?.draft?.product?.id!==suggestion.id||Number(rows[0].draft.rate)!==suggestion.rate||rows[0].short)
+       return {...prev,pending:{...prev.pending,suggestion:null}};
+     next[index]=suggestion.line;
+   }else if(answer==="cancel"){
+     return {...prev,pending:{...prev.pending,suggestion:null}};
+   }else{
+     const corrected=understand(text,products,"");
+     if(corrected.value&&!corrected.replace){
+       if(corrected.value.includes(",")){
+         // Do not append a repeated full order to the old draft.
+         return applyTurn({...prev,prompt:"items",target:""},text,products,type,lang);
+       }
+       next[index]=text;
+     }else if(corrected.prompt==="quantity"&&measureAndName(heard)){
+       next[index]=measureAndName(heard).q+" "+corrected.target;
+     }else return prev;
+   }
+   return repair(prev,next,products,type,lang);
+ }
+ return applyTurn(prev,raw,products,type,lang);
 }

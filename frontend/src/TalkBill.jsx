@@ -66,6 +66,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
  const {i18n}=useTranslation();
  const lang=Object.hasOwn(voices,i18n.resolvedLanguage)?i18n.resolvedLanguage:"en";
  const v=voices[lang],te=lang==="te";
+ const [repair,setRepair]=useState(null);
  const [mode,setMode]=useState(false),[heard,setHeard]=useState(""),[question,setQuestion]=useState("items");
  const ref=useRef(null),dialog=useRef(null);
  const [phase,show]=useState("idle"),[summary,display]=useState([]),[error,warn]=useState("");
@@ -82,7 +83,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
    const x=ref.current=new AbortController();
    const live=()=>ref.current===x && dialog.current?.open && document.visibilityState==="visible";
    let order="",state=freshTurn();
-   setMode(conversation);setHeard("");setQuestion("items");
+   setRepair(null);setMode(conversation);setHeard("");setQuestion("items");
    warn("");display([]);show("opening");dialog.current.showModal();
    try{
      x.audio=new AudioContext();
@@ -100,6 +101,13 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
          const full=kind==="final"||kind==="more";
          const body={lang,payment,count:batch.length||1,paise:sumCart(batch)*100};
          if(full)body.details=batch.map(({name,quantity,unit})=>({name,quantity,unit}));
+         if(kind==="clarify"){
+           body.position=state.pending.index+1;
+           const q=state.pending.suggestion;
+           body.count=1;
+           if(q)body.details=[{name:q.name,quantity:q.quantity,unit:q.unit}];
+         }
+         setQuestion(kind);
          if(kind!=="final")body.prompt=kind;
          show("loading");
          const res=await voiceRequest("bill-speech",JSON.stringify(body),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(35000)]));
@@ -123,11 +131,13 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
          catch(e){
            if(!live())return;
            if(e.message!=="No clear speech"||state.prompt==="silent")throw e;
+           if(state.pending)throw Error(te?"అసంపూర్ణ ఆర్డర్ సేవ్ కాలేదు.":"Unfinished order was not saved.");
            state={cart:state.cart,prompt:"silent",target:""};await play("silent");continue;
          }
          if(!live())return;
          setHeard(raw);
          state=turn(state,raw,cloud.products.filter(p=>!p.archived),priceType,lang);
+         setRepair(state.pending||null);
          display(state.cart);
          if(state.prompt==="cancel"){stop();return;}
          if(state.prompt==="save"){
@@ -211,9 +221,14 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
    <dialog ref={dialog} onCancel={stop} aria-label={titles[lang]}>
      <strong>{mode?(te?"వాయిస్ సంభాషణ":"Conversation"):titles[lang]}</strong>
      {mode&&heard&&<p dir="auto" style={{overflowWrap:"anywhere"}}>“{heard.slice(0,140)}”</p>}
+     {repair&&<div role="status" style={{border:"1px solid #d1ac54",padding:12,borderRadius:12,background:"#fff6df",color:"#644509",overflowWrap:"anywhere"}}>
+       <b>{te?"మళ్లీ చెప్పండి":"Check item"} {repair.index+1} · {repair.heard}</b>
+       {repair.suggestion?<p>{repair.suggestion.quantity} {repair.suggestion.unit} {repair.suggestion.name}? {te?"అవును / కాదు":"Yes / No"}</p>:<p>{te?"ఆ వస్తువు, పరిమాణం చెప్పండి లేదా స్కిప్ అనండి":"Repeat this item with quantity, or say skip."}</p>}
+       {repair.draft.length>0&&<small>{te?"గుర్తించినవి · ఇంకా జోడించలేదు":"Recognized · pending"}<br/>{repair.draft.map(i=>i.quantity+" "+i.unit+" "+i.name).join(" · ")}</small>}
+     </div>}
      {summary.map(i=><p key={i.id}>{i.name} · {i.quantity} {i.unit} · ₹{i.amount}</p>)}
      {!!summary.length&&<h2>₹{summary.reduce((s,i)=>s+i.amount,0)} · {v[payment]}</h2>}
-     <h3 role="status" data-step={phase}>{mode&&phase==="items"?(question==="quantity"?(te?"పరిమాణం చెప్పండి":"Say quantity and unit"):(te?"వింటున్నాను · మొత్తం కోసం చాలు అనండి":"Listening · Say done for the total")):label}</h3>
+     <h3 role="status" data-step={phase}>{mode&&phase==="play"&&question!=="final"?(te?"వినండి · ఇంకా మాట్లాడకండి":"Listen, then speak when the mic opens"):mode&&phase==="items"&&repair?(te?"ఇప్పుడు చెప్పండి":"Listening for correction"):mode&&phase==="items"?(question==="quantity"?(te?"పరిమాణం చెప్పండి":"Say quantity and unit"):(te?"వింటున్నాను · మొత్తం కోసం చాలు అనండి":"Listening · Say done for the total")):label}</h3>
      {phase==="answer"&&<><h2>{v.phrase}</h2><p>{v.commands.cancel[0]} / {v.commands.edit[0]}</p></>}
      <button type="button" onClick={stop}>{v.cancel}</button>
    </dialog>
