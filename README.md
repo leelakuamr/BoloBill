@@ -1,128 +1,129 @@
 # BoloBill AI
 
-**Voice billing for small shops in India** · Sarvam Year-End Hackathon · Solo project by Leela Kumar Eedupuganti
+**Voice billing for Indian kirana shops** · Sarvam Year-End Hackathon · Solo project by Leela Kumar Eedupuganti
 
-A shopkeeper sells 100 grams of sugar but quotes the price per kilogram. BoloBill turns that spoken order into an editable bill, converts the units and shows the total before the shopkeeper saves it.
+[Open BoloBill](https://bolobill-frontend-sand.vercel.app/) · [Backend health](https://bolobill-backend.onrender.com/health) · [Local setup](#run-locally)
 
-## Try a two-item bill
+A shopkeeper can say an order in Telugu or English, correct a quantity, remove an item and hear the total before saving the sale. BoloBill looks up the shop’s prices, checks stock and records the confirmed bill. The owner can also type or edit items on screen.
 
-Open **Kirana → New Bill**. Paste this line into **Transcript** to try the calculation without a microphone or API key. To try speech recognition, follow the local setup below and record the same order.
+## Try a voice bill
 
-> 100 grams sugar, 1 kg ₹65, 500 ml oil, 1 L ₹260.
+Sign in with an authorized test owner and choose a Kirana test shop. Add Sugar and Rice with stock in kilograms. For this example, set Sugar to ₹65/kg and Rice to ₹60/kg. Open **Billing → New Bill**, choose Cash and Telugu, then tap **మాట్లాడుతూ బిల్లు చేయండి** (**Start conversation**) once. Allow microphone access and wait for the listening prompt before each turn.
 
-| Item | Quantity | Shopkeeper's rate | Calculation | Bill amount |
-|---|---:|---:|---:|---:|
-| Sugar | 100 g | ₹65/kg | 0.1 × ₹65 = ₹6.50 | ₹7 |
-| Oil | 500 ml | ₹260/L | 0.5 × ₹260 = ₹130 | ₹130 |
-| **Total before rewards** | | | | **₹137** |
+| Say in Telugu | English equivalent | Expected result |
+|---|---|---|
+| ఒక కిలో చక్కెర | One kg sugar | ₹65 |
+| రెండు కిలోల బియ్యం | Two kg rice | ₹185 |
+| చక్కెర రెండు కిలోలకు మార్చు | Change sugar to two kg | ₹250 |
+| బియ్యం తీసేయి | Remove rice | ₹130 |
+| చాలు | Done | Hear the total and payment method |
+| సరే | Yes | Confirm the sale after the save question |
 
-The grocery calculator rounds each line separately. After conversion to paise, a remainder of 0–10 paise rounds down and 11–99 paise rounds up. For example, ₹6.10 becomes ₹6 and ₹6.11 becomes ₹7.
+“సరే” during item entry keeps the conversation open. Only confirm after checking the final amount. **Saving changes the shop’s records.** Check **Sales** for the receipt and **Inventory** for the stock deduction. If playback or the connection stops, check Sales before retrying.
 
-1. Check the item names, quantities, units and prices. Edit or remove any incorrect line.
-2. Select **Add All to Bill** or review items individually. Check that **Current Bill** shows both items and ₹137 before rewards.
-3. Choose a payment method and select **Confirm & Save Bill**. Open **Sales** to view the receipt, print it, save a PDF or share it through WhatsApp.
+For a loose-quantity test, use 100 g of sugar at ₹65/kg and 500 ml of oil at ₹260/L. The sugar line rounds from ₹6.50 to ₹7 and the oil costs ₹130. The expected total before rewards is **₹137**.
 
-The transcript subtotal is a preview. Saving the bill is a separate action. Stock deductions require a linked inventory item.
+## What works today
 
-## Where Sarvam AI fits
-
-| Integration | What it does |
+| Area | Workflow |
 |---|---|
-| [Saaras speech-to-text](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | The browser records a short clip. Express forwards the audio to Sarvam using `saaras:v4` in transcription mode and returns the transcript. |
-| [Sarvam Translate](https://docs.sarvam.ai/) | The translation script uses `sarvam-translate:v1` to prepare UI labels. React loads the saved language files when the user switches languages. |
+| Owner access | Supabase authentication, shop registration and selection, browser navigation and row-level security policies |
+| Kirana inventory | Product catalog, retail and wholesale pricing, quantity conversion, stock checks and stock updates on sale |
+| Billing | Voice or typed input, editable lines, spoken review, confirmation, sales history and receipts |
+| Customers | Cloud customer records, loyalty stars, reward eligibility, credit limits and Khata repayments |
+| Payments | Cash, UPI, Card and Credit are recorded manually. The app does not verify settlement. |
+| Receipts | Print, save a PDF or initiate WhatsApp sharing from the receipt |
 
-BoloBill parses the transcript, matches products, converts quantities and calculates line totals in the browser. The owner can override a price for an individual sale.
+Kirana is the focus of the cloud billing workflow. The café and barber workspaces are prototypes. The interface includes English, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Translation coverage varies. **Continuous conversation is available in Telugu and English.**
 
-**UI languages** include English and ten Indian languages — Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Translation coverage varies. The language selector describes UI coverage, not tested voice accuracy in every language.
+## How voice billing works
 
-## Business workspaces
+1. The React frontend records the shopkeeper’s speech. Express sends the clip to [Sarvam Saaras](https://docs.sarvam.ai/) through `POST /api/transcribe` using `saaras:v4`.
+2. The app matches products, converts units, checks quantities and calculates amounts from shop data. In conversation mode, say the item and quantity without dictating a price.
+3. Express uses Sarvam Bulbul (`bulbul:v3`) through `POST /api/bill-speech` to read back the order and ask for confirmation.
+4. The confirmed Kirana sale updates Supabase. The owner can review the receipt in Sales.
 
-| Workspace | Workflows in the prototype |
-|---|---|
-| Kirana | Retail and wholesale rates, product inventory, loose quantities and customer credit records (Khata) |
-| Barber shop | Custom service names, prices, durations and service billing |
-| Café | Menu management, tables, orders and inventory |
+Sarvam Translate helps prepare the saved interface labels. The regular web conversation uses the app’s own turn handling and speech endpoints.
 
-Sales history, customer records, loyalty stars and receipts support repeat visits. Payment methods are recorded manually. WhatsApp sharing is initiated by the shopkeeper.
+### Private Sarvam Voice Agent test
 
-## Demo status
+The separate [Sarvam Voice Agent](https://docs.sarvam.ai/voice-agents/build/tools/https-tool) integration is in progress. The private owner panel can open a ten-minute session for one test call. The backend routes passed local checks with simulated data. The dashboard product lookup has been configured, but a live response from the test shop still needs verification.
 
-- The React frontend runs on Vercel. The Express backend runs on Render. [Check backend health](https://bolobill-backend.onrender.com/health).
-- Local speech billing works with a server-side Sarvam key. The hosted route requires a verified owner session. Connecting the frontend to Supabase Auth and migrating shop records to a cloud database are pending.
-- Shop records currently use browser local storage. Use sample data and disposable demo credentials. Clearing site data can erase records, and records do not sync across devices.
+| Agent tool | POST endpoint | Purpose |
+|---|---|---|
+| `lookup_product` | `/api/voice/products` | Return a matched product, unit price, unit and stock status |
+| `calculate_total` | `/api/voice/totals` | Recalculate the subtotal, discount and total |
+| `check_loyalty` | `/api/voice/loyalty` | Check a test customer’s reward eligibility |
+| `save_bill` | `/api/voice/bills` | Request owner approval and check the saved bill ID |
+
+Use a private draft and sample data. Start with writes disabled. The agent tools require a secure Bearer credential, a temporary `X-Bolo-Session` and the current call’s `X-Interaction-Id`. Keep the owner tab open. A pending approval is not a completed sale. Only report a save after receiving `saved` and a bill ID.
 
 ## Run locally
 
-Use Node.js 24, npm and Git. Run the following in PowerShell.
-
-### 1. Get the project
+Use Node.js 24, npm, Git and a development Supabase project. Run these commands in PowerShell.
 
 ```powershell
 git clone https://github.com/leelakuamr/BoloBill.git
 cd BoloBill
-npm ci
+npm.cmd ci
+npm.cmd --prefix frontend ci
 ```
 
-### 2. Start the API
+### 1. Prepare Supabase
 
-For microphone input, create a private `.env` file next to `server.js`. Obtain your key from [Sarvam](https://indus.sarvam.ai/). Speech requests can consume credits.
+For a **fresh test project**, run the SQL files in order in the [Supabase SQL Editor](https://supabase.com/dashboard). Check existing migrations before applying changes to an existing database.
+
+1. [Owner and shop schema](database/BoloBill-01.sql)
+2. [Kirana inventory and sales](database/002_kirana.sql)
+3. [Customers, rewards and Khata](database/003_customers.sql)
+
+### 2. Configure the application
+
+Create `frontend/.env.local` with the public client settings for that project.
 
 ```dotenv
-SARVAM_API_KEY=replace_with_your_own_key
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+VITE_API_URL=http://127.0.0.1:3000
 ```
 
-Keep the key out of Git, screenshots and all frontend variables. You can skip the key for a typed transcript.
+Create `.env` next to `server.js` for local speech requests.
+
+```dotenv
+SARVAM_API_KEY=YOUR_SERVER_SIDE_KEY
+```
+
+Keep both files out of Git. Never put a server secret in a Vite variable. Speech requests may consume API credits.
+
+### 3. Start both servers
+
+In the first terminal at the repository root, run the local API on loopback. Local mode bypasses the hosted speech authorization check. Use it only on a trusted development computer.
 
 ```powershell
 node server.js --local
 ```
 
-Check [local health](http://127.0.0.1:3000/health) for `{"ok":true}`. Local mode skips account verification and binds to the laptop's loopback interface. Use it only on a trusted development machine.
-
-### 3. Start the frontend
-
-Open a second terminal in the repository root. Keep the first terminal running.
+In a second terminal at the repository root, start Vite.
 
 ```powershell
-cd frontend
-npm ci
-$env:VITE_API_URL = "http://127.0.0.1:3000"
-npm run dev -- --port 5173 --strictPort
+npm.cmd --prefix frontend run dev -- --port 5173 --strictPort
 ```
 
-Open [http://localhost:5173](http://localhost:5173), set up a demo shop and try the example above. Allow microphone access for recording.
+Open [localhost:5173](http://localhost:5173), sign in and use a test shop. A local frontend can still write to the configured cloud database.
 
-## Verification
+## Deployment and verification
 
-From the repository root, run these checks.
+| Service | Configuration |
+|---|---|
+| Vercel | Root `frontend`, build `npm run build`, output `dist`. Set both Supabase client variables and point `VITE_API_URL` to the HTTPS backend. |
+| Render | Repository root, build `npm ci`, start `node server.js`. Set `FRONTEND_ORIGIN`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VOICE_OWNER_ID` and `SARVAM_API_KEY`. |
+| Optional private agent | Configure `VOICE_TOOL_SECRET` on the backend and in the agent’s secure credential store. Keep `VOICE_TOOL_WRITES=false` for lookup tests. |
+
+Hosted speech access is limited to the configured owner. Never deploy with `--local`.
 
 ```powershell
 node --test server.test.js
-cd frontend
-node translate.mjs --check
-npm run build
+npm.cmd --prefix frontend run build
 ```
 
-The seven backend tests use mocked services. They cover health and CORS, authorization, missing configuration, audio validation, request limits and local mode. The locale check reports missing labels without translating them.
-
-| Manual test | Expected result |
-|---|---|
-| Type the two-item example | ₹7 + ₹130 = ₹137 before rewards |
-| Change sugar to ₹60/kg | 100 g costs ₹6 and the two-item total becomes ₹136 |
-| Add a linked product beyond its available stock | The app blocks the excess quantity |
-| Save and refresh in the same browser | The receipt remains in Sales |
-
-## Deployment notes
-
-| Service | Root | Build | Start or output |
-|---|---|---|---|
-| Render · Express | Repository root | `npm ci` | `node server.js` |
-| Vercel · Vite | `frontend` | `npm run build` | `dist` |
-
-For hosted voice access, configure `FRONTEND_ORIGIN`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `VOICE_OWNER_ID` on Render. The frontend must send a Supabase access token as a Bearer token to `POST /api/transcribe`. Verify owner access before setting `SARVAM_API_KEY` on Render. Never deploy with `--local`.
-
-A successful health check confirms the server is reachable. A request without a token should return HTTP 401. Neither check verifies a complete online speech transaction.
-
-## Next field tests
-
-Test Telugu–English orders with background noise and overlapping speakers, compare the bill against a shopkeeper's calculation and check corrections before saving. Voice-based confirmation and automatic WhatsApp notifications are planned features.
+**Day 3 field check** · On the deployed web app, the owner tested adding spoken items, hearing the reply, automatic listening and saving after confirmation. Next, verify the private agent with a product whose price differs from the demo price, then check totals and rewards before testing owner-approved saves.
