@@ -3,6 +3,7 @@ import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
 import { reviewRows, voiceBillItems } from "./voiceItem";
 import VoiceInput from "./VoiceInput";
+import AgentPanel from "./AgentPanel";
 import TalkBill from "./TalkBill";
 import { useState, useRef } from "react";
 
@@ -445,6 +446,7 @@ setMessage("");
           <section className="billing-panel">
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
+            <AgentPanel key={shop.id} shop={shop}/>
             <VoiceInput rows={rows} onAddAll={addAll}
               talk={busy=><TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
                 busy={busy||saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
