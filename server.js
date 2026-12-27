@@ -64,6 +64,7 @@ function createApp(env, request = fetch, local = false) {
     next();
   }
 
+  require("./liveVoice.cjs").attach(app,env,origins,authorize,limit);
   require("./voiceTools.cjs")(app,env,request,limit);
   app.post("/api/bill-speech", limit(40, () => "all"), authorize,
     limit(env.BOLO_BUSY_SHOP==="1"?20:8, req => req.voiceUser), express.json({limit:"5kb",inflate:false}),

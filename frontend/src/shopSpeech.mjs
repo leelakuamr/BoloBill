@@ -5,7 +5,7 @@ function put(map,value,spellings){
  for(const w of spellings.split(" "))map.set(w,value);
 }
 for(const [k,v] of Object.entries({
- kg:"kg kgs kgs. k.g. kaygee kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కేజీల కేజీలు కేజిల కేజిలు కిలోస్ किलो కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
+ kg:"కేజీస్ కెజీ కెజీలు కేజిస్ కేజీస్‌ కేజీస్ కేజీస్. కేజెస్ kg kgs kgs. k.g. kaygee kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కేజీల కేజీలు కేజిల కేజిలు కిలోస్ किलो కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
  g:"g gm gms gram grams గ్రా గ్రా. గ్రాము గ్రాములు గ్రాముల గ్రామ్స్ ग्राम గ్రామ్స్ గ్రాములకు గ్రాములకి",
  l:"l lt ltr ltrs litre liter litres liters లీటరు లీటర్ లీటర్లు లీటర్ల లీటర్‌ లీటర్లకు",
  ml:"ml mls millilitre millilitres milliliter milliliters మిల్లీలీటర్లు మిల్లీలీటర్ ఎంఎల్ ఎమ్ఎల్",
@@ -15,14 +15,15 @@ for(const [k,v] of Object.entries({
 }))put(units,k,v);
 for(const [k,v] of Object.entries({
  1:"एक ఒక ఒక్క ఒకటి ఒక్కటి one a oka okka వన్",
- 2:"दो రెండు two rendu టూ",3:"तीन మూడు three moodu mudu త్రీ",4:"నాలుగు four nalugu",5:"ఐదు అయిదు five aidu",
+ 2:"दो రెండు two rendu టు టూ",3:"तीन మూడు three moodu mudu త్రీ",4:"నాలుగు four ఫోర్ ఫోరు nalugu",5:"ఐదు అయిదు five ఫైవ్ aidu",
  6:"ఆరు six",7:"ఏడు seven",8:"ఎనిమిది eight",9:"తొమ్మిది nine",10:"పది ten",12:"పన్నెండు twelve",
  20:"ఇరవై twenty",25:"పాతిక",50:"యాభై యాబై fifty",100:"వంద నూరు hundred",200:"రెండొందలు రెండువందలు",
- 250:"రెండొందలయాభై",500:"ఐదొందలు ఐదువందలు",1000:"వెయ్యి thousand",
+ 250:"రెండొందలయాభై",500:"ఐదొందలు ఐదువందలు",1000:"వేయి థౌజండ్ తౌసండ్ థౌసండ్ థౌజెండ్ వెయ్యి thousand",
  "0.25":"పావు quarter paavu pavu ¼ 1/4", "0.5":"అర సగం half ara హాఫ్ ½ 1/2",
  "0.75":"ముప్పావు ముక్కాలు ¾ 3/4", "1.5":"ఒకటిన్నర", "2.5":"రెండున్నర", "3.5":"మూడున్నర"
 }))put(nums,k,v);
 const variants=[
+ "besan|gram flour|chickpea flour|chana flour|senaga pindi|sanaga pindi|shanaga pindi|shenaga pindi|శెనగపిండి|శనగపిండి|సెనగపిండి|సనగపిండి|బేసన్",
  "sugar|suger|cheeni|chini|chakkera|chakkara|చెకెర|चीनी|சர்க்கரை|ಸಕ್ಕರೆ|panchadara|panchadhara|suggar|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
  "rice|చావల్|चावल|அரிசி|ಅಕ್ಕಿ|బియ్యం|బియ్యము|biyyam|biyyamu|biyam|రైస్","oil|तेल|నూనె|ఆయిల్|ఆయిలు|noone|nune",
  "salt|नमक|ఉప్పు|uppu","milk|పాలు|paalu","tea powder|tee powder|tea podi|టీపొడి|టీ పొడి|టీ పౌడర్",
@@ -30,6 +31,13 @@ const variants=[
  "శనగ పప్పు|శనగపప్పు|సెనగపప్పు|సెనగ పప్పు|సనగపప్పు|సనగ పప్పు|senaga pappu|sanaga pappu|shanaga pappu|senaga puppu|shenaga pappu|chana dal",
  "పెసరపప్పు|పెసర పప్పు|pesara pappu|pesarappu|moong dal","మినపప్పు|మినప్పప్పు|మినప పప్పు|minapa pappu|minapappu|urad dal"
 ].map(s=>s.split("|"));
+export const languages={"en": ["one two three four five", "kg", "gram", "thousand", "sugar", "toor dal", "besan", "oil", "rice", "done", "Added. Anything else?", "How much?", "Please check item", "Updated.", "Start conversation"], "te": ["ఒక రెండు మూడు నాలుగు ఐదు", "కిలో", "గ్రాములు", "వెయ్యి", "చక్కెర", "కందిపప్పు", "శనగపిండి", "ఆయిల్", "బియ్యం", "చాలు", "వేశాను. ఇంకేమైనా వేయాలా?", "ఎంత వేయాలి?", "ఒక్కసారి చూడండి", "మార్చాను.", "మాట్లాడుతూ బిల్లు చేయండి"], "hi": ["एक दो तीन चार पाँच", "किलो", "ग्राम", "हजार", "चीनी", "अरहर दाल", "बेसन", "तेल", "चावल", "बस", "जोड़ दिया। और कुछ?", "कितना डालूँ?", "यह आइटम बताइए", "बदल दिया।", "बात शुरू करें"], "ta": ["ஒரு இரண்டு மூன்று நான்கு ஐந்து", "கிலோ", "கிராம்", "ஆயிரம்", "சர்க்கரை", "துவரம் பருப்பு", "கடலை மாவு", "எண்ணெய்", "அரிசி", "போதும்", "சேர்த்துவிட்டேன். வேறு ஏதாவது?", "எவ்வளவு?", "இந்தப் பொருளைச் சொல்லுங்கள்", "மாற்றிவிட்டேன்.", "உரையாடலைத் தொடங்கு"], "kn": ["ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು", "ಕಿಲೋ", "ಗ್ರಾಂ", "ಸಾವಿರ", "ಸಕ್ಕರೆ", "ತೊಗರಿ ಬೇಳೆ", "ಕಡಲೆ ಹಿಟ್ಟು", "ಎಣ್ಣೆ", "ಅಕ್ಕಿ", "ಸಾಕು", "ಸೇರಿಸಿದೆ. ಇನ್ನೇನಾದರೂ ಬೇಕಾ?", "ಎಷ್ಟು?", "ಈ ವಸ್ತುವನ್ನು ಹೇಳಿ", "ಬದಲಿಸಿದೆ.", "ಮಾತು ಪ್ರಾರಂಭಿಸಿ"], "ml": ["ഒരു രണ്ട് മൂന്ന് നാല് അഞ്ച്", "കിലോ", "ഗ്രാം", "ആയിരം", "പഞ്ചസാര", "തുവരപ്പരിപ്പ്", "കടലമാവ്", "എണ്ണ", "അരി", "മതി", "ചേർത്തു. വേറെ എന്തെങ്കിലും വേണോ?", "എത്ര വേണം?", "ഈ സാധനം പറയൂ", "മാറ്റി.", "സംസാരം തുടങ്ങുക"], "mr": ["एक दोन तीन चार पाच", "किलो", "ग्रॅम", "हजार", "साखर", "तूर डाळ", "बेसन", "तेल", "तांदूळ", "झाले", "जोडले. आणखी काही?", "किती हवे?", "ही वस्तू सांगा", "बदलले.", "बोलायला सुरुवात करा"], "bn": ["এক দুই তিন চার পাঁচ", "কিলো", "গ্রাম", "হাজার", "চিনি", "অড়হর ডাল", "বেসন", "তেল", "চাল", "শেষ", "যোগ করেছি। আর কিছু?", "কতটা লাগবে?", "এই জিনিসটি বলুন", "বদলে দিয়েছি।", "কথা শুরু করুন"], "gu": ["એક બે ત્રણ ચાર પાંચ", "કિલો", "ગ્રામ", "હજાર", "ખાંડ", "તુવેર દાળ", "બેસન", "તેલ", "ચોખા", "બસ", "ઉમેર્યું. બીજું કંઈ?", "કેટલું જોઈએ?", "આ વસ્તુ કહો", "બદલ્યું.", "વાત શરૂ કરો"], "pa": ["ਇੱਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ", "ਕਿਲੋ", "ਗ੍ਰਾਮ", "ਹਜ਼ਾਰ", "ਖੰਡ", "ਅਰਹਰ ਦੀ ਦਾਲ", "ਬੇਸਣ", "ਤੇਲ", "ਚੌਲ", "ਬੱਸ", "ਜੋੜ ਦਿੱਤਾ। ਹੋਰ ਕੁਝ?", "ਕਿੰਨਾ ਚਾਹੀਦਾ ਹੈ?", "ਇਹ ਚੀਜ਼ ਦੱਸੋ", "ਬਦਲ ਦਿੱਤਾ।", "ਗੱਲ ਸ਼ੁਰੂ ਕਰੋ"], "or": ["ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ", "କିଲୋ", "ଗ୍ରାମ", "ହଜାର", "ଚିନି", "ହରଡ଼ ଡାଲି", "ବେସନ", "ତେଲ", "ଚାଉଳ", "ସରିଲା", "ଯୋଡ଼ିଲି। ଆଉ କିଛି?", "କେତେ ଦରକାର?", "ଏହି ଜିନିଷଟି କୁହନ୍ତୁ", "ବଦଳାଇଲି।", "କଥା ଆରମ୍ଭ କରନ୍ତୁ"]};
+for(const [words,kg,g,k,...labels] of Object.values(languages)){
+ words.normalize("NFC").split(" ").forEach((n,i)=>nums.set(n,String(i+1)));
+ units.set(kg,"kg");units.set(g,"g");nums.set(k.normalize("NFC"),"1000");
+ ["sugar","toor dal","besan","oil","rice"].forEach((key,i)=>variants.find(a=>a.includes(key)).push(labels[i]));
+}
+export function numberWord(word){return Number(nums.get(word)||word)}
 const tidy=s=>s.normalize("NFC").replace(/[\u200b-\u200d]/g,"").trim().replace(/\s+/g," ").toLowerCase();
 const compact=s=>tidy(s).replace(/ /g,"");
 const groups=new Map(variants.flatMap(g=>g.map(v=>[compact(v),g])));
@@ -64,7 +72,7 @@ function clean(s){
  .replace(/(?: +(?:మాత్రం|వెయ్యండి|వేసేయ్|వేసేయి|వేసేయండి|వేసి ఇవ్వండి|ఇచ్చేయి|ఇచ్చేయండి|తీసుకోండి|కావాలండి|కావాలి అండి|ఇవ్వండి సార్|కలిపేయి|add cheyyi|kuda|anna|ivvu|ivvandi|kavali|veyi|veyyi|add chey|add cheyi|వేసుకో|వేసుకోండి|అన్నా|సార్|అండి|please|కూడా|కావాలి|ఇవ్వు|ఇవ్వండి|జోడించు|జోడించండి|వేయి|వేయండి|వెయ్యి|వెయ్యండి|పెట్టు|పెట్టండి|కలుపు|కలపండి|(?:యాడ్|add) (?:చేయి|చెయ్యి|చెయ్|చేయండి)|add))+$|[.!?।]+$/u,"").trim();
 }
 function measure(text){
- let t=text.replace(/(\d)(?=[a-zఅ-హ])/gu,"$1 ").replace(/^(?:a |one |ఒక )?(half|quarter|అర|పావు) (?:a |of a )?/u,"$1 ")
+ let t=text.replace(/^(?:one |a |వన్ |ఒక )?(?:thousand|థౌజండ్|తౌసండ్|థౌసండ్|థౌజెండ్) /u,"1000 ").replace(/(\d)(?=[a-zఅ-హ])/gu,"$1 ").replace(/^(?:a |one |ఒక )?(half|quarter|అర|పావు) (?:a |of a )?/u,"$1 ")
  .replace(/^(?:ఒక |one )?(?:కిలోన్నర|కిలోనర|kilo and a half)$/u,"1.5 kg")
  .replace(/^(?:ఒక )?లీటరున్నర$/u,"1.5 l")
  .replace(/^(ఒకటి|ఒక|రెండు|మూడు) (?:కిలోలన్నర|కిలోన్నర)$/u,(_,v)=>({ఒకటి:1.5,ఒక:1.5,రెండు:2.5,మూడు:3.5})[v]+" kg")
@@ -81,6 +89,7 @@ function measure(text){
  const n=nums.get(parts[0])||parts[0];
  if(!/^(?:\d{1,6}(?:\.\d{1,3})?|\.\d{1,3})$/.test(n)||Number(n)<=0)return null;
  if(["piece","packet"].includes(u)&&!Number.isInteger(Number(n)))return null;
+ if(u==="g"&&Number(n)%1000===0)return (Number(n)/1000)+" kg";
  return Number(n)+" "+u;
 }
 function line(s,lookup){
@@ -149,7 +158,7 @@ export function understand(text,products,target){
    return product?{value:measure(s)+" "+product.label}:{prompt:"unknown"};
  }
  if(/[,;]\s*[,;]|^[,;]|[,;]$/.test(s))return {prompt:"unknown"};
- const parts=s.replace(/\s*\.\s+(?=[a-z0-9అ-హ])/gu,", ").replace(/,\s*(?:and|మరియు|అండ్) /gu,", ").split(/\s*[,;।]\s*|\s+(?:and|అండ్|మరియు|ఇంకా|అలాగే|plus|inka|తర్వాత)\s+/u);
+ const parts=s.replace(/\s*\.\s+(?=[a-z0-9అ-హ])/gu,", ").replace(/,\s*(?:and|మరియు|అండ్) /gu,", ").split(/\s*[,;।]\s*|\s+(?:and|और|மற்றும்|ಮತ್ತು|ഒപ്പം|आणि|এবং|અને|ਅਤੇ|ଏବଂ|అండ్|మరియు|ఇంకా|అలాగే|plus|inka|తర్వాత)\s+/u);
  // A pause can separate a single item from its measure.
  if(parts.length===2&&s.includes(",")&&!s.includes(";")){
    const joined=line(parts.join(" "),lookup);

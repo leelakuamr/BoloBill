@@ -1,5 +1,5 @@
 import {turn,sumCart,stillValid} from './cartTurns.mjs';
-import {matchShopProduct} from './shopSpeech.mjs';
+import {languages,numberWord,matchShopProduct} from './shopSpeech.mjs';
 import {digits} from './billLanguages.mjs';
 export function normal(raw){
  return digits(raw).normalize("NFC").toLowerCase().replace(/[\u200b-\u200d]/g,"").trim().replace(/[.?!।,]+$/u,"").trim()
@@ -10,7 +10,16 @@ export function normal(raw){
  .replace(/^(?:అంతేనండి|అంతేనండీ|ఇంతే|ఇవే|చాల్లే|చాలండీ|చాలండి|అంతే ఇక|ఇంకేమీ వద్దు|ఇంకేం వద్దు|బిల్ చెప్పు|బిల్ చెప్పండి|బిల్లు చేయి|బిల్ చేయి|మొత్తం ఎంత అయింది|ఎంతైంది|మొత్తమెంత|టోటల్ ఎంత|మొత్తం ఎంతయ్యింది|బిల్లు ఎంతైంది|ayipoyindi|chalu|chaalu|anthe|finish it|thats it|that's it|बस)$/u,"done");
 }
 export function hear(prev,raw,products,type,lang){
- let text=normal(raw);
+ let text=normal(raw).replace(/^(?:(?:ok|okay|ఓకే|సరే|ఆ|ఆహా|ఉమ్|హా|like|లైక్)[, .…]+)+(?=.+)/u,"");
+ if(Object.values(languages).some(row=>row[9].normalize("NFC")===text))text="done";
+ const correction=text.match(/^(.+?) (\S+) కాదు[, ]+([^ ]+)$/u);
+ if(correction&&!prev.pending){
+   const p=matchShopProduct(correction[1],products);
+   const hits=prev.cart.filter(i=>i.productId===p?.id);
+   const q=numberWord(correction[3]);
+   if(hits.length===1&&hits[0].quantity===numberWord(correction[2])&&q>0&&Number.isFinite(q))
+     text="change "+p.name.toLowerCase()+" to "+q+" "+hits[0].unit.toLowerCase();
+ }
  const keep={cart:prev.cart,target:prev.target,pending:prev.pending,prompt:prev.pending?"clarify":prev.target?"quantity":"items"};
  const ask=text.match(/^(?:price of|rate of|how much is) (.+)$/u)||text.match(/^(.+?) (?:ధర ఎంత|రేటు ఎంత|రేట్ ఎంత|ఎంత|price|rate)$/u);
  if(!prev.pending&&!prev.target&&ask){
@@ -63,7 +72,7 @@ export function gate(reply=false){
    peak=Math.max(level,peak*.986);
    if(level>Math.max(.009,Math.min(.085,floor*1.75),peak*.17))last=ms;
   }
-  if(started&&ms-last>(reply?460:800))return "send";
+  if(started&&ms-last>(reply?410:620))return "send";
   if(ms>(reply?8500:25500)||(!started&&ms>9500))return "pause";
  };
 }
