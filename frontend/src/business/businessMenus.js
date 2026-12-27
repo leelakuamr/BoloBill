@@ -2,6 +2,8 @@ export const businessMenus = {
   kirana: [
     { icon: "⌂", name: "Dashboard", te: "హోమ్" },
     { icon: "＋", name: "New Bill", te: "కొత్త బిల్లు" },
+    { icon: "▣", name: "Scan & Bill", te: "స్కాన్ బిల్లు" },
+    { icon: "🎙", name: "Voice Billing", te: "వాయిస్ బిల్లింగ్" },
     { icon: "▣", name: "Products", te: "ఉత్పత్తులు" },
     { icon: "▦", name: "Inventory", te: "స్టాక్" },
     { icon: "♙", name: "Customers", te: "కస్టమర్లు" },

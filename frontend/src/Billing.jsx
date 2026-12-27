@@ -19,7 +19,7 @@ import RewardSelector from "./rewards/RewardSelector";
 
 const money = (value) => `₹${value.toFixed(2)}`;
 
-function Billing({ telugu, shop, onNavigate }) {
+function Billing({ telugu, shop, onNavigate, entryMode }) {
   const t = useLabels();
   const [receipt,setReceipt] = useState(null);
 const [products, setProducts] = useState(() =>
@@ -369,9 +369,11 @@ setMessage("");
         </p>
       </div>
 
-      <div className="billing-layout">
+      <div className="billing-layout" data-entry={entryMode}>
 
-        <div className="billing-left">
+        <div className="billing-left" style={entryMode === "Voice Billing" ? {display:"flex",flexDirection:"column"} : undefined}>
+          {shop.businessType === "kirana" && entryMode === "Scan & Bill" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(saving.current||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
+
           {shop.businessType === "kirana" && (
   <section className="billing-panel">
     <h2>{t("Select Product", "వస్తువు ఎంచుకోండి")}</h2>
@@ -444,8 +446,8 @@ setMessage("");
   </section>
 )}
 
-          {shop.businessType === "kirana" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(saving.current||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
-          <section className="billing-panel">
+
+          <section className="billing-panel" style={entryMode === "Voice Billing" ? {order:-1} : undefined}>
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
             <TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}

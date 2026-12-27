@@ -201,48 +201,15 @@ return (
                 </button>
               </section>
 
-              <section className="voice-card">
-                <div className="voice-content">
-                  <span className="ai-label">
-                    {t("AI POWERED BILLING", "ఏఐ బిల్లింగ్")}
-                  </span>
-
-                  <h2>
-                    {t(
-                      "Speak. Calculate. Verify. Bill.",
-                      "మాట్లాడండి. బిల్లు పొందండి."
-                    )}
-                  </h2>
-
-                  <p>
-                    {t(
-                      "Create bills using your voice in your own language.",
-                      "మీ భాషలో మాట్లాడి బిల్లులు తయారు చేయండి."
-                    )}
-                  </p>
-
-                  <button
-                    className="voice-button"
-                    onClick={() => setActive(billingPage)}
-                  >
-                    {t("Start Voice Billing", "వాయిస్ బిల్లింగ్")} →
-                  </button>
-                </div>
-
-                <div className="microphone-circle" aria-hidden="true">
-                  <svg
-                    width="64"
-                    height="64"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  >
-                    <rect x="9" y="2" width="6" height="13" rx="3" />
-                    <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
-                    <path d="M12 19v3M8 22h8" />
-                  </svg>
+              <h2 className="section-title">{t("Quick Billing", "త్వరిత బిల్లింగ్")}</h2>
+              <section style={{display:"grid",gap:12,marginBottom:24}}>
+                <button className="primary-button" style={{padding:24,textAlign:"left",display:"grid",gap:8}} onClick={()=>setActive("Scan & Bill")}>
+                  <strong style={{fontSize:24}}>▣ {t("Scan & Bill", "స్కాన్ చేసి బిల్లు")}</strong>
+                  <span>{t("Scan a shopping list and preview the bill", "లిస్ట్ స్కాన్ చేసి బిల్లు చూడండి")} →</span>
+                </button>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:12}}>
+                  <button className="quick-card" onClick={()=>setActive("Voice Billing")}><strong>🎙 {t("Voice Billing", "వాయిస్ బిల్లింగ్")}</strong></button>
+                  <button className="quick-card" onClick={()=>setActive(billingPage)}><strong>＋ {t("Manual Billing", "మాన్యువల్ బిల్లింగ్")}</strong></button>
                 </div>
               </section>
 
@@ -334,12 +301,13 @@ return (
     telugu={telugu}
     shop={shop}
   />
-) : (active === billingPage || (active==="AI Assistant" && business==="kirana")) ? (
+) : (active === billingPage || (["AI Assistant","Scan & Bill","Voice Billing"].includes(active) && business==="kirana")) ? (
   <Billing
     key={shop.id}
     telugu={telugu}
     shop={shop}
     onNavigate={setActive}
+    entryMode={active}
   />
 ) : active === "Inventory" && business === "kirana" ? (
   <Inventory key={shop.id} shop={shop} telugu={telugu} />
