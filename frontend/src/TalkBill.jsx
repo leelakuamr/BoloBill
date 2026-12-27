@@ -3,7 +3,7 @@ import {connectLive} from "./liveClient.mjs";
 import {agent} from "./assistant.mjs";
 import {conversationalText,monetaryMetric} from "./shopAgent.mjs";
 import {gate} from "./counter.mjs";
-import {intentRequest,groundedIntent,additionSignature,shouldClarifyRepeat} from "./intentAgent.mjs";
+import {intentRequest,groundedIntent,additionSignature,shouldClarifyRepeat,needsSemanticAssist} from "./intentAgent.mjs";
 import {freshTurn,sumCart} from "./cartTurns.mjs";
 import {useEffect,useRef,useState} from "react";
 import {useTranslation} from "react-i18next";
@@ -226,7 +226,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
          const protectedTurn=next.prompt==="save"||next.prompt==="cancel"||
            (state.pending&&directReply!=="retry")||
            (directReply!=="retry"&&["listen","items","final","edit"].includes(next.prompt));
-         if(!protectedTurn){
+         if(!protectedTurn&&needsSemanticAssist(next)){
            show("checking");
            const interpreted=await assist(raw,products,recent,next);
            if(!live())return;
@@ -288,7 +288,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
          if(state.prompt==="listen")continue;
          const say=state.prompt==="more"?(state.cart.length>before.cart.length?"ack":"updated"):
            state.prompt==="quantity"?"askqty":state.prompt==="unknown"?"again":state.prompt;
-         const delta=state.cart.filter(i=>!before.cart.some(b=>b.id===i.id));
+         const delta=state.cart.filter(i=>!before.cart.some(b=>b.id===i.id&&b.quantity===i.quantity&&b.unit===i.unit));
          const played=await play(state.prompt==="clarify"&&state.pending?.unitIssue?"unitIssue":say,delta);
          // A queued/interrupted final reply must never arm voice checkout.
          if(state.prompt==="final"&&played===false)state={...state,prompt:"items"};

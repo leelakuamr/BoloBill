@@ -73,7 +73,7 @@ export async function connectLive(x,request,partial,show,time,barge){
   enable();
   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(34000)]);
   let next=0,tail="",last,complete=false,carry="";
-  const stop=()=>{for(const n of nodes)n.stop()};
+  const stop=()=>{for(const n of nodes){try{n.stop()}catch{}}};
   signal.addEventListener("abort",stop,{once:true});
   try{
    const response=await request("bill-speech",JSON.stringify({...body,live:true}),"application/json",signal);
@@ -98,6 +98,7 @@ export async function connectLive(x,request,partial,show,time,barge){
      next=Math.max(ctx.currentTime+.02,next);n.start(next);next+=buffer.duration;
     }
    }
+   if(signal.aborted)return false;
    if(!complete||carry||!last)throw Error("Voice interrupted. Check draft.");
    await last;
    return !signal.aborted;

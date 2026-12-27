@@ -93,6 +93,9 @@ function contextOnly(raw,state,evidence){
  return /(?:^|\s)(?:add|ఆడ్|యాడ్|వేయి|వేయండి)(?:\s|$)/u.test(t)&&!!measureOnly(bare);
 }
 const clearPrompts=new Set(["more","rate","inventory","metric","help","navigate","finishFirst","final","allInBill","allStockCheck","short","clarify","quantity","askproduct","empty","billList","save","cancel"]);
+export function needsSemanticAssist(local){
+ return !local || !clearPrompts.has(local.prompt) && !["hello","listen","subtotal","repeatLast","noInventory","unavailable"].includes(local.prompt);
+}
 export function groundedIntent(g,state,candidates,products,type,lang,cloud,raw,local){
  const exact=local&&clearPrompts.has(local.prompt);
  // A complete local parse cannot be replaced by any conflicting model proposal.
