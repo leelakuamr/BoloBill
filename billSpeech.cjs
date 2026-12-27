@@ -164,7 +164,11 @@ module.exports = function billSpeech(env, request) {
       const units=lang==="te"?{kg:"కిలోలు",g:"గ్రాములు",L:"లీటర్లు",ml:"మిల్లీలీటర్లు",piece:"పీసులు",packet:"ప్యాకెట్లు",dozen:"డజన్లు"}:{};
       intro=details.map(i=>i.name+", "+i.quantity+" "+(units[i.unit]||i.unit)+". ").join("");
     }
-    const text=`${intro}${v.lines} ${count}. ${v.total} ${rs} ${v.rupees}${p?" "+p+" "+v.paise:""}. ${v.method} ${v[payment]}. ${v.prompt}`;
+    const prompt=req.body.prompt;
+    const phrase=typeof prompt==="string"?require("./voicePhrases.cjs")(prompt,lang):null;
+    if(prompt!==undefined&&!phrase)return res.sendStatus(400);
+    if(phrase){res.set("X-Bolo-Turn","1");res.set("Access-Control-Expose-Headers","X-Bolo-Turn");}
+    const text=phrase?(prompt==="more"?intro+phrase:phrase):`${intro}${v.lines} ${count}. ${v.total} ${rs} ${v.rupees}${p?" "+p+" "+v.paise:""}. ${v.method} ${v[payment]}. ${v.prompt}`;
     try {
       const response=await request("https://api.sarvam.ai/text-to-speech",{
         method:"POST",redirect:"error",signal:AbortSignal.timeout(25000),

@@ -343,6 +343,7 @@ setMessage("");
       setSelectedCouponId(null); setSpoken(""); setReviewIndex(null); setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
       setMessage([t("Bill saved!"), t("Total"), "₹" + total, ""].join(" ").trim());
+      return true;
     } catch (error) {
       console.error(error);
       if(cloudSaved){
@@ -451,7 +452,8 @@ setMessage("");
               talk={busy=><TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
                 busy={busy||saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
                 blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
-                onReview={setSpoken} onSave={saveSpoken}/>}
+                onReview={setSpoken} onSave={saveSpoken}
+                onDraft={(batch,reason)=>{setItems(batch);setMessage((telugu?"సేవ్ కాలేదు. బిల్లు సరిచూడండి. ":"Unsaved draft. Review before saving. ")+reason);}}/>}
               key={billId}
               transcript={spoken} setTranscript={setSpoken} reviewIndex={reviewIndex}
               onCancel={cancelVoiceReview}

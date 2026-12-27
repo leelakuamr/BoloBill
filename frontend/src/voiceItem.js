@@ -26,6 +26,14 @@ function normalizedSpeech(text) {
     .replace(/(\d)(?=[a-zఅ-హ])/gu,'$1 ');
 }
 
+export function findNamedProduct(input,products){
+ const name=normalize(input);
+ if(!name)return null;
+ const names=synonyms.find(g=>g.includes(name))||[name];
+ const match=products.filter(p=>!p.archived&&[p.name,p.teluguName,...String(p.aliases||"").split(/[,;|\n]/)].some(label=>label&&names.includes(normalize(label))));
+ return match.length===1?match[0]:null;
+}
+
 export function parseVoiceItem(text, products, priceType) {
   let line = normalizedSpeech(text);
   if (/కాదు|\b(?:not|instead)\b/u.test(line)) return null;

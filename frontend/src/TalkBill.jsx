@@ -1,3 +1,4 @@
+import {freshTurn,turn,sumCart} from "./cartTurns.mjs";
 import {useEffect,useRef,useState} from "react";
 import {useTranslation} from "react-i18next";
 import {AudioLines} from "lucide-react";
@@ -61,10 +62,11 @@ async function capture(x,reply,show){
  return data.transcript.trim();
 }
 
-export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,onSave}){
+export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,onSave,onDraft}){
  const {i18n}=useTranslation();
  const lang=Object.hasOwn(voices,i18n.resolvedLanguage)?i18n.resolvedLanguage:"en";
  const v=voices[lang],te=lang==="te";
+ const [mode,setMode]=useState(false),[heard,setHeard]=useState(""),[question,setQuestion]=useState("items");
  const ref=useRef(null),dialog=useRef(null);
  const [phase,show]=useState("idle"),[summary,display]=useState([]),[error,warn]=useState("");
  function stop(){
@@ -75,11 +77,12 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
    document.addEventListener("visibilitychange",hide);
    return ()=>{document.removeEventListener("visibilitychange",hide);stop();};
  },[lang]);
- async function start(){
+ async function start(conversation=false){
    if(ref.current||busy||blocked)return;
    const x=ref.current=new AbortController();
    const live=()=>ref.current===x && dialog.current?.open && document.visibilityState==="visible";
-   let order="";
+   let order="",state=freshTurn();
+   setMode(conversation);setHeard("");setQuestion("items");
    warn("");display([]);show("opening");dialog.current.showModal();
    try{
      x.audio=new AudioContext();
@@ -90,6 +93,64 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
      x.stream.getAudioTracks().forEach(t=>t.enabled=false);
      x.meter=x.audio.createAnalyser();x.meter.fftSize=2048;
      x.audio.createMediaStreamSource(x.stream).connect(x.meter);
+     if(conversation){
+
+       const play=async(kind)=>{
+         const batch=state.cart;
+         const full=kind==="final"||kind==="more";
+         const body={lang,payment,count:batch.length||1,paise:sumCart(batch)*100};
+         if(full)body.details=batch.map(({name,quantity,unit})=>({name,quantity,unit}));
+         if(kind!=="final")body.prompt=kind;
+         show("loading");
+         const res=await voiceRequest("bill-speech",JSON.stringify(body),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(35000)]));
+         if(kind!=="final"&&res.headers.get("X-Bolo-Turn")!=="1")throw Error("Update the Render backend first.");
+         const audio=await x.audio.decodeAudioData(await res.arrayBuffer());
+         if(!live())return;
+         show("play");
+         await new Promise((resolve,reject)=>{
+           const node=x.source=x.audio.createBufferSource();
+           node.buffer=audio;node.connect(x.audio.destination);node.onended=resolve;
+           x.guard=setTimeout(()=>reject(Error("Playback timeout")),audio.duration*1000+4000);
+           node.start();
+         });
+         clearTimeout(x.guard);
+         await new Promise(resolve=>setTimeout(resolve,400));
+       };
+       for(let round=0;live()&&round<24;round++){
+         setQuestion(state.prompt);
+         let raw;
+         try{raw=await capture(x,state.prompt==="final",show);}
+         catch(e){
+           if(!live())return;
+           if(e.message!=="No clear speech"||state.prompt==="silent")throw e;
+           state={cart:state.cart,prompt:"silent",target:""};await play("silent");continue;
+         }
+         if(!live())return;
+         setHeard(raw);
+         state=turn(state,raw,cloud.products.filter(p=>!p.archived),priceType,lang);
+         display(state.cart);
+         if(state.prompt==="cancel"){stop();return;}
+         if(state.prompt==="save"){
+           stop();
+           const ok=await onSave(state.cart,sumCart(state.cart));
+           if(ok&&document.visibilityState==="visible"){
+             let url;
+             try{
+               const r=await voiceRequest("bill-speech",JSON.stringify({lang,payment,count:1,paise:0,prompt:"saved"}),"application/json");
+               if(r.headers.get("X-Bolo-Turn")!=="1"||document.visibilityState!=="visible")return;
+               url=URL.createObjectURL(await r.blob());
+               const player=new Audio(url);
+               player.onended=player.onerror=()=>URL.revokeObjectURL(url);
+               await player.play();
+             }catch{if(url)URL.revokeObjectURL(url);}
+           }
+           return;
+         }
+         await play(state.prompt);
+       }
+       if(live())throw Error("Session limit reached. Review the draft.");
+       return;
+     }
      order=await capture(x,false,show);
      if(!live())return;
      const parse=()=>reviewRows(order,cloud.products.filter(p=>!p.archived),priceType,[]);
@@ -130,7 +191,9 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
    }catch(e){
      if(!live())return;
      const reason=e.name==="NotAllowedError"?v.permission:e.message;
-     stop();if(order)onReview(order);
+     stop();
+     if(conversation&&state.cart.length){onDraft(state.cart,reason);return;}
+     if(order)onReview(order);
      warn((te?"బిల్లు సేవ్ కాలేదు. ":"Bill not saved. ")+reason);
    }
  }
@@ -138,14 +201,19 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
  checking:v.checking,loading:v.loading,play:te?"వినండి. మైక్ ఇంకా ఆఫ్‌లో ఉంది.":v.play,
  answer:te?"ఇప్పుడు చెప్పండి":v.recording}[phase];
  return <div className="talkbill">
-   <button type="button" disabled={busy||blocked} onClick={start}><AudioLines size={21}/>{titles[lang]}</button>
+   <button type="button" disabled={busy||blocked} onClick={()=>start(false)}><AudioLines size={21}/>{titles[lang]}</button>
    <small>{blocked?(te?"ఖాళీ బిల్లుతో ప్రారంభించండి":"Start with an empty bill"):te?"వస్తువులు చెప్పండి · మొత్తం వినండి · సరే అంటే సేవ్ అవుతుంది":"Say items · Hear total · OK saves the bill"}</small>
+   {["te","en"].includes(lang)&&<>
+     <button className="converse" type="button" disabled={busy||blocked} onClick={()=>start(true)}><AudioLines size={20}/>{te?"మాట్లాడుతూ బిల్లు చేయండి":"Start conversation"}</button>
+     <small>{te?"వస్తువులు చెప్పండి · మొత్తం కోసం చాలు అనండి · తర్వాత సరే అంటే సేవ్":"Say items · Done reads the total · Then OK saves"}</small>
+   </>}
    {error&&<p role="alert">{error}</p>}
    <dialog ref={dialog} onCancel={stop} aria-label={titles[lang]}>
-     <strong>{titles[lang]}</strong>
+     <strong>{mode?(te?"వాయిస్ సంభాషణ":"Conversation"):titles[lang]}</strong>
+     {mode&&heard&&<p dir="auto" style={{overflowWrap:"anywhere"}}>“{heard.slice(0,140)}”</p>}
      {summary.map(i=><p key={i.id}>{i.name} · {i.quantity} {i.unit} · ₹{i.amount}</p>)}
      {!!summary.length&&<h2>₹{summary.reduce((s,i)=>s+i.amount,0)} · {v[payment]}</h2>}
-     <h3 role="status" data-step={phase}>{label}</h3>
+     <h3 role="status" data-step={phase}>{mode&&phase==="items"?(question==="quantity"?(te?"పరిమాణం చెప్పండి":"Say quantity and unit"):(te?"వింటున్నాను · మొత్తం కోసం చాలు అనండి":"Listening · Say done for the total")):label}</h3>
      {phase==="answer"&&<><h2>{v.phrase}</h2><p>{v.commands.cancel[0]} / {v.commands.edit[0]}</p></>}
      <button type="button" onClick={stop}>{v.cancel}</button>
    </dialog>
