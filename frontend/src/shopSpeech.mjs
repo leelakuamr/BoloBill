@@ -1,0 +1,161 @@
+// Parse complete grocery requests, never a substring of a longer reply.
+import {findNamedProduct} from "./voiceItem.js";
+const units=new Map(),nums=new Map();
+function put(map,value,spellings){
+ for(const w of spellings.split(" "))map.set(w,value);
+}
+for(const [k,v] of Object.entries({
+ kg:"kg kgs kgs. kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
+ g:"g gm gms gram grams గ్రా గ్రా. గ్రాము గ్రాములు గ్రాముల గ్రామ్స్ గ్రాములకు గ్రాములకి",
+ l:"l lt ltr ltrs litre liter litres liters లీటరు లీటర్ లీటర్లు లీటర్ల లీటర్‌ లీటర్లకు",
+ ml:"ml mls millilitre millilitres milliliter milliliters మిల్లీలీటర్లు మిల్లీలీటర్ ఎంఎల్ ఎమ్ఎల్",
+ piece:"pc pcs piece pieces పీస్ పీసు పీసులు పీసుల",
+ packet:"pkt pkts pack packs packet packets ప్యాకెట్ ప్యాకెట్లు పాకెట్ పాకెట్లు",
+ dozen:"dozen dozens డజను డజన్ డజన్లు"
+}))put(units,k,v);
+for(const [k,v] of Object.entries({
+ 1:"ఒక ఒక్క ఒకటి ఒక్కటి one a oka okka వన్",
+ 2:"రెండు two rendu టూ",3:"మూడు three moodu mudu త్రీ",4:"నాలుగు four nalugu",5:"ఐదు అయిదు five aidu",
+ 6:"ఆరు six",7:"ఏడు seven",8:"ఎనిమిది eight",9:"తొమ్మిది nine",10:"పది ten",12:"పన్నెండు twelve",
+ 20:"ఇరవై twenty",25:"పాతిక",50:"యాభై యాబై fifty",100:"వంద నూరు hundred",200:"రెండొందలు రెండువందలు",
+ 250:"రెండొందలయాభై",500:"ఐదొందలు ఐదువందలు",1000:"వెయ్యి thousand",
+ "0.25":"పావు quarter paavu pavu ¼ 1/4", "0.5":"అర సగం half ara హాఫ్ ½ 1/2",
+ "0.75":"ముప్పావు ముక్కాలు ¾ 3/4", "1.5":"ఒకటిన్నర", "2.5":"రెండున్నర", "3.5":"మూడున్నర"
+}))put(nums,k,v);
+const variants=[
+ "sugar|suger|cheeni|chini|chakkera|chakkara|panchadara|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
+ "rice|బియ్యం|బియ్యము|biyyam|రైస్","oil|నూనె|ఆయిల్|ఆయిలు|noone|nune",
+ "salt|ఉప్పు|uppu","milk|పాలు|paalu","tea powder|టీపొడి|టీ పొడి|టీ పౌడర్",
+ "కందిపప్పు|కంది పప్పు|kandi pappu|kandipappu|toor dal",
+ "శనగ పప్పు|శనగపప్పు|సెనగపప్పు|సెనగ పప్పు|సనగపప్పు|సనగ పప్పు|senaga pappu|chana dal",
+ "పెసరపప్పు|పెసర పప్పు|moong dal","మినపప్పు|మినప్పప్పు|మినప పప్పు|urad dal"
+].map(s=>s.split("|"));
+const tidy=s=>s.normalize("NFC").replace(/[\u200b-\u200d]/g,"").trim().replace(/\s+/g," ").toLowerCase();
+const compact=s=>tidy(s).replace(/ /g,"");
+const groups=new Map(variants.flatMap(g=>g.map(v=>[compact(v),g])));
+function dictionary(products){
+ const map=new Map();
+ for(const p of products){
+  if(p.archived)continue;
+  for(const raw of [p.name,p.teluguName,...String(p.aliases||"").split(/[,;|\n]/)]){
+   if(!raw)continue;
+   const label=tidy(raw),key=compact(label);
+   if(!key)continue;
+   const group=groups.get(key)||[label];
+   for(const v of group){
+    const k=compact(v),other=map.get(k);
+    if(other===undefined)map.set(k,{product:p,label});
+    else if(other?.product.id!==p.id)map.set(k,null);
+   }
+  }
+ }
+ const cache=new Map();
+ return text=>{
+  const k=compact(text);
+  if(map.has(k))return map.get(k);
+  if(cache.has(text))return cache.get(text);
+  const p=findNamedProduct(text,products);
+  const result=p?{product:p,label:text}:null;
+  cache.set(text,result);return result;
+ };
+}
+function clean(s){
+ return tidy(s).replace(/^(?:(?:please|add|give me|i need|i want|నాకు|ఒక్కసారి|ఇంకా|ఇంకో|మరి|అలాగే|బిల్లులో|బిల్ లో|అన్నా|సార్) +)+/u,"")
+ .replace(/(?: +(?:అన్నా|సార్|అండి|please|కూడా|కావాలి|ఇవ్వు|ఇవ్వండి|జోడించు|జోడించండి|వేయి|వేయండి|వెయ్యి|వెయ్యండి|పెట్టు|పెట్టండి|కలుపు|కలపండి|(?:యాడ్|add) (?:చేయి|చెయ్యి|చెయ్|చేయండి)|add))+$|[.!?।]+$/u,"").trim();
+}
+function measure(text){
+ let t=text.replace(/(\d)(?=[a-zఅ-హ])/gu,"$1 ").replace(/^(?:a |one |ఒక )?(half|quarter|అర|పావు) (?:a |of a )?/u,"$1 ")
+ .replace(/^(?:ఒక |one )?(?:కిలోన్నర|కిలోనర|kilo and a half)$/u,"1.5 kg")
+ .replace(/^(?:ఒక )?లీటరున్నర$/u,"1.5 l")
+ .replace(/^(ఒకటి|ఒక|రెండు|మూడు) (?:కిలోలన్నర|కిలోన్నర)$/u,(_,v)=>({ఒకటి:1.5,ఒక:1.5,రెండు:2.5,మూడు:3.5})[v]+" kg")
+ .replace(/^(అర|పావు|ముప్పావు|ఒక|రెండు|మూడు|అయిదు|ఐదు|half|quarter|oka|ara|one|two)(?=కిలో|కేజీ|లీట|kg|kilo)/u,"$1 ")
+ .replace(/^కే జీ$/u,"kg").replace(/కే జీ$/u,"kg").replace(/ఎం ఎల్$/u,"ml")
+ .replace(/^(?:రెండు వందల|రెండొందల) యాభై /u,"250 ").replace(/^ఏడు వందల యాభై /u,"750 ")
+ .replace(/^one hundred /,"100 ").replace(/^two hundred (?:and )?fifty /,"250 ")
+ .replace(/^(రెండు|మూడు|నాలుగు|ఐదు|అయిదు|ఆరు|ఏడు|ఎనిమిది|తొమ్మిది|two|three|four|five|six|seven|eight|nine) (?:వందలు|వందల|hundred) /u,(_,n)=>nums.get(n)+"00 ");
+ const parts=t.split(" ");
+ const u=units.get(parts.at(-1));
+ if(!u)return null;
+ if(parts.length===1)return ["kg","l","piece","packet","dozen"].includes(u)?"1 "+u:null;
+ if(parts.length!==2)return null;
+ const n=nums.get(parts[0])||parts[0];
+ if(!/^(?:\d{1,6}(?:\.\d{1,3})?|\.\d{1,3})$/.test(n)||Number(n)<=0)return null;
+ if(["piece","packet"].includes(u)&&!Number.isInteger(Number(n)))return null;
+ return Number(n)+" "+u;
+}
+function line(s,lookup){
+ const words=s.split(" ");
+ if(words.length>30)return null;
+ const possibilities=new Set();
+ for(let i=1;i<words.length;i++){
+  const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");
+  for(const [amount,item] of [[a,b],[b,a]]){
+   const q=measure(amount);
+   if(!q)continue;
+   const match=lookup(item.replace(/^of /u,''));
+   if(match)possibilities.add(q+" "+match.label);
+  }
+ }
+ return possibilities.size===1?[...possibilities][0]:null;
+}
+// A run without commas must have exactly one complete interpretation.
+// Never accept a valid prefix when another item is missing or ambiguous.
+function splitOrder(part,lookup){
+ const s=clean(part);
+ const whole=line(s,lookup);
+ if(whole)return whole;
+ const w=s.split(" ");
+ if(w.length<4||w.length>36)return null;
+ const memo=new Map();
+ function read(i){
+   if(i===w.length)return [[]];
+   if(memo.has(i))return memo.get(i);
+   const out=[];
+   for(let j=i+2;j<=Math.min(w.length,i+9)&&out.length<2;j++){
+     const first=line(w.slice(i,j).join(" "),lookup);
+     if(!first)continue;
+     for(const rest of read(j))out.push([first,...rest]);
+   }
+   memo.set(i,out);return out;
+ }
+ const solutions=read(0);
+ return solutions.length===1?solutions[0].join(", "):null;
+}
+export function understand(text,products,target){
+ const lookup=dictionary(products);
+ let s=clean(text.replace(/\b(one|two|three|1|2|3) and a half\b/g,(_,n)=>(Number(nums.get(n)||n)+0.5).toString())
+ .replace(/\bhalf a kilo\b/g,"half kg").replace(/\b(?:a |one )?kilo and a half\b/g,"1.5 kg")
+ .replace(/two hundred and fifty/g,"250")
+ .replace(/(కిలో|కేజీ|గ్రాములు|గ్రాముల|లీటర్)(?=చక్కెర|చక్కర|బియ్యం|పంచదార|నూనె|షుగర్|ఆయిల్|కందిపప్పు|పాలు|ఉప్పు)/gu,"$1 ")
+ .replace(/(\d)(?:\s*)?(kg|కిలో|కేజీ|gm|ml|గ్రాములు)(?=sugar|oil|rice|salt|milk)/gu,"$1 $2 ")
+ .replace(/(\d)\s*(?:కే\s*జీ|కే\s*జి|k g)(?= |$)/gu,"$1 kg")
+ .replace(/(\d)\s*(?:ఎం\s*ఎల్|m l)(?= |$)/gu,"$1 ml"));
+ if(/[₹@]|\b(?:rupees|rs|price)\b|రూపాయ/u.test(s))return {prompt:"price"};
+ if(!s||s.length>600||/\d,\d|[-−]|\b(?:not|except|instead)\b|వద్దు|కాదు/u.test(s))return {prompt:"unknown"};
+ const remove=s.match(/^(?:remove|delete|drop) (.+)$/u)||s.match(/^(.+?) (?:తీసేయి|తీసేయండి|తీసెయ్|తీసెయ్ అండి|తీసెయ్యి|తీసివేయి|తొలగించు|తొలగించండి|రిమూవ్ చేయి|remove)$/u);
+ if(remove)return {remove:lookup(remove[1])?.product||null};
+ const change=s.match(/^(?:change|set) (.+?) to (.+)$/u);
+ const tel=s.match(/^(.+) (?:మార్చు|మార్చండి|మార్చేయి|చేయి|చెయ్యి)$/u);
+ if(change||tel){
+  let request=tel?tel[1].replace(/(?:కి|కు|గా)$/u,""):change[2]+" "+change[1];
+  const value=line(request,lookup);
+  return value?{value,replace:true}:{prompt:"unknown"};
+ }
+ const p=lookup(s);
+ if(p)return {prompt:"quantity",target:s};
+ if(measure(s)){
+   if(!target)return {prompt:"items"};
+   const product=lookup(target);
+   return product?{value:measure(s)+" "+product.label}:{prompt:"unknown"};
+ }
+ if(/[,;]\s*[,;]|^[,;]|[,;]$/.test(s))return {prompt:"unknown"};
+ const parts=s.replace(/,\s*(?:and|మరియు|అండ్) /gu,", ").split(/\s*[,;।]\s*|\s+(?:and|అండ్|మరియు|ఇంకా|అలాగే|plus)\s+/u);
+ // A pause can separate a single item from its measure.
+ if(parts.length===2&&s.includes(",")&&!s.includes(";")){
+   const joined=line(parts.join(" "),lookup);
+   if(joined)return {value:joined};
+ }
+ const lines=parts.map(part=>splitOrder(part,lookup));
+ if(lines.length&&lines.every(Boolean))return {value:lines.join(", ")};
+ return {prompt:"unknown"};
+}

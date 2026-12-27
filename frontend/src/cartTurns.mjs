@@ -1,10 +1,8 @@
-import {reviewRows,voiceBillItems,findNamedProduct} from './voiceItem.js';
+import {reviewRows,voiceBillItems} from './voiceItem.js';
 import {decision,digits} from './billLanguages.mjs';
 
 const clean=t=>digits(t).toLowerCase().trim().replace(/[.!।]+$/u,"").trim().replace(/\s+/gu," ");
-const sayNumbers=t=>t.replace(/\b(three|four|five|half)\b/g,s=>({three:3,four:4,five:5,half:0.5})[s])
- .replace(/(^|\s)(మూడు|నాలుగు|ఐదు|అర)(?=\s)/gu,(_,space,n)=>space+({"మూడు":3,"నాలుగు":4,"ఐదు":5,"అర":0.5})[n])
- .replace(/(\d)(?=\p{L})/gu,'$1 ');
+import {understand} from "./shopSpeech.mjs";
 export const freshTurn=()=>({cart:[],prompt:"items",target:""});
 export const sumCart=cart=>cart.reduce((a,b)=>a+b.amount,0);
 export function stillValid(cart,products,type){
@@ -28,29 +26,24 @@ export function turn(prev,raw,products,type,lang){
    return keep(prompt==="final"?"changed":"items");
  }
  if(intent==="edit")return keep("edit");
- const done=/^(done|finish|finish bill|total|bill total|that's all|చాలు|అంతే|మొత్తం|మొత్తం ఎంత|బిల్లు ఎంత|బిల్లు చెప్పు|టోటల్|ఇంకేం లేదు)$/u.test(text);
+ const done=/^(ఇంకేమీ లేదు|చాలు అండి|చాలండి|బిల్లు చెప్పండి|ఎంత అయింది|మొత్తం చెప్పు|మొత్తం చెప్పండి|total please|how much|done|finish|finish bill|total|bill total|that's all|చాలు|అంతే|మొత్తం|మొత్తం ఎంత|బిల్లు ఎంత|బిల్లు చెప్పు|టోటల్|ఇంకేం లేదు)$/u.test(text);
  if(intent==="cancel"&&prompt!=="more")return keep("cancel");
  if(done||intent==="cancel")return keep(cart.length?"final":"items");
- let s=sayNumbers(text).replace(/^(?:please |add |ఇంకో |ఇంకా )/u,"").replace(/\s+(?:కూడా )?(?:జోడించు|కలుపు|యాడ్ చేయి|యాడ్ చెయ్|add చేయి|కూడా)$/u,"");
- const remove=s.match(/^remove (.+)$/u)||s.match(/^(.+?) (?:తీసేయి|తీసెయ్యి|తీసివేయి|తొలగించు|రిమూవ్ చేయి)$/u);
- if(remove){
-   const p=findNamedProduct(remove[1],products);
+ const order=understand(text,products,prompt==="quantity"?target:"");
+ if(order.prompt)return keep(order.prompt,order.target);
+ if("remove" in order){
+   const p=order.remove;
    if(!p||!cart.some(i=>i.productId===p.id))return keep("missing");
    const next=cart.filter(i=>i.productId!==p.id);
    return {cart:next,prompt:next.length?"more":"empty",target:""};
  }
- const change=s.match(/^(?:change|set) (.+?) to (.+)$/u)||s.match(/^(.+?) (.+?)(?:కి|కు|గా)? (?:మార్చు|మార్చండి|చేయి|చెయ్యి)$/u);
+ const s=order.value;
  let replace=null;
- if(change){
-   replace=findNamedProduct(change[1],products);
+ if(order.replace){
+   const rows=reviewRows(s,products,type,[]);
+   replace=rows.length===1&&rows[0].draft?.product;
    if(!replace||!cart.some(i=>i.productId===replace.id))return keep("missing");
-   s=change[2]+" "+change[1];
  }
- const p=findNamedProduct(s,products);
- if(p)return keep("quantity",s);
- if(target&&prompt==="quantity"&&/^\S+\s+\S+$/u.test(s))s+=" "+target;
- if(/[₹@]|\b(?:rupees|rs|price)\b|రూపాయ/u.test(s))return keep("price");
- if(!s||/[,;]\s*[,;]|^[,;]|[,;]$/.test(s))return keep("unknown");
  const base=replace?cart.filter(i=>i.productId!==replace.id):cart;
  const rows=reviewRows(s,products,type,base);
  if(!rows.length||rows.some(r=>!r.draft?.product))return keep("unknown");
