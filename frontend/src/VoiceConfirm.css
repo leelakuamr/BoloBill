@@ -1,0 +1,9 @@
+.bv4{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.bv4 button,.bv4 select{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;border:1px solid #96c9b9;padding:9px 12px;background:#effbf6;color:#075a45;font:inherit;cursor:pointer}
+.bv4 button{flex:1;font-weight:600}
+.bv4 button:disabled{opacity:.55;cursor:default}
+.bv4 dialog{width:min(92vw,390px);margin:auto;padding:24px;border:0;border-radius:20px;color:#163e36;background:white;text-align:center;overflow-wrap:anywhere}
+.bv4 dialog::backdrop{background:#042c27aa}
+.bv4 dialog button,.bv4 audio{width:100%;margin-top:12px}
+.bv4 dialog h2,.bv4 dialog h3,.bv4 dialog p{margin:14px 0}
+.bv4 dialog button:first-of-type:not(:last-child){background:#06664f;color:white}

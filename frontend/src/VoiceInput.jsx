@@ -1,3 +1,4 @@
+import {voiceRequest} from "./voiceApi";
 import { useTranslation } from "react-i18next";
 import { useLabels } from "./useLabels";
 import { useEffect, useRef, useState } from "react";
@@ -5,7 +6,7 @@ import { Mic, Square, Pencil, ShoppingCart } from "lucide-react";
 import { previewAmount } from "./voiceItem";
 import "./VoiceInput.css";
 
-export default function VoiceInput({ rows, onAddAll, onReview, transcript, setTranscript, reviewIndex, onCancel }) {
+export default function VoiceInput({ talk, rows, onAddAll, onReview, transcript, setTranscript, reviewIndex, onCancel }) {
     const [seconds, setSeconds] = useState(0);
 
     const t = useLabels();
@@ -46,9 +47,8 @@ export default function VoiceInput({ rows, onAddAll, onReview, transcript, setTr
         if (failed || !chunks.length) { setStatus("idle"); if (!failed) setError(t("No audio was recorded.")); return; }
         setStatus("transcribing");
         try {
-        const base = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
-        const response = await fetch(`${base}/api/transcribe`, { method: "POST", headers: { "Content-Type": mime }, body: new Blob(chunks, { type: mime }) });
-        const data = await response.json(); if (!response.ok) throw new Error(data.error || t("Transcription failed."));
+        const response = await voiceRequest("transcribe",new Blob(chunks,{type:mime}),mime);
+        const data = await response.json();
         if (alive.current) {
           if (data.transcript?.trim()) setTranscript(previous => [previous, data.transcript.trim()].filter(Boolean).join("\n"));
           else setError(t("No audio was recorded."));
@@ -70,6 +70,7 @@ export default function VoiceInput({ rows, onAddAll, onReview, transcript, setTr
     const busy = status !== "idle";
     return (
       <div className="bb-voice">
+        {talk?.(busy)}
         <button type="button" className={recording ? "bb-record bb-stop" : "bb-record"}
           onClick={recording ? () => { if (recorder.current?.state === "recording") recorder.current.stop(); } : () => {setSeconds(0);start();}}
           disabled={locked || status === "requesting" || status === "transcribing"}>

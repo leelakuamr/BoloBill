@@ -1,7 +1,9 @@
+import VoiceConfirm from "./VoiceConfirm";
 import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
 import { reviewRows, voiceBillItems } from "./voiceItem";
 import VoiceInput from "./VoiceInput";
+import TalkBill from "./TalkBill";
 import { useState, useRef } from "react";
 
 
@@ -234,7 +236,14 @@ setMessage("");
     setItems(items.filter((item) => item.id !== id));
   }
 
-  async function saveBill() {
+  function saveBill(){return commitReviewed(items,subtotal,total);}
+  function saveSpoken(batch,amount){
+    if(saving.current||items.length||spoken.trim()||selectedCouponId)return;
+    setItems(batch);
+    setMessage("");
+    return commitReviewed(batch,amount,amount);
+  }
+  async function commitReviewed(items,subtotal,total) {
     if (spoken.trim()) {
       setMessage(t("Voice Billing")+" — "+t("Add to Bill")+" / "+t("Remove"));
       document.querySelector(".bb-voice textarea")?.scrollIntoView({block:"center"});
@@ -437,6 +446,10 @@ setMessage("");
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
             <VoiceInput rows={rows} onAddAll={addAll}
+              talk={busy=><TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
+                busy={busy||saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
+                blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
+                onReview={setSpoken} onSave={saveSpoken}/>}
               key={billId}
               transcript={spoken} setTranscript={setSpoken} reviewIndex={reviewIndex}
               onCancel={cancelVoiceReview}
@@ -675,6 +688,11 @@ onChange={(e) => {
             </div>
 
             <p className="muted">{t("Payments are manually recorded; no online verification.", "చెల్లింపులు మాన్యువల్‌గా నమోదు అవుతాయి.")}</p>
+            <VoiceConfirm
+              key={JSON.stringify([billId,items,total,payment,selectedCouponId,customer,mobile,spoken])}
+              count={items.length} paise={Math.round(total*100)} payment={payment}
+              disabled={!items.length || !!spoken.trim() || !!receipt}
+              onSave={saveBill} />
             <button
               className="primary-button save-bill"
               onClick={saveBill}

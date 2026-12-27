@@ -1,0 +1,10 @@
+.talkbill{margin-bottom:14px;color:#174f41}
+.talkbill button{background:#07684e;color:white;border:0;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;width:100%;min-height:50px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.talkbill button:disabled{opacity:.5;cursor:default}
+.talkbill small{display:block;text-align:center;margin:8px 0}
+.talkbill dialog{border:0;width:min(92vw,420px);margin:auto;padding:24px;color:#143b32;border-radius:20px;text-align:center;overflow-wrap:anywhere}
+.talkbill dialog::backdrop{background:#03281fcc}
+.talkbill dialog h3{background:#e6f7ef;padding:14px;border-radius:10px;margin:14px 0}
+.talkbill h3:is([data-step=items],[data-step=answer])::before{content:"● ";color:#b22c34}
+.talkbill dialog button{margin-top:18px;background:#eef6f3;color:#164f40}
+.talkbill p[role=alert]{color:#943421}

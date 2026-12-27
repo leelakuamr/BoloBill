@@ -1,3 +1,4 @@
+import {extendNames,extendAliases,localQuantities,splitLocal} from "./grocerySpeech.mjs";
 // A suggestion is always reviewed in the normal billing form before adding.
 const units = {
   kg: 'kg kgs kilo kilos kilogram kilograms కిలో కేజీ కేజి కిలోలు కిలోల కేజీలు కిలోగ్రాములు',
@@ -8,13 +9,15 @@ const units = {
   packet: 'packet packets ప్యాకెట్ ప్యాకెట్లు',
   dozen: 'dozen డజను'
 };
+extendNames(units);
 const groups = {kg:1,g:1,L:2,ml:2,piece:3,dozen:3,packet:4};
 const synonyms = [['sugar','షుగర్','చక్కెర','పంచదార'],['oil','ఆయిల్','నూనె'],['rice','రైస్','బియ్యం'],
  ['milk','పాలు','మిల్క్'],['salt','ఉప్పు','సాల్ట్'],['flour','పిండి'],
  ['tea','టీ'],['coffee','కాఫీ'],['eggs','egg','గుడ్లు','గుడ్డు']];
+extendAliases(synonyms);
 const normalize = s => String(s).normalize('NFC').replace(/[\u200b-\u200d]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 function normalizedSpeech(text) {
-  return normalize(text).replace(/[౦-౯]/g,c=>String(c.charCodeAt(0)-0xC66))
+  return normalize(localQuantities(text)).replace(/[౦-౯]/g,c=>String(c.charCodeAt(0)-0xC66))
     .replace(/[.!।?]+$/u,'').replace(/\s+(ఇవ్వండి|కావాలి|please)$/u,'')
     .replace(/అరవై ఐదు/g,'65').replace(/రెండు వందల అరవై/g,'260')
     .replace(/ఒకటి|ఒక్క|ఒక|\bone\b/gu,'1').replace(/రెండు|\btwo\b/gu,'2')
@@ -82,7 +85,7 @@ export function parseVoiceItem(text, products, priceType) {
 
 // Keep a separate rate clause with its purchase, e.g. "100 g sugar, 1 kg ₹65".
 export function voiceLines(text) {
-  const parts = text.replace(/(₹\s*\d{1,3}),(?=\d{3}(?:\s*(?:[,;\n]|$)))/gu,'$1')
+  const parts = splitLocal(text).replace(/(₹\s*\d{1,3}),(?=\d{3}(?:\s*(?:[,;\n]|$)))/gu,'$1')
     .replace(/\s*,?\s*కాదు\s*,?\s*/gu,' కాదు ').replace(/\bRs\.\s*/gi,'₹')
     .split(/[,;\n।]+|\.(?=\s|$)|\s+(?:and|మరియు|అండ్|plus)\s+/iu);
   const result = [];

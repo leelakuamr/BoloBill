@@ -1,0 +1,153 @@
+import {useEffect,useRef,useState} from "react";
+import {useTranslation} from "react-i18next";
+import {AudioLines} from "lucide-react";
+import {voiceRequest} from "./voiceApi";
+import {reviewRows,voiceBillItems} from "./voiceItem";
+import {voices,decision} from "./billLanguages.mjs";
+import "./TalkBill.css";
+
+const titles={
+ en:"Start voice bill",te:"మాట్లాడి బిల్లు చేయండి",hi:"बोलकर बिल बनाएँ",ta:"பேசி பில் உருவாக்கவும்",
+ kn:"ಮಾತನಾಡಿ ಬಿಲ್ ಮಾಡಿ",ml:"സംസാരിച്ച് ബിൽ തയ്യാറാക്കുക",mr:"बोलून बिल बनवा",bn:"বলে বিল তৈরি করুন",
+ gu:"બોલીને બિલ બનાવો",pa:"ਬੋਲ ਕੇ ਬਿੱਲ ਬਣਾਓ",or:"କହି ବିଲ୍ କରନ୍ତୁ"
+};
+
+function release(x){
+ if(!x)return;
+ x.abort();clearInterval(x.tick);clearTimeout(x.guard);
+ if(x.rec?.state==="recording")x.rec.stop();
+ x.stream?.getTracks().forEach(t=>t.stop());
+ try{x.source?.stop();}catch{}
+ x.audio?.close().catch(()=>{});
+}
+async function capture(x,reply,show){
+ const mime=["audio/webm","audio/mp4","audio/ogg"].find(m=>MediaRecorder.isTypeSupported(m));
+ if(!mime)throw Error("Unsupported audio format");
+ const frames=new Float32Array(x.meter.fftSize);
+ const chunks=[];
+ const recording=new Promise((resolve,reject)=>{
+   const rec=x.rec=new MediaRecorder(x.stream,{mimeType:mime});
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   rec.onerror=()=>reject(Error("Recording failed"));
+   const start=performance.now();
+   let last=0,heard=0;
+   rec.onstop=()=>{
+     clearInterval(x.tick);
+     x.stream.getAudioTracks().forEach(t=>t.enabled=false);
+     if(!heard||!chunks.length||x.signal.aborted)return reject(Error("No clear speech"));
+     resolve(new Blob(chunks,{type:mime}));
+   };
+   rec.start();
+   x.stream.getAudioTracks().forEach(t=>t.enabled=true);
+   show(reply?"answer":"items");
+   x.tick=setInterval(()=>{
+     if(rec.state!=="recording")return;
+     const now=performance.now(),elapsed=now-start;
+     x.meter.getFloatTimeDomainData(frames);
+     let power=0;for(const sample of frames)power+=sample*sample;
+     if(Math.sqrt(power/frames.length)>0.014){last=now;heard++;}
+     if(heard>=2&&now-last>(reply?950:1750))rec.stop();
+     else if(elapsed>(reply?5600:22000)||(!heard&&elapsed>7500)){
+       // Don't submit truncated orders or replies when the room never goes quiet.
+       heard=0;rec.stop();
+     }
+   },45);
+ });
+ const clip=await recording;
+ show("checking");
+ const res=await voiceRequest("transcribe",clip,mime,AbortSignal.any([x.signal,AbortSignal.timeout(40000)]));
+ const data=await res.json();
+ if(typeof data.transcript!=="string"||!data.transcript.trim())throw Error("No clear speech");
+ return data.transcript.trim();
+}
+
+export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,onSave}){
+ const {i18n}=useTranslation();
+ const lang=Object.hasOwn(voices,i18n.resolvedLanguage)?i18n.resolvedLanguage:"en";
+ const v=voices[lang],te=lang==="te";
+ const ref=useRef(null),dialog=useRef(null);
+ const [phase,show]=useState("idle"),[summary,display]=useState([]),[error,warn]=useState("");
+ function stop(){
+   const x=ref.current;ref.current=null;release(x);dialog.current?.close();
+ }
+ useEffect(()=>{
+   function hide(){if(document.visibilityState!=="visible")stop();}
+   document.addEventListener("visibilitychange",hide);
+   return ()=>{document.removeEventListener("visibilitychange",hide);stop();};
+ },[lang]);
+ async function start(){
+   if(ref.current||busy||blocked)return;
+   const x=ref.current=new AbortController();
+   const live=()=>ref.current===x && dialog.current?.open && document.visibilityState==="visible";
+   let order="";
+   warn("");display([]);show("opening");dialog.current.showModal();
+   try{
+     x.audio=new AudioContext();
+     await x.audio.resume();
+     if(!live())return;
+     x.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+     if(!live()){x.stream.getTracks().forEach(t=>t.stop());return;}
+     x.stream.getAudioTracks().forEach(t=>t.enabled=false);
+     x.meter=x.audio.createAnalyser();x.meter.fftSize=2048;
+     x.audio.createMediaStreamSource(x.stream).connect(x.meter);
+     order=await capture(x,false,show);
+     if(!live())return;
+     const parse=()=>reviewRows(order,cloud.products.filter(p=>!p.archived),priceType,[]);
+     const rows=parse();
+     const valid=rows.length>0&&rows.length<=12&&rows.every(({draft:d,short})=>{
+       if(!d?.product||short)return false;
+       const price=priceType==="wholesale"&&Number(d.product.wholesalePrice)>0?d.product.wholesalePrice:d.product.retailPrice;
+       return Number(d.rate)===Number(price);
+     });
+     const batch=valid?voiceBillItems(rows):[];
+     if(!batch.length)throw Error(te?"పేరు, ధర లేదా స్టాక్ సరిచూడండి.":"Review product, price or stock.");
+     const total=batch.reduce((s,i)=>s+i.amount,0);
+     if(!(total>0))throw Error("Check total");
+     display(batch);show("loading");
+     const details=batch.map(({name,quantity,unit})=>({name,quantity,unit}));
+     const res=await voiceRequest("bill-speech",JSON.stringify({lang,payment,count:batch.length,paise:Math.round(total*100),details}),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(35000)]));
+     const audio=await x.audio.decodeAudioData(await res.arrayBuffer());
+     if(!live())return;
+     show("play");
+     await new Promise((resolve,reject)=>{
+       const node=x.source=x.audio.createBufferSource();
+       node.buffer=audio;node.connect(x.audio.destination);
+       node.onended=resolve;
+       x.guard=setTimeout(()=>reject(Error("Playback timed out")),audio.duration*1000+4000);
+       node.start();
+     });
+     clearTimeout(x.guard);
+     await new Promise(resolve=>setTimeout(resolve,350));
+     if(!live())return;
+     const reply=await capture(x,true,show);
+     if(!live())return;
+     const action=decision(reply,lang);
+     if(action==="cancel"){stop();return;}
+     if(action==="edit"){stop();onReview(order);return;}
+     if(action!=="save")throw Error(v.mismatch+" "+reply.slice(0,64));
+     if(JSON.stringify(parse())!==JSON.stringify(rows))throw Error("Product or stock changed.");
+     stop();onSave(batch,total);
+   }catch(e){
+     if(!live())return;
+     const reason=e.name==="NotAllowedError"?v.permission:e.message;
+     stop();if(order)onReview(order);
+     warn((te?"బిల్లు సేవ్ కాలేదు. ":"Bill not saved. ")+reason);
+   }
+ }
+ const label={opening:"…",items:te?"వింటున్నాను. వస్తువులు, పరిమాణం చెప్పండి":v.recording,
+ checking:v.checking,loading:v.loading,play:te?"వినండి. మైక్ ఇంకా ఆఫ్‌లో ఉంది.":v.play,
+ answer:te?"ఇప్పుడు చెప్పండి":v.recording}[phase];
+ return <div className="talkbill">
+   <button type="button" disabled={busy||blocked} onClick={start}><AudioLines size={21}/>{titles[lang]}</button>
+   <small>{blocked?(te?"ఖాళీ బిల్లుతో ప్రారంభించండి":"Start with an empty bill"):te?"వస్తువులు చెప్పండి · మొత్తం వినండి · సరే అంటే సేవ్ అవుతుంది":"Say items · Hear total · OK saves the bill"}</small>
+   {error&&<p role="alert">{error}</p>}
+   <dialog ref={dialog} onCancel={stop} aria-label={titles[lang]}>
+     <strong>{titles[lang]}</strong>
+     {summary.map(i=><p key={i.id}>{i.name} · {i.quantity} {i.unit} · ₹{i.amount}</p>)}
+     {!!summary.length&&<h2>₹{summary.reduce((s,i)=>s+i.amount,0)} · {v[payment]}</h2>}
+     <h3 role="status" data-step={phase}>{label}</h3>
+     {phase==="answer"&&<><h2>{v.phrase}</h2><p>{v.commands.cancel[0]} / {v.commands.edit[0]}</p></>}
+     <button type="button" onClick={stop}>{v.cancel}</button>
+   </dialog>
+ </div>;
+}
