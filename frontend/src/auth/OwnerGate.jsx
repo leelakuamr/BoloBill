@@ -183,9 +183,58 @@ function Shops({user,Dashboard,Register,Selector}){
  list===null ? <p>{t("Loading…","లోడ్ అవుతోంది…")}</p> :
  <>
  {!list.length && <p>{t("No cloud shops yet. Your old device records are unchanged.","క్లౌడ్‌లో షాపులు లేవు. పాత డేటా మీ డివైస్‌లోనే ఉంది.")}</p>}
- {list.map(s=><button key={s.id} onClick={()=>go("shop",{id:s.id})}>{s.shopName} · {s.businessType} →</button>)}
+ <ShopList list={list} user={user} setList={setList} onOpen={id=>go("shop",{id})}/>
  <button className="bb-alt" onClick={choose}>+ {t("Add shop","షాప్ జోడించండి")}</button>
  </>}
  <button className="bb-alt" onClick={logout}>{t("Logout","లాగ్ అవుట్")}</button>
  </Panel>;
+}
+
+function ShopList({list,user,onOpen,setList}){
+ const t=useLabels();
+ const [editing,edit]=useState(null),[name,type]=useState("");
+ const [saving,lock]=useState(false),[error,warn]=useState(""),[notice,say]=useState("");
+ function start(shop){edit(shop);type(shop?.shopName??"");warn("");say("");}
+ async function saveName(e){
+   e.preventDefault();
+   if(!editing||saving)return;
+   const next=name.trim();
+   if(!next||[...next].length>150)return warn(t("Enter a shop name with 1 to 150 characters.","షాపు పేరు 1 నుంచి 150 అక్షరాల్లో ఇవ్వండి."));
+   if(next===editing.shopName){start(null);return;}
+   lock(true);warn("");
+   try{
+     const {data,error}=await supabase.from("bb_shops").update({shop_name:next})
+       .eq("owner_id",user.id).eq("id",editing.id).eq("shop_name",editing.shopName)
+       .select("id,shop_name").maybeSingle();
+     if(error)throw error;
+     if(!data||data.id!==editing.id)return warn(t("Shop changed. Refresh before trying again.","షాపు వివరాలు మారాయి. పేజీని రిఫ్రెష్ చేయండి."));
+     setList(old=>old.map(s=>s.id===data.id?{...s,shopName:data.shop_name}:s));
+     start(null);say(t("Name saved","పేరు సేవ్ అయింది")+" · "+data.shop_name);
+   }catch{
+     warn(t("Could not confirm the change. Refresh and check the name.","పేరు మారిందో నిర్ధారించలేకపోయాం. రిఫ్రెష్ చేసి చూడండి."));
+   }finally{lock(false);}
+ }
+ const labels={kirana:t("Kirana","కిరాణా"),barber:t("Barber","సెలూన్"),cafe:t("Café","కేఫే")};
+ return <>
+ {list.map(s=>editing?.id===s.id?
+   <form className="bb-name-edit" onSubmit={saveName} key={s.id} onKeyDown={e=>{if(e.key==="Escape"&&!saving)start(null)}}>
+     <label>{t("New shop name","కొత్త షాపు పేరు")} · {s.shopName}
+       <input autoFocus onFocus={e=>e.target.select()} value={name} required maxLength={150} disabled={saving}
+        onChange={e=>{type(e.target.value);warn("");}}/>
+     </label>
+     {error&&<p role="alert">{error}</p>}
+     <div><button type="button" disabled={saving} onClick={()=>start(null)}>{t("Cancel","రద్దు")}</button>
+     <button type="submit" disabled={saving||!name.trim()}>{saving?t("Saving…","సేవ్ అవుతోంది…"):t("Save","సేవ్")}</button></div>
+   </form>:
+   <div className="bb-shop-row" key={s.id}>
+     <button type="button" disabled={!!editing} onClick={()=>onOpen(s.id)}>
+       <span><b>{s.shopName}</b><small>{labels[s.businessType]||s.businessType}</small></span><span aria-hidden="true">→</span>
+     </button>
+     <button type="button" disabled={!!editing} aria-label={t("Rename","పేరు మార్చు")+" "+s.shopName} onClick={()=>start(s)}>
+       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 21l5-1L21 7a2 2 0 0 0-4-4L4 16zM14 6l4 4"/></svg>
+       {t("Rename","పేరు మార్చు")}
+     </button>
+   </div>)}
+ {notice&&<p role="status">{notice}</p>}
+ </>;
 }

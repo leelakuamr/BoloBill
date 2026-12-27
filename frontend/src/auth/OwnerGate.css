@@ -12,3 +12,15 @@
 .bb-owner :focus-visible{outline:3px solid #cd811d;outline-offset:3px}
 .bb-owner button:disabled{opacity:.6}
 .bb-back{width:auto;margin:12px}
+
+.bb-shop-row,.bb-name-edit>div{display:flex;gap:8px;margin-top:12px}
+.bb-shop-row button{cursor:pointer;border:1px solid #b7d5c8;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:10px 12px;min-height:48px;background:#f3faf6;color:#075c47}
+.bb-shop-row button:first-child{flex:1;min-width:0;text-align:left;color:white;background:#06694e;justify-content:space-between;border-color:#06694e;font-size:17px}
+.bb-shop-row button:first-child span:first-child{min-width:0;overflow-wrap:anywhere}
+.bb-shop-row small{display:block;color:#d4f7e9;font-size:13px;font-weight:500;margin-top:4px}
+.bb-shop-row button:not(:disabled):hover{filter:brightness(.94)}
+.bb-owner .bb-name-edit{background:#f3faf6;padding:14px;margin:14px 0;border:1px solid #b7d5c8;border-radius:14px}
+.bb-owner .bb-name-edit label,.bb-owner .bb-name-edit button{margin:0}
+.bb-owner .bb-name-edit button:first-child{background:white;color:#075c47}
+.bb-owner .bb-name-edit p{color:#9d2d17}
+@media(max-width:440px){.bb-shop-row button:last-child{flex-direction:column;max-width:90px;padding:6px;font-size:13px}}
