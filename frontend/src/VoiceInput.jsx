@@ -1,3 +1,4 @@
+import {stockLabel} from "./stockDisplay.mjs";
 import {voiceRequest} from "./voiceApi";
 import { useTranslation } from "react-i18next";
 import { useLabels } from "./useLabels";
@@ -93,9 +94,9 @@ export default function VoiceInput({ talk, rows, onAddAll, onReview, transcript,
                 <p>{draft.quantity} {draft.unit} · ₹{draft.rate}/{draft.base}</p>
                 {corrected && <p className="bb-corrected">✓ {changed}</p>}
                 {draft.product ? <p role={short?"alert":undefined}>
-                  {t(short?"Insufficient stock. Available":"Available Stock")} · {available} {draft.base}
+                  {t(short?"Insufficient stock. Available":"Available Stock")} · <span title={String(available)}>{stockLabel(available)}</span> {draft.base}
                 </p> : <p className="bb-manual">{manual}</p>}
-              </> : <><strong>{line}</strong><p role="alert">{t("Enter valid item details.")}</p></>}
+              </> : <><strong>{line}</strong><p role="alert">{i18n.resolvedLanguage==="te"?"వస్తువు పేరు, పరిమాణం, యూనిట్ సరిచూడండి. అవసరమైతే మాన్యువల్‌గా జోడించండి.":i18n.resolvedLanguage==="en"?"Check the catalog name, quantity and unit, or add manually.":t("Enter valid item details.")}</p></>}
               <div className="bb-actions">
                 {reviewIndex === i ? <button type="button" onClick={onCancel}>{t("Cancel")}</button> :
                   <>

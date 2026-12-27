@@ -3,6 +3,8 @@ import {supabase} from "../supabaseClient";
 import {useLabels} from "../useLabels";
 import LanguageSelector from "../LanguageSelector";
 import "./OwnerGate.css";
+import DemoShop from "../DemoShop";
+const demoRequested=new URLSearchParams(location.search).get("demo")==="1";
 
 function Panel({children}){
  return <main className="bb-owner"><section>
@@ -36,6 +38,7 @@ export default function OwnerGate(props){
     history.replaceState(null,"",location.pathname);
     setReset(false);
  }}/>;
+ if(demoRequested)return <DemoShop key={session.user.id} owner={session.user.id} logout={logout}/>;
  return <Shops key={session.user.id} user={session.user} {...props}/>;
 }
 

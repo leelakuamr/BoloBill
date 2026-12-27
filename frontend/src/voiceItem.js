@@ -11,7 +11,7 @@ const units = {
 };
 extendNames(units);
 const groups = {kg:1,g:1,L:2,ml:2,piece:3,dozen:3,packet:4};
-const synonyms = [['sugar','షుగర్','చక్కెర','పంచదార'],['oil','ఆయిల్','నూనె'],['rice','రైస్','బియ్యం'],
+const synonyms = [['sugar','suger','cheeni','chini','షుగర్','చక్కెర','పంచదార'],['oil','నూనెను','ఆయిల్','నూనె','ఆయిలు'],['rice','రైస్','బియ్యం'],
  ['milk','పాలు','మిల్క్'],['salt','ఉప్పు','సాల్ట్'],['flour','పిండి'],
  ['tea','టీ'],['coffee','కాఫీ'],['eggs','egg','గుడ్లు','గుడ్డు']];
 extendAliases(synonyms);
@@ -26,11 +26,17 @@ function normalizedSpeech(text) {
     .replace(/(\d)(?=[a-zఅ-హ])/gu,'$1 ');
 }
 
+export function matchesShopAlias(input,product){
+ const key=normalize(input);
+ if(!key)return false;
+ const group=synonyms.find(g=>g.includes(key))||[key];
+ return [product.name,product.teluguName,...String(product.aliases||"").split(/[,;|\n]/)].some(x=>x&&group.includes(normalize(x)));
+}
+
 export function findNamedProduct(input,products){
  const name=normalize(input);
  if(!name)return null;
- const names=synonyms.find(g=>g.includes(name))||[name];
- const match=products.filter(p=>!p.archived&&[p.name,p.teluguName,...String(p.aliases||"").split(/[,;|\n]/)].some(label=>label&&names.includes(normalize(label))));
+ const match=products.filter(p=>!p.archived&&matchesShopAlias(name,p));
  return match.length===1?match[0]:null;
 }
 
@@ -39,7 +45,7 @@ export function parseVoiceItem(text, products, priceType) {
   if (/కాదు|\b(?:not|instead)\b/u.test(line)) return null;
   if (/[-;\n]/.test(text) || /\s(and|మరియు)\s/.test(line)) return null;
   const rate = line.match(/(?:@\s*₹|₹|@|rs\.?|at|ధర)\s*(\d+(?:\.\d+)?)\s*(?:rupees|రూపాయలు|రూపాయల)?$|(\d+(?:\.\d+)?)\s*(?:rupees|రూపాయలు|రూపాయల)$/u);
-  if (rate) line = line.slice(0,rate.index).trim();
+  if (rate) line = line.slice(0,rate.index).trim().replace(/\s+is$/u,'').replace(/,$/,'').trim();
   // Treat a trailing price basis as part of the rate, never as a second purchase.
   // Example: "100 grams sugar, 1 kg ₹65."
   let basis = null;
@@ -77,7 +83,7 @@ export function parseVoiceItem(text, products, priceType) {
   }
   if (matches.length>1) return null;
   const product = matches[0] || null;
-  if (product && groups[unit]!==groups[product.unit]) return null;
+  if (!product || groups[unit]!==groups[product.unit]) return null;
   const base = product?.unit || ({g:'kg',ml:'L'}[unit] || unit);
   const saved = priceType==='wholesale' && Number(product?.wholesalePrice)>0
     ? product.wholesalePrice : product?.retailPrice;

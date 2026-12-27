@@ -11,6 +11,7 @@ async function snapshot(id){
  return data;
 }
 export function shopSales(shop){
+ if(shop.demo)return [...shop.cloud.bills];
  const local=JSON.parse(localStorage.getItem("bolobill_bills")||"[]").filter(b=>b.shopId===shop.id);
  const byId=new Map(local.map(b=>[b.id,b]));
  for(const b of shop.cloud?.bills||[])byId.set(b.id,{...byId.get(b.id),...b});

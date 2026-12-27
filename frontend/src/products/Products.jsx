@@ -1,3 +1,5 @@
+import {stockLabel} from "../stockDisplay.mjs";
+import {matchesShopAlias} from "../voiceItem.js";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
@@ -59,7 +61,7 @@ export default function Products({ shop, telugu }) {
         ${product.barcode}
       `
         .toLowerCase()
-        .includes(search.toLowerCase());
+        .includes(search.toLowerCase()) || matchesShopAlias(search,product);
 
       const matchesCategory =
         category === "All" ||
@@ -333,7 +335,7 @@ export default function Products({ shop, telugu }) {
                 </span>
 
                 <span>
-                  {t("Stock", "స్టాక్")}: {product.stock}{" "}
+                  {t("Stock", "స్టాక్")}: <span title={String(product.stock)}>{stockLabel(product.stock)}</span>{" "}
                   {product.unit}
                 </span>
               </div>

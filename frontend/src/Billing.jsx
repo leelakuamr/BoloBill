@@ -1,3 +1,5 @@
+import {stockLabel} from "./stockDisplay.mjs";
+import {matchesShopAlias} from "./voiceItem.js";
 import VoiceConfirm from "./VoiceConfirm";
 import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
@@ -35,7 +37,7 @@ const [priceType, setPriceType] = useState("retail");
 const filteredProducts = products.filter((product) =>
   `${product.name} ${product.teluguName} ${product.aliases} ${product.sku} ${product.barcode}`
     .toLowerCase()
-    .includes(productSearch.toLowerCase())
+    .includes(productSearch.toLowerCase()) || matchesShopAlias(productSearch,product)
 );
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -196,7 +198,7 @@ function changePriceType(type) {
 
   if (convertedQuantity > availableStock + 0.000000001) {
     setMessage(
-      `${t("Insufficient stock. Available")} — ${availableStock} ${selectedProduct.unit}`
+      `${t("Insufficient stock. Available")} — ${stockLabel(availableStock)} ${selectedProduct.unit}`
     );
     return;
   }
@@ -429,7 +431,7 @@ setMessage("");
           </span>
 
           <small>
-            {t("Stock", "స్టాక్")}: {product.stock}{" "}
+            {t("Stock", "స్టాక్")}: <span title={String(product.stock)}>{stockLabel(product.stock)}</span>{" "}
             {product.unit}
           </small>
         </button>
@@ -447,7 +449,7 @@ setMessage("");
           <section className="billing-panel">
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
-            <AgentPanel key={shop.id} shop={shop}/>
+            {!shop.demo&&<AgentPanel key={shop.id} shop={shop}/>}
             <VoiceInput rows={rows} onAddAll={addAll}
               talk={busy=><TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
                 busy={busy||saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
@@ -628,6 +630,7 @@ onChange={(e) => {
 
           </section>
 
+          {!shop.demo&&<>
           <section className="billing-panel">
             <h2>
               {t("Customer Details", "కస్టమర్ వివరాలు")}
@@ -663,7 +666,7 @@ onChange={(e) => {
 
           <RewardSelector shop={shop} telugu={telugu} mobile={mobile} items={items}
             subtotal={subtotal} billId={billId} visitId={visitId}
-            selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} />
+            selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} /></>}
 
           <section className="billing-panel">
             <h2>
@@ -672,7 +675,7 @@ onChange={(e) => {
 
             <div className="payment-options">
 
-              {["Cash", "UPI", "Card", "Credit"].map((method) => (
+              {(shop.demo?["Cash","UPI","Card"]:["Cash", "UPI", "Card", "Credit"]).map((method) => (
                 <button
                   key={method}
                   className={`payment-option ${

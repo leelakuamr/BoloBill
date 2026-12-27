@@ -1,3 +1,5 @@
+import {stockLabel} from "../stockDisplay.mjs";
+import {matchesShopAlias} from "../voiceItem.js";
 import { useLabels } from "../useLabels";
 import { useState } from "react";
 import {
@@ -52,7 +54,7 @@ export default function Inventory({ shop, telugu }) {
     const matchesSearch =
       `${product.name} ${product.teluguName || ""} ${product.supplier || ""}`
         .toLowerCase()
-        .includes(search.toLowerCase());
+        .includes(search.toLowerCase()) || matchesShopAlias(search,product);
 
     let matchesFilter = true;
 
@@ -308,7 +310,7 @@ export default function Inventory({ shop, telugu }) {
                       </td>
 
                       <td>
-                        {product.stock} {product.unit}
+                        <span title={String(product.stock)}>{stockLabel(product.stock)}</span> {product.unit}
                       </td>
 
                       <td>
@@ -402,7 +404,7 @@ export default function Inventory({ shop, telugu }) {
                 </span>
 
                 <strong>
-                  {selected.stock} {selected.unit}
+                  <span title={String(selected.stock)}>{stockLabel(selected.stock)}</span> {selected.unit}
                 </strong>
               </div>
             )}
@@ -520,7 +522,7 @@ export default function Inventory({ shop, telugu }) {
                   <td>{t(item.type)}</td>
 
                   <td>
-                    {item.oldStock} {item.unit}
+                    <span title={String(item.oldStock)}>{stockLabel(item.oldStock)}</span> {item.unit}
                   </td>
 
                   <td
@@ -531,11 +533,11 @@ export default function Inventory({ shop, telugu }) {
                     }
                   >
                     {item.change > 0 ? "+" : ""}
-                    {item.change} {item.unit}
+                    <span title={String(item.change)}>{stockLabel(item.change)}</span> {item.unit}
                   </td>
 
                   <td>
-                    {item.newStock} {item.unit}
+                    <span title={String(item.newStock)}>{stockLabel(item.newStock)}</span> {item.unit}
                   </td>
 
                   <td>{item.reason}</td>
