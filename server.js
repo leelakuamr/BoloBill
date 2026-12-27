@@ -66,11 +66,13 @@ function createApp(env, request = fetch, local = false) {
 
   require("./voiceTools.cjs")(app,env,request,limit);
   app.post("/api/bill-speech", limit(40, () => "all"), authorize,
-    limit(8, req => req.voiceUser), express.json({limit:"5kb",inflate:false}),
+    limit(env.BOLO_BUSY_SHOP==="1"?20:8, req => req.voiceUser), express.json({limit:"5kb",inflate:false}),
     require("./billSpeech.cjs")(env,request));
 
+  app.post("/api/transcribe/assist",limit(20,()=>"all"),authorize,
+    limit(8,req=>req.voiceUser),express.json({limit:"18kb",inflate:false}),require("./shopAssist.cjs")(env,request));
   app.post("/api/transcribe", limit(60, () => "all"), authorize,
-    limit(10, req => req.voiceUser),
+    limit(env.BOLO_BUSY_SHOP==="1"?24:10, req => req.voiceUser),
     express.raw({type:[...types.keys()], limit:"5mb", inflate:false}),
     async (req,res) => {
       const mime = (req.get("content-type") || "").split(";")[0].trim().toLowerCase();

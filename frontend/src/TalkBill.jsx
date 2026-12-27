@@ -1,4 +1,5 @@
-import {freshTurn,turn,sumCart} from "./cartTurns.mjs";
+import {gate,hear,proposal} from "./counter.mjs";
+import {freshTurn,sumCart} from "./cartTurns.mjs";
 import {useEffect,useRef,useState} from "react";
 import {useTranslation} from "react-i18next";
 import {AudioLines} from "lucide-react";
@@ -15,7 +16,7 @@ const titles={
 
 function release(x){
  if(!x)return;
- x.abort();clearInterval(x.tick);clearTimeout(x.guard);
+ x.choose?.("cancel");x.abort();clearInterval(x.tick);clearTimeout(x.guard);
  if(x.rec?.state==="recording")x.rec.stop();
  x.stream?.getTracks().forEach(t=>t.stop());
  try{x.source?.stop();}catch{}
@@ -31,14 +32,15 @@ async function capture(x,reply,show){
    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
    rec.onerror=()=>reject(Error("Recording failed"));
    const start=performance.now();
-   let last=0,heard=0;
+   let last=0,heard=0;const detect=gate(reply);
    rec.onstop=()=>{
-     clearInterval(x.tick);
+     clearInterval(x.tick);x.finish=null;
      x.stream.getAudioTracks().forEach(t=>t.enabled=false);
      if(!heard||!chunks.length||x.signal.aborted)return reject(Error("No clear speech"));
      resolve(new Blob(chunks,{type:mime}));
    };
    rec.start();
+   x.finish=()=>{if(rec.state==="recording"&&performance.now()-start>240){heard=1;rec.stop();}};
    x.stream.getAudioTracks().forEach(t=>t.enabled=true);
    show(reply?"answer":"items");
    x.tick=setInterval(()=>{
@@ -46,6 +48,11 @@ async function capture(x,reply,show){
      const now=performance.now(),elapsed=now-start;
      x.meter.getFloatTimeDomainData(frames);
      let power=0;for(const sample of frames)power+=sample*sample;
+     if(x.fast){
+       const event=detect(Math.sqrt(power/frames.length),elapsed);
+       if(event){heard=event==="send"?1:0;rec.stop();}
+       return;
+     }
      if(Math.sqrt(power/frames.length)>0.014){last=now;heard++;}
      if(heard>=2&&now-last>(reply?950:1750))rec.stop();
      else if(elapsed>(reply?5600:22000)||(!heard&&elapsed>7500)){
@@ -66,6 +73,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
  const {i18n}=useTranslation();
  const lang=Object.hasOwn(voices,i18n.resolvedLanguage)?i18n.resolvedLanguage:"en";
  const v=voices[lang],te=lang==="te";
+ const [waiting,setWait]=useState(null),[info,setInfo]=useState(""),[help,setHelp]=useState(false);
  const [repair,setRepair]=useState(null);
  const [mode,setMode]=useState(false),[heard,setHeard]=useState(""),[question,setQuestion]=useState("items");
  const ref=useRef(null),dialog=useRef(null);
@@ -83,7 +91,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
    const x=ref.current=new AbortController();
    const live=()=>ref.current===x && dialog.current?.open && document.visibilityState==="visible";
    let order="",state=freshTurn();
-   setRepair(null);setMode(conversation);setHeard("");setQuestion("items");
+   setWait(null);setInfo("");setRepair(null);setMode(conversation);setHeard("");setQuestion("items");
    warn("");display([]);show("opening");dialog.current.showModal();
    try{
      x.audio=new AudioContext();
@@ -96,23 +104,46 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
      x.audio.createMediaStreamSource(x.stream).connect(x.meter);
      if(conversation){
 
+       x.fast=true;
+       x.cache=new Map();
+       function choose(kind,rows=[]){
+         return new Promise(resolve=>{
+           x.choose=value=>{x.choose=null;setWait(null);resolve(value);};
+           setWait({kind,rows});show("paused");
+         });
+       }
+       async function assist(text,products){
+         if(!help||text.length>420||/\d{7}|₹|రూపాయ/.test(text)||products.length>60)return;
+         try{
+           const r=await voiceRequest("transcribe/assist",JSON.stringify({text,names:products.map(p=>p.name)}),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(5200)]));
+           return proposal((await r.json()).items,state,products,priceType,lang);
+         }catch{return;}
+       }
        const play=async(kind)=>{
          const batch=state.cart;
-         const full=kind==="final"||kind==="more";
-         const body={lang,payment,count:batch.length||1,paise:sumCart(batch)*100};
-         if(full)body.details=batch.map(({name,quantity,unit})=>({name,quantity,unit}));
+         const body={lang,payment,count:1,paise:0};
+         if(kind==="final"){
+           body.count=batch.length;body.paise=sumCart(batch)*100;
+           body.details=batch.map(({name,quantity,unit})=>({name,quantity,unit}));
+         }else body.prompt=kind;
          if(kind==="clarify"){
            body.position=state.pending.index+1;
            const q=state.pending.suggestion;
-           body.count=1;
            if(q)body.details=[{name:q.name,quantity:q.quantity,unit:q.unit}];
          }
-         setQuestion(kind);
-         if(kind!=="final")body.prompt=kind;
-         show("loading");
-         const res=await voiceRequest("bill-speech",JSON.stringify(body),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(35000)]));
-         if(kind!=="final"&&res.headers.get("X-Bolo-Turn")!=="1")throw Error("Update the Render backend first.");
-         const audio=await x.audio.decodeAudioData(await res.arrayBuffer());
+         if(kind==="rate"||kind==="repeatLast"){
+           const {name,quantity,unit}=state.info;body.details=[{name,quantity,unit}];
+         }
+         if(kind==="rate"||kind==="subtotal")body.paise=Math.round(state.value*100);
+         setQuestion(kind);show("loading");
+         const key=JSON.stringify(body);
+         let audio=x.cache.get(key);
+         if(!audio){
+           const res=await voiceRequest("bill-speech",key,"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(16000)]));
+           if(kind!=="final"&&res.headers.get("X-Bolo-Turn")!=="1")throw Error("Update Render first.");
+           audio=await x.audio.decodeAudioData(await res.arrayBuffer());
+           if(!body.details&&kind!=="subtotal")x.cache.set(key,audio);
+         }
          if(!live())return;
          show("play");
          await new Promise((resolve,reject)=>{
@@ -121,24 +152,56 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
            x.guard=setTimeout(()=>reject(Error("Playback timeout")),audio.duration*1000+4000);
            node.start();
          });
-         clearTimeout(x.guard);
-         await new Promise(resolve=>setTimeout(resolve,400));
+         clearTimeout(x.guard);x.source=null;
+         await new Promise(resolve=>setTimeout(resolve,140));
        };
-       for(let round=0;live()&&round<24;round++){
+       let lastProblem="",lastText="";
+       for(let round=0;live()&&round<60;round++){
          setQuestion(state.prompt);
          let raw;
          try{raw=await capture(x,state.prompt==="final",show);}
          catch(e){
            if(!live())return;
-           if(e.message!=="No clear speech"||state.prompt==="silent")throw e;
-           if(state.pending)throw Error(te?"అసంపూర్ణ ఆర్డర్ సేవ్ కాలేదు.":"Unfinished order was not saved.");
-           state={cart:state.cart,prompt:"silent",target:""};await play("silent");continue;
+           if(e.message!=="No clear speech")throw e;
+           if(state.prompt==="final")state={cart:state.cart,prompt:"items",target:""};
+           const action=await choose("noise");
+           if(!live())return;
+           if(action==="edit"){stop();if(state.cart.length)onDraft(state.cart,"");return;}
+           if(action==="total")raw="done";else continue;
          }
          if(!live())return;
-         setHeard(raw);
-         state=turn(state,raw,cloud.products.filter(p=>!p.archived),priceType,lang);
-         setRepair(state.pending||null);
-         display(state.cart);
+         const products=cloud.products.filter(p=>!p.archived);
+         setHeard(raw);setInfo("");
+         let next=hear(state,raw,products,priceType,lang);
+         const problem=["unknown","quantity","items","clarify","missing","short","price","limit","changed"].includes(next.prompt)?
+          [next.prompt,next.target,next.pending?.index,next.pending?.heard,next.pending?.suggestion?.id].join("|"):"";
+         if(next.prompt==="unknown"&&!state.pending&&!state.target&&lastText!==raw&&state.prompt!=="final"){
+           const suggested=await assist(raw,products);
+           if(!live())return;
+           if(suggested){
+             await play("reviewAI");
+             if(!live())return;
+             const add=await choose("ai",suggested.cart.slice(state.cart.length));
+             if(!live())return;
+             if(add!=="add")continue;
+             next=suggested;
+           }
+         }
+         const before=state;
+         state=next;lastText=raw;
+         setRepair(state.pending||null);display(state.cart);
+         if(state.info)setInfo(state.info.name+" · "+state.info.quantity+" "+state.info.unit+(state.prompt==="rate"?" · ₹"+state.value:""));
+         if(problem&&problem===lastProblem&&state.prompt!=="more"){
+           const action=await choose("stuck");
+           if(!live())return;
+           lastProblem="";
+           if(action==="edit"){stop();if(state.cart.length)onDraft(state.cart,"");return;}
+           if(action==="total"&&state.cart.length&&!state.pending&&!state.target){
+             state={cart:state.cart,prompt:"final",target:""};await play("final");
+           }
+           continue;
+         }
+         lastProblem=state.prompt==="more"?"":problem;
          if(state.prompt==="cancel"){stop();return;}
          if(state.prompt==="save"){
            stop();
@@ -156,7 +219,10 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
            }
            return;
          }
-         await play(state.prompt);
+         if(state.prompt==="listen")continue;
+         const say=state.prompt==="more"?(state.cart.length>before.cart.length?"ack":"updated"):
+           state.prompt==="quantity"?"askqty":state.prompt==="unknown"?"again":state.prompt;
+         await play(say);
        }
        if(live())throw Error("Session limit reached. Review the draft.");
        return;
@@ -214,6 +280,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
    <button type="button" disabled={busy||blocked} onClick={()=>start(false)}><AudioLines size={21}/>{titles[lang]}</button>
    <small>{blocked?(te?"ఖాళీ బిల్లుతో ప్రారంభించండి":"Start with an empty bill"):te?"వస్తువులు చెప్పండి · మొత్తం వినండి · సరే అంటే సేవ్ అవుతుంది":"Say items · Hear total · OK saves the bill"}</small>
    {["te","en"].includes(lang)&&<>
+     <label style={{display:"flex",gap:8,alignItems:"center",fontSize:14}}><input type="checkbox" style={{width:18,height:18}} checked={help} onChange={e=>setHelp(e.target.checked)}/>{te?"AI సహాయం · అర్థం కాని మాటలు, వస్తువుల పేర్లు Sarvamకు పంపండి":"AI help · Send unclear text and product names to Sarvam"}</label>
      <button className="converse" type="button" disabled={busy||blocked} onClick={()=>start(true)}><AudioLines size={20}/>{te?"మాట్లాడుతూ బిల్లు చేయండి":"Start conversation"}</button>
      <small>{te?"వస్తువులు చెప్పండి · మొత్తం కోసం చాలు అనండి · తర్వాత సరే అంటే సేవ్":"Say items · Done reads the total · Then OK saves"}</small>
    </>}
@@ -226,9 +293,22 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
        {repair.suggestion?<p>{repair.suggestion.quantity} {repair.suggestion.unit} {repair.suggestion.name}? {te?"అవును / కాదు":"Yes / No"}</p>:<p>{te?"ఆ వస్తువు, పరిమాణం చెప్పండి లేదా స్కిప్ అనండి":"Repeat this item with quantity, or say skip."}</p>}
        {repair.draft.length>0&&<small>{te?"గుర్తించినవి · ఇంకా జోడించలేదు":"Recognized · pending"}<br/>{repair.draft.map(i=>i.quantity+" "+i.unit+" "+i.name).join(" · ")}</small>}
      </div>}
+     {info&&<h3>{info}</h3>}
+     {waiting&&<div role="status" style={{padding:12,background:"#fff6df",borderRadius:12}}>
+       {waiting.kind==="ai"?<>
+         <b>{te?"ఇవి జోడించాలా?":"Add these suggestions?"}</b>
+         {waiting.rows.map(i=><p key={i.id}>{i.name} · {i.quantity} {i.unit} · ₹{i.amount}</p>)}
+         <button type="button" onClick={()=>ref.current?.choose?.("add")}>{te?"చూశాను, జోడించు":"Confirm items"}</button>
+       </>:<><b>{waiting.kind==="noise"?(te?"మాటలు స్పష్టంగా లేవు. మైక్ ఆపాను.":"Could not isolate speech. Mic paused."):(te?"ఒక్క వస్తువు మళ్లీ చెప్పండి లేదా బిల్లు సవరించండి.":"Try one item or edit the draft.")}</b>
+       {!!summary.length&&!repair&&question!=="quantity"&&<button type="button" onClick={()=>ref.current?.choose?.("total")}>{te?"ఉన్న వాటి మొత్తం వినండి":"Hear current total"}</button>}
+       {!!summary.length&&<button type="button" onClick={()=>ref.current?.choose?.("edit")}>{te?"బిల్లు సవరించు":"Edit recognized items"}</button>}</>}
+       <button type="button" onClick={()=>ref.current?.choose?.("retry")}>{te?"మళ్లీ మాట్లాడు":"Speak again"}</button>
+     </div>}
+     {mode&&["items","answer"].includes(phase)&&<button type="button" style={{background:"#096849",color:"white"}} onClick={()=>ref.current?.finish?.()}>{te?"మాట్లాడాను · ఇప్పుడే పంపు":"Send speech now"}</button>}
+     {mode&&phase==="play"&&question!=="final"&&<button type="button" onClick={()=>ref.current?.source?.stop()}>{te?"నేను మాట్లాడతాను":"Let me speak"}</button>}
      {summary.map(i=><p key={i.id}>{i.name} · {i.quantity} {i.unit} · ₹{i.amount}</p>)}
      {!!summary.length&&<h2>₹{summary.reduce((s,i)=>s+i.amount,0)} · {v[payment]}</h2>}
-     <h3 role="status" data-step={phase}>{mode&&phase==="play"&&question!=="final"?(te?"వినండి · ఇంకా మాట్లాడకండి":"Listen, then speak when the mic opens"):mode&&phase==="items"&&repair?(te?"ఇప్పుడు చెప్పండి":"Listening for correction"):mode&&phase==="items"?(question==="quantity"?(te?"పరిమాణం చెప్పండి":"Say quantity and unit"):(te?"వింటున్నాను · మొత్తం కోసం చాలు అనండి":"Listening · Say done for the total")):label}</h3>
+     <h3 hidden={!!waiting} role="status" data-step={phase}>{mode&&phase==="play"&&question!=="final"?(te?"వినండి · ఇంకా మాట్లాడకండి":"Listen, then speak when the mic opens"):mode&&phase==="items"&&repair?(te?"ఇప్పుడు చెప్పండి":"Listening for correction"):mode&&phase==="items"?(question==="quantity"?(te?"పరిమాణం చెప్పండి":"Say quantity and unit"):(te?"వింటున్నాను · మొత్తం కోసం చాలు అనండి":"Listening · Say done for the total")):label}</h3>
      {phase==="answer"&&<><h2>{v.phrase}</h2><p>{v.commands.cancel[0]} / {v.commands.edit[0]}</p></>}
      <button type="button" onClick={stop}>{v.cancel}</button>
    </dialog>

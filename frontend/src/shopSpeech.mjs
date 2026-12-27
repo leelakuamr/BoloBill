@@ -5,8 +5,8 @@ function put(map,value,spellings){
  for(const w of spellings.split(" "))map.set(w,value);
 }
 for(const [k,v] of Object.entries({
- kg:"kg kgs kgs. k.g. kaygee kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
- g:"g gm gms gram grams గ్రా గ్రా. గ్రాము గ్రాములు గ్రాముల గ్రామ్స్ గ్రాములకు గ్రాములకి",
+ kg:"kg kgs kgs. k.g. kaygee kilo kilos kilogram kilograms కిలో కిలోలు కిలోల కేజీల కేజీలు కేజిల కేజిలు కిలోస్ किलो కిలొ కేజీ కేజి కెజి కేజీలు కేజీల కిలోగ్రాము కిలోగ్రాములు కిలోగ్రాముల కేజీకి కిలోకి కిలోకు కిలోలకి కిలోలకు",
+ g:"g gm gms gram grams గ్రా గ్రా. గ్రాము గ్రాములు గ్రాముల గ్రామ్స్ ग्राम గ్రామ్స్ గ్రాములకు గ్రాములకి",
  l:"l lt ltr ltrs litre liter litres liters లీటరు లీటర్ లీటర్లు లీటర్ల లీటర్‌ లీటర్లకు",
  ml:"ml mls millilitre millilitres milliliter milliliters మిల్లీలీటర్లు మిల్లీలీటర్ ఎంఎల్ ఎమ్ఎల్",
  piece:"pc pcs piece pieces పీస్ పీసు పీసులు పీసుల",
@@ -14,8 +14,8 @@ for(const [k,v] of Object.entries({
  dozen:"dozen dozens డజను డజన్ డజన్లు"
 }))put(units,k,v);
 for(const [k,v] of Object.entries({
- 1:"ఒక ఒక్క ఒకటి ఒక్కటి one a oka okka వన్",
- 2:"రెండు two rendu టూ",3:"మూడు three moodu mudu త్రీ",4:"నాలుగు four nalugu",5:"ఐదు అయిదు five aidu",
+ 1:"एक ఒక ఒక్క ఒకటి ఒక్కటి one a oka okka వన్",
+ 2:"दो రెండు two rendu టూ",3:"तीन మూడు three moodu mudu త్రీ",4:"నాలుగు four nalugu",5:"ఐదు అయిదు five aidu",
  6:"ఆరు six",7:"ఏడు seven",8:"ఎనిమిది eight",9:"తొమ్మిది nine",10:"పది ten",12:"పన్నెండు twelve",
  20:"ఇరవై twenty",25:"పాతిక",50:"యాభై యాబై fifty",100:"వంద నూరు hundred",200:"రెండొందలు రెండువందలు",
  250:"రెండొందలయాభై",500:"ఐదొందలు ఐదువందలు",1000:"వెయ్యి thousand",
@@ -23,10 +23,10 @@ for(const [k,v] of Object.entries({
  "0.75":"ముప్పావు ముక్కాలు ¾ 3/4", "1.5":"ఒకటిన్నర", "2.5":"రెండున్నర", "3.5":"మూడున్నర"
 }))put(nums,k,v);
 const variants=[
- "sugar|suger|cheeni|chini|chakkera|chakkara|panchadara|panchadhara|suggar|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
- "rice|బియ్యం|బియ్యము|biyyam|biyyamu|biyam|రైస్","oil|నూనె|ఆయిల్|ఆయిలు|noone|nune",
- "salt|ఉప్పు|uppu","milk|పాలు|paalu","tea powder|tee powder|tea podi|టీపొడి|టీ పొడి|టీ పౌడర్",
- "కందిపప్పు|కంది పప్పు|kandi pappu|kandipappu|kandippappu|kandipuppu|kandippuppu|kandipapu|kandhipappu|kandi papu|kandi puppu|kandhipuppu|kandi dal|toor dal|tur dal|కందిపపు|కందిపప్పు",
+ "sugar|suger|cheeni|chini|chakkera|chakkara|చెకెర|चीनी|சர்க்கரை|ಸಕ್ಕರೆ|panchadara|panchadhara|suggar|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
+ "rice|చావల్|चावल|அரிசி|ಅಕ್ಕಿ|బియ్యం|బియ్యము|biyyam|biyyamu|biyam|రైస్","oil|तेल|నూనె|ఆయిల్|ఆయిలు|noone|nune",
+ "salt|नमक|ఉప్పు|uppu","milk|పాలు|paalu","tea powder|tee powder|tea podi|టీపొడి|టీ పొడి|టీ పౌడర్",
+ "కందిపప్పు|కంది పప్పు|కందిపపు|కందిపప్పు|కంది పపు|kandi pappu|kandipappu|kandippappu|kandipuppu|kandippuppu|kandipapu|kandhipappu|kandi papu|kandi puppu|kandhipuppu|kandi dal|toor dal|tur dal|కందిపపు|కందిపప్పు",
  "శనగ పప్పు|శనగపప్పు|సెనగపప్పు|సెనగ పప్పు|సనగపప్పు|సనగ పప్పు|senaga pappu|sanaga pappu|shanaga pappu|senaga puppu|shenaga pappu|chana dal",
  "పెసరపప్పు|పెసర పప్పు|pesara pappu|pesarappu|moong dal","మినపప్పు|మినప్పప్పు|మినప పప్పు|minapa pappu|minapappu|urad dal"
 ].map(s=>s.split("|"));
@@ -60,8 +60,8 @@ function dictionary(products){
  };
 }
 function clean(s){
- return tidy(s).replace(/^(?:(?:please|anna|naaku|naku|inka|koncham|bro|add|give me|i need|i want|నాకు|ఒక్కసారి|ఇంకా|ఇంకో|మరి|అలాగే|బిల్లులో|బిల్ లో|అన్నా|సార్) +)+/u,"")
- .replace(/(?: +(?:anna|ivvu|ivvandi|kavali|veyi|veyyi|add chey|add cheyi|వేసుకో|వేసుకోండి|అన్నా|సార్|అండి|please|కూడా|కావాలి|ఇవ్వు|ఇవ్వండి|జోడించు|జోడించండి|వేయి|వేయండి|వెయ్యి|వెయ్యండి|పెట్టు|పెట్టండి|కలుపు|కలపండి|(?:యాడ్|add) (?:చేయి|చెయ్యి|చెయ్|చేయండి)|add))+$|[.!?।]+$/u,"").trim();
+ return tidy(s).replace(/^(?:(?:దయచేసి|అయ్యా|మాకు|ఇంకొక|ఒకసారి|అయితే|చూడు|ఇవాళ|కాస్త|please|anna|naaku|naku|inka|koncham|bro|add|give me|i need|i want|నాకు|ఒక్కసారి|ఇంకా|ఇంకో|మరి|అలాగే|బిల్లులో|బిల్ లో|అన్నా|సార్) +)+/u,"")
+ .replace(/(?: +(?:మాత్రం|వెయ్యండి|వేసేయ్|వేసేయి|వేసేయండి|వేసి ఇవ్వండి|ఇచ్చేయి|ఇచ్చేయండి|తీసుకోండి|కావాలండి|కావాలి అండి|ఇవ్వండి సార్|కలిపేయి|add cheyyi|kuda|anna|ivvu|ivvandi|kavali|veyi|veyyi|add chey|add cheyi|వేసుకో|వేసుకోండి|అన్నా|సార్|అండి|please|కూడా|కావాలి|ఇవ్వు|ఇవ్వండి|జోడించు|జోడించండి|వేయి|వేయండి|వెయ్యి|వెయ్యండి|పెట్టు|పెట్టండి|కలుపు|కలపండి|(?:యాడ్|add) (?:చేయి|చెయ్యి|చెయ్|చేయండి)|add))+$|[.!?।]+$/u,"").trim();
 }
 function measure(text){
  let t=text.replace(/(\d)(?=[a-zఅ-హ])/gu,"$1 ").replace(/^(?:a |one |ఒక )?(half|quarter|అర|పావు) (?:a |of a )?/u,"$1 ")
@@ -208,3 +208,5 @@ export function hint(chunk,products){
  if(!check||check.product.id!==p.id)return null;
  return {id:p.id,line:info.q+" "+check.label};
 }
+
+export const matchShopProduct=(name,products)=>dictionary(products)(clean(name))?.product;

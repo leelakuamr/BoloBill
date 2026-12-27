@@ -162,7 +162,8 @@ module.exports = function billSpeech(env, request) {
        !Number.isFinite(i.quantity)||i.quantity<0.001||i.quantity>999999||
        !["kg","g","L","ml","piece","packet","dozen"].includes(i.unit)))return res.sendStatus(400);
       const units=lang==="te"?{kg:"కిలోలు",g:"గ్రాములు",L:"లీటర్లు",ml:"మిల్లీలీటర్లు",piece:"పీసులు",packet:"ప్యాకెట్లు",dozen:"డజన్లు"}:{};
-      intro=details.map(i=>i.name+", "+i.quantity+" "+(units[i.unit]||i.unit)+". ").join("");
+      const single=lang==="te"?{kg:"కిలో",g:"గ్రాము",L:"లీటరు",ml:"మిల్లీలీటరు",piece:"పీసు",packet:"ప్యాకెట్",dozen:"డజను"}:{};
+      intro=details.map(i=>i.name+", "+i.quantity+" "+((i.quantity===1&&single[i.unit])||units[i.unit]||i.unit)+". ").join("");
     }
     const prompt=req.body.prompt;
     if(prompt==="clarify"&&(!["en","te"].includes(lang)||count!==1||!Number.isInteger(req.body.position)||req.body.position<1||req.body.position>12))return res.sendStatus(400);
@@ -170,7 +171,17 @@ module.exports = function billSpeech(env, request) {
     const clarify=lang==="te"?
       (intro?"వస్తువు నంబర్ "+pos+". "+intro+" ఇదేనా? అవును లేదా కాదు అనండి.":"వస్తువు నంబర్ "+pos+" సరిచూడండి. ఆ వస్తువు పేరు, పరిమాణం మళ్లీ చెప్పండి లేదా స్కిప్ అనండి."):
       (intro?"Item "+pos+". "+intro+" Is that right? Say yes or no.":"Please check item "+pos+". Repeat just that product and quantity, or say skip.");
-    const phrase=prompt==="clarify"?clarify:typeof prompt==="string"?require("./voicePhrases.cjs")(prompt,lang):null;
+    const fast={
+      ack:["Added.","జోడించాను."],updated:["Updated.","సరిచేశాను."],
+      again:["Try just one item.","ఒక్క వస్తువు చెప్పండి."],
+      askqty:["How much?","ఎంత వేయాలి?"],
+      reviewAI:["Check these items on screen before adding.","ఇవి సరైనవేనా? స్క్రీన్ మీద చూసి జోడించండి."],
+      subtotal:["So far, "+rs+" rupees.","ఇప్పటికి "+rs+" రూపాయలు."],
+      rate:[intro.trim().slice(0,-1)+" costs "+rs+" rupees.",intro.trim().slice(0,-1)+"కి "+rs+" రూపాయలు."],
+      repeatLast:[intro,"చివరిగా "+intro]
+    };
+    if(["rate","repeatLast"].includes(prompt)&&(!intro||count!==1))return res.sendStatus(400);
+    const phrase=Object.hasOwn(fast,prompt)&&["te","en"].includes(lang)?fast[prompt][lang==="te"?1:0]:prompt==="clarify"?clarify:typeof prompt==="string"?require("./voicePhrases.cjs")(prompt,lang):null;
     if(prompt!==undefined&&!phrase)return res.sendStatus(400);
     if(phrase){res.set("X-Bolo-Turn","1");res.set("Access-Control-Expose-Headers","X-Bolo-Turn");}
     const text=phrase?(prompt==="more"?intro+phrase:phrase):`${intro}${v.lines} ${count}. ${v.total} ${rs} ${v.rupees}${p?" "+p+" "+v.paise:""}. ${v.method} ${v[payment]}. ${v.prompt}`;
