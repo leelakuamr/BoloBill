@@ -23,6 +23,7 @@ for(const [k,v] of Object.entries({
  "0.75":"ముప్పావు ముక్కాలు ¾ 3/4", "1.5":"ఒకటిన్నర", "2.5":"రెండున్నర", "3.5":"మూడున్నర"
 }))put(nums,k,v);
 const variants=[
+ "chilli powder|chili powder|red chilli powder|red chili powder|mirchi powder|karam|kaaram|కారం|కారంపొడి|కారం పొడి|మిర్చి పొడి|మిరప పొడి|మిరపకాయల పొడి",
  "besan|gram flour|chickpea flour|chana flour|senaga pindi|sanaga pindi|shanaga pindi|shenaga pindi|శెనగపిండి|శనగపిండి|సెనగపిండి|సనగపిండి|బేసన్",
  "sugar|suger|cheeni|chini|chakkera|chakkara|చెకెర|चीनी|சர்க்கரை|ಸಕ್ಕರೆ|panchadara|panchadhara|suggar|చక్కెర|చక్కర|పంచదార|షుగర్|షుగరు",
  "rice|చావల్|चावल|அரிசி|ಅಕ್ಕಿ|బియ్యం|బియ్యము|biyyam|biyyamu|biyam|రైస్","oil|तेल|నూనె|ఆయిల్|ఆయిలు|noone|nune",
@@ -92,6 +93,7 @@ function measure(text){
  if(u==="g"&&Number(n)%1000===0)return (Number(n)/1000)+" kg";
  return Number(n)+" "+u;
 }
+export function measureOnly(text){return measure(clean(text));}
 function line(s,lookup){
  const words=s.split(" ");
  if(words.length>30)return null;

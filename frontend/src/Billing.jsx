@@ -1,11 +1,8 @@
 import {stockLabel} from "./stockDisplay.mjs";
 import {matchesShopAlias} from "./voiceItem.js";
-import VoiceConfirm from "./VoiceConfirm";
 import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
 import { reviewRows, voiceBillItems } from "./voiceItem";
-import VoiceInput from "./VoiceInput";
-import AgentPanel from "./AgentPanel";
 import TalkBill from "./TalkBill";
 import { useState, useRef } from "react";
 
@@ -21,7 +18,7 @@ import RewardSelector from "./rewards/RewardSelector";
 
 const money = (value) => `₹${value.toFixed(2)}`;
 
-function Billing({ telugu, shop }) {
+function Billing({ telugu, shop, onNavigate }) {
   const t = useLabels();
   const [receipt,setReceipt] = useState(null);
 const [products, setProducts] = useState(() =>
@@ -449,31 +446,15 @@ setMessage("");
           <section className="billing-panel">
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
-            <AgentPanel key={shop.id} shop={shop}/>
-            <VoiceInput rows={rows} onAddAll={addAll}
-              talk={busy=><TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
-                busy={busy||saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
-                blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
-                onReview={setSpoken} onSave={saveSpoken}
-                onDraft={(batch,reason)=>{setItems(batch);setMessage((telugu?"సేవ్ కాలేదు. బిల్లు సరిచూడండి. ":"Unsaved draft. Review before saving. ")+reason);}}/>}
-              key={billId}
-              transcript={spoken} setTranscript={setSpoken} reviewIndex={reviewIndex}
-              onCancel={cancelVoiceReview}
-              onReview={(draft,index) => {
-                setReviewIndex(index);
-                setSelectedProduct(draft.product);
-                setName(draft.name);
-                setQuantity(draft.quantity);
-                setRate(draft.rate);
-                setUnit(draft.unit);
-                setMessage("");
-                document.querySelector(".billing-form input[type=number]")?.focus();
-              }}
-            />
+            <TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
+              busy={saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
+              blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
+              onReview={setSpoken} onSave={saveSpoken} onNavigate={onNavigate}
+              onDraft={(batch,reason)=>{setItems(batch);setMessage((telugu?"సేవ్ కాలేదు. బిల్లు సరిచూడండి. ":"Unsaved draft. Review before saving. ")+reason);}}/>
           </section>
 
           <section className="billing-panel">
-            <h2>{t("Add Item", "వస్తువు జోడించండి")}</h2>
+            <h2>{t("Manual Billing", "మాన్యువల్ బిల్లింగ్")}</h2>
 
             <form onSubmit={addItem} className="billing-form">
 
@@ -694,11 +675,6 @@ onChange={(e) => {
             </div>
 
             <p className="muted">{t("Payments are manually recorded; no online verification.", "చెల్లింపులు మాన్యువల్‌గా నమోదు అవుతాయి.")}</p>
-            <VoiceConfirm
-              key={JSON.stringify([billId,items,total,payment,selectedCouponId,customer,mobile,spoken])}
-              count={items.length} paise={Math.round(total*100)} payment={payment}
-              disabled={!items.length || !!spoken.trim() || !!receipt}
-              onSave={saveBill} />
             <button
               className="primary-button save-bill"
               onClick={saveBill}

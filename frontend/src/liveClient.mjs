@@ -9,7 +9,7 @@ export async function connectLive(x,request,partial,show,time,barge){
  const node=new AudioWorkletNode(ctx,"bolo-live",{channelCount:1,channelCountMode:"explicit"});
  const mic=ctx.createMediaStreamSource(x.stream);
  const track=x.stream.getAudioTracks()[0];
- let closed,ready=false,waiting,seq=0,playback,speaking=false,paused=false,ended=0;
+ let closed,ready=false,waiting,seq=0,playback,speaking=false,paused=false,ended=0,protectedPlayback=false;
  const queue=[];
  const canTalk=barge&&track.getSettings().echoCancellation===true;
  const deadline=setTimeout(()=>fail("Voice connection timed out"),12000);
@@ -30,7 +30,7 @@ export async function connectLive(x,request,partial,show,time,barge){
   if(ws.bufferedAmount>96000)return fail("Network too slow. Check draft.");
   ws.send(track.enabled?data:new ArrayBuffer(1280));
  };
- const enable=()=>{track.enabled=ready&&!paused&&!closed&&(!playback||canTalk)};
+ const enable=()=>{track.enabled=ready&&!paused&&!closed&&(!playback||(canTalk&&!protectedPlayback))};
  ws.onmessage=e=>{
   const m=JSON.parse(e.data);
   if(closed||m.seq<=seq)return;
@@ -67,7 +67,8 @@ export async function connectLive(x,request,partial,show,time,barge){
  };
  x.speak=async body=>{
   if(closed)throw closed;
-  if(queue.length||speaking)return;
+  if(queue.length||speaking)return false;
+  protectedPlayback=!body.prompt||body.prompt==="reviewAI";
   const controller=playback=new AbortController(),nodes=new Set();
   enable();
   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(34000)]);
@@ -99,7 +100,8 @@ export async function connectLive(x,request,partial,show,time,barge){
    }
    if(!complete||carry||!last)throw Error("Voice interrupted. Check draft.");
    await last;
-  }catch(e){stop();if(!controller.signal.aborted)throw e}
-  finally{signal.removeEventListener("abort",stop);playback=null;enable()}
+   return !signal.aborted;
+  }catch(e){stop();if(!controller.signal.aborted)throw e;return false;}
+  finally{signal.removeEventListener("abort",stop);playback=null;protectedPlayback=false;enable()}
  };
 }

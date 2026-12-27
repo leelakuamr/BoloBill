@@ -11,7 +11,7 @@ const units = {
 };
 extendNames(units);
 const groups = {kg:1,g:1,L:2,ml:2,piece:3,dozen:3,packet:4};
-const synonyms = [['sugar','suger','cheeni','chini','షుగర్','చక్కెర','పంచదార'],['oil','నూనెను','ఆయిల్','నూనె','ఆయిలు'],['rice','రైస్','బియ్యం'],
+const synonyms = [['chilli powder','chili powder','red chilli powder','red chili powder','mirchi powder','karam','kaaram','కారం','కారంపొడి','కారం పొడి','మిర్చి పొడి','మిరప పొడి','మిరపకాయల పొడి'],['sugar','suger','cheeni','chini','షుగర్','చక్కెర','పంచదార'],['oil','నూనెను','ఆయిల్','నూనె','ఆయిలు'],['rice','రైస్','బియ్యం'],
  ['milk','పాలు','మిల్క్'],['salt','ఉప్పు','సాల్ట్'],['flour','పిండి'],
  ['tea','టీ'],['coffee','కాఫీ'],['eggs','egg','గుడ్లు','గుడ్డు']];
 extendAliases(synonyms);

@@ -334,11 +334,12 @@ return (
     telugu={telugu}
     shop={shop}
   />
-) : active === billingPage ? (
+) : (active === billingPage || (active==="AI Assistant" && business==="kirana")) ? (
   <Billing
     key={shop.id}
     telugu={telugu}
     shop={shop}
+    onNavigate={setActive}
   />
 ) : active === "Inventory" && business === "kirana" ? (
   <Inventory key={shop.id} shop={shop} telugu={telugu} />

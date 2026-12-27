@@ -26,7 +26,7 @@ export function hear(prev,raw,products,type,lang){
   const p=matchShopProduct(ask[1].replace(/^(కిలో|ఒక కిలో|1 kg) /u,""),products);
   if(p){
    const rate=Number(type==="wholesale"&&Number(p.wholesalePrice)>0?p.wholesalePrice:p.retailPrice);
-   if(Number.isSafeInteger(rate)&&rate>0&&rate<10000000&&["kg","g","L","ml","piece","packet","dozen"].includes(p.unit)&&/^[\p{L}\p{N}\p{M} .&()'’+/-]{1,56}$/u.test(p.name))
+   if(Number.isFinite(rate)&&Number.isSafeInteger(Math.round(rate*100))&&Math.abs(rate*100-Math.round(rate*100))<1e-7&&rate>0&&rate<10000000&&["kg","g","L","ml","piece","packet","dozen"].includes(p.unit)&&/^[\p{L}\p{N}\p{M} .&()'’+/-]{1,56}$/u.test(p.name))
     return {...keep,prompt:"rate",info:{name:p.name,quantity:1,unit:p.unit},value:rate};
    return {...keep,prompt:"price"};
   }
@@ -72,7 +72,7 @@ export function gate(reply=false){
    peak=Math.max(level,peak*.986);
    if(level>Math.max(.009,Math.min(.085,floor*1.75),peak*.17))last=ms;
   }
-  if(started&&ms-last>(reply?410:620))return "send";
-  if(ms>(reply?8500:25500)||(!started&&ms>9500))return "pause";
+  if(started&&ms-last>(reply?1350:2350))return "send";
+  if(ms>(reply?15000:45000)||(!started&&ms>9500))return "pause";
  };
 }

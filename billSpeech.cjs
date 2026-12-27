@@ -210,16 +210,65 @@ module.exports = function billSpeech(env, request) {
       phrase=Object.hasOwn(other,prompt)?other[prompt]:Object.hasOwn(fast,prompt)?fast[prompt][0]:require("./voicePhrases.cjs")(prompt,"en");
     }
     if(prompt==="inventory")phrase=stockReply;
+    if(prompt==="billList")phrase=(lang==="te"?"బిల్లులో ఉన్నవి: ":"Current bill: ")+intro+(lang==="te"?"మొత్తం ":"Total ")+rs+(lang==="te"?" రూపాయలు.":" rupees.");
+    if(prompt==="metric"){
+      const m=req.body.metric;
+      if(!["sales","bills","customers","products","lowStock","rewards","khata","sales7d","lifetimeSales","avgBill","stockValue","topProduct","cashSales","upiSales","cardSales","creditSales"].includes(m))return res.sendStatus(400);
+      const labels={sales7d:["Recorded sales in the last seven days","గత ఏడు రోజుల నమోదైన అమ్మకాలు"],lifetimeSales:["Total recorded sales","మొత్తం నమోదైన అమ్మకాలు"],avgBill:["Today's average bill","ఈరోజు సగటు బిల్లు"],stockValue:["Estimated retail value of current stock","ప్రస్తుత స్టాక్ అంచనా రిటైల్ విలువ"],topProduct:["Today's top product by recorded item revenue","ఈరోజు అత్యధిక అమ్మకాల విలువ కలిగిన వస్తువు"],cashSales:["Recorded cash sales today","ఈరోజు క్యాష్ అమ్మకాలు"],upiSales:["Recorded UPI sales today","ఈరోజు యూపీఐ అమ్మకాలు"],cardSales:["Recorded card sales today","ఈరోజు కార్డ్ అమ్మకాలు"],creditSales:["Recorded credit sales today","ఈరోజు అరువు అమ్మకాలు"],sales:["Today's recorded sales","ఈరోజు నమోదైన అమ్మకాలు"],bills:["Bills today","ఈరోజు బిల్లులు"],customers:["Active customers","ప్రస్తుత కస్టమర్లు"],products:["Products","మొత్తం వస్తువులు"],lowStock:["Products at or below their low stock threshold","స్టాక్ తక్కువగా ఉన్న వస్తువులు"],rewards:["Available coupons","అందుబాటులో ఉన్న కూపన్లు"],khata:["Total outstanding Khata","మొత్తం ఖాతా బాకీ"]};
+      const money=!["bills","customers","products","lowStock","rewards"].includes(m);
+      const value=money?rs+(p?"."+String(p).padStart(2,"0"):""):paise;
+      phrase=labels[m][lang==="te"?1:0]+". "+value+(money?(lang==="te"?" రూపాయలు":" rupees"):"")+".";
+      if(m==="topProduct"){const n=req.body.metricName;if(typeof n!=="string"||!/^[\p{L}\p{N}\p{M} .&()'’+/-]{0,56}$/u.test(n))return res.sendStatus(400);phrase=n?labels[m][lang==="te"?1:0]+". "+n+", "+value+(lang==="te"?" రూపాయలు.":" rupees."):(lang==="te"?"ఈరోజు అమ్మకాల వివరాలు ఇంకా లేవు.":"No item sales are recorded yet today.");}
+    }
+    if(prompt==="help"){
+      const tips={
+       features:["BoloBill supports billing, products, inventory, sales, customers, rewards and Khata. Ask about any of these. I can open the page, look up shop data, and create a voice bill.","బోలోబిల్ లో బిల్లింగ్, ఉత్పత్తులు, స్టాక్, అమ్మకాలు, కస్టమర్లు, రివార్డ్స్, ఖాతా ఉన్నాయి. వాటి గురించి అడగండి. పేజీ తెరవగలను, వివరాలు చెప్పగలను, బిల్లు తయారు చేయగలను."],
+       billing:["Tell me the product and quantity. I use the shop price. Say done for the total, then save bill to save.","వస్తువు పేరు, పరిమాణం చెప్పండి. షాపు ధర తీసుకుంటాను. చాలు అంటే మొత్తం చెబుతాను. సేవ్ చేయి అంటే సేవ్ చేస్తాను."],
+       products:["Products stores product names, units, retail and wholesale prices and stock. Say open products to manage the catalogue.","ఉత్పత్తుల పేజీలో పేరు, యూనిట్, రిటైల్, హోల్‌సేల్ ధరలు, స్టాక్ ఉంటాయి. ప్రొడక్ట్స్ ఓపెన్ చేయి అనండి."],
+       inventory:["Ask about a product's stock, or low stock count. Open inventory to manage stock.","వస్తువు స్టాక్ ఎంత ఉందో అడగండి. స్టాక్ ఓపెన్ చేయి అంటే స్టాక్ పేజీ తెరుస్తాను."],
+       sales:["Ask today's sales or bill count. Open sales for recorded bills and receipts.","ఈరోజు అమ్మకాలు లేదా బిల్లుల సంఖ్య అడగండి. సేల్స్ ఓపెన్ చేయి అంటే రసీదులు చూడవచ్చు."],
+       customers:["Customers stores shop customer records. Ask the customer count or open customers.","కస్టమర్ల వివరాలు ఈ పేజీలో ఉంటాయి. కస్టమర్లు ఎంతమంది అని అడగవచ్చు."],
+       rewards:["Rewards tracks loyalty stars and available coupons. Ask how many coupons are available.","రివార్డ్స్ లో లాయల్టీ స్టార్స్, కూపన్లు ఉంటాయి. కూపన్లు ఎన్ని అని అడగండి."],
+       khata:["Khata tracks credit bills and repayments. Ask total credit due or open Khata.","ఖాతా అరువు బిల్లులు, తిరిగి చెల్లింపులు చూపిస్తుంది. మొత్తం ఖాతా బాకీ అడగండి."],
+       future:["Reports, Expenses and Settings do not have completed workflows in this version.","ఈ వెర్షన్ లో నివేదికలు, ఖర్చులు, సెట్టింగ్స్ ఇంకా పూర్తి కాలేదు."]
+      };
+      if(!Object.hasOwn(tips,req.body.topic))return res.sendStatus(400);
+      phrase=tips[req.body.topic][lang==="te"?1:0];
+    }
+    if(prompt==="productUnavailable")phrase=lang==="te"?"మీరు చెప్పిన వస్తువు ఈ షాపు కాటలాగ్‌లో సరిపోలలేదు. వేరే వస్తువును బిల్లులో వేయలేదు.":"I couldn't match that product in your shop catalogue. I haven't added a different item.";
+    if(prompt==="clarifyProduct")phrase=lang==="te"?"సరైన వస్తువు పేరు లేదా బ్రాండ్ చెప్పగలరా? బిల్లు మారలేదు.":"Which exact product or brand did you mean? I haven't changed the bill.";
+    if(prompt==="clarifyQuantity")phrase=lang==="te"?"ఆ వస్తువు పరిమాణం యూనిట్‌తో చెప్పగలరా? బిల్లు మారలేదు.":"Could you tell me the quantity and unit for that product? I haven't changed the bill.";
+    if(prompt==="clarifyIntent"){
+      const q={product:["Which product do you mean?","ఏ వస్తువు గురించి చెబుతున్నారు?"],quantity:["How much do you need?","ఎంత కావాలి?"],unit:["Which unit, kilograms, litres or pieces?","ఏ యూనిట్ కావాలి? కిలోలు, లీటర్లు లేదా పీసులా?"],intent:["Should I add an item or tell you its price or stock?","వస్తువు జోడించాలా, ధర లేదా స్టాక్ చెప్పాలా?"]};
+      if(!Object.hasOwn(q,req.body.reason))return res.sendStatus(400);
+      phrase=q[req.body.reason][lang==="te"?1:0];
+    }
+    if(prompt==="allInBill")phrase=lang==="te"?"ఆ వస్తువు మొత్తం స్టాక్ ఇప్పటికే ఈ బిల్లులో ఉంది.":"All of that product's stock is already in this bill.";
+    if(prompt==="allStockCheck")phrase=lang==="te"?"చెప్పిన పరిమాణం మన స్టాక్‌తో సరిపోలడం లేదు. మొత్తం స్టాక్ కావాలా, నిర్దిష్ట పరిమాణమా?":"That quantity does not match stock. Do you want all available stock or a specific quantity?";
+    if(prompt==="askproduct")phrase=lang==="te"?"సరే, ఏ వస్తువు వేయాలి?":"Which product should I add?";
+    if(prompt==="finishFirst")phrase=lang==="te"?"ముందు ఈ బిల్లు పూర్తి చేయండి లేదా రద్దు చేయండి. తర్వాత ఆ పేజీకి వెళ్దాం.":"Finish or cancel this bill before opening another page.";
+    if(prompt==="navigate")phrase=lang==="te"?"సరే, ఆ పేజీ తెరుస్తున్నాను.":"Opening that page.";
+    if(prompt==="unavailable")phrase=lang==="te"?"ఆ వివరాలు ఇప్పుడు అందుబాటులో లేవు.":"Those details are not available right now.";
     if(prompt==="noInventory")phrase=lang==="te"?"స్టాక్ వివరాలు దొరకలేదు.":"Stock details unavailable.";
-    if(prompt==="hello")phrase=lang==="te"?"వింటున్నాను, చెప్పండి.":"I'm listening.";
-    if(prompt==="ack"&&one&&lang==="te")phrase="సరే, "+list()+" వేశాను.";
-    if(prompt==="ack"&&one&&lang==="en")phrase="Added "+intro;
-    if(prompt==="again"&&lang==="te")phrase="ఆ మాట స్పష్టంగా వినిపించలేదు. బిల్లు అలాగే ఉంది.";
+    if(prompt==="hello")phrase=lang==="te"?"నమస్కారం, చెప్పండి.":"Hello, how can I help?";
+    if(["ack","updated"].includes(prompt)&&one&&paise>0){
+      phrase=(lang==="te"?list()+(prompt==="ack"?" వేశాను. ":" మార్చాను. ")+rs+" రూపాయలు":(prompt==="ack"?"Added ":"Updated ")+intro+" Amount "+rs+" rupees")+(p?(lang==="te"?" "+p+" పైసలు":" "+p+" paise"):"")+".";
+    }
+    if(["rate","subtotal"].includes(prompt)&&p&&[ "te","en"].includes(lang))phrase=phrase.replace(/\.$/,"")+(lang==="te"?" "+p+" పైసలు.":" "+p+" paise.");
+    if(prompt==="repeatAdd"&&one)phrase=lang==="te"?"ఇదే వస్తువు ఇప్పుడే వేశాను. ఇంకొకసారి జోడించమంటారా? అవును లేదా కాదు చెప్పండి.":"I just added that item. Add the same quantity again? Say yes or no.";
+    if(prompt==="reviewAI"&&one)phrase=(lang==="te"?list()+" అనుకున్నాను. "+rs+" రూపాయలు. జోడించమంటారా? అవును లేదా కాదు చెప్పండి.":intro+" Amount "+rs+" rupees. Add these items? Say yes or no.");
+    if(prompt==="ack"&&one&&req.body.stockTotal){
+      const a=req.body.stockTotal;
+      if(typeof a.name!=="string"||!Number.isFinite(a.stock)||a.stock<=0||!Number.isFinite(a.remaining)||a.remaining<=0||!["kg","g","L","ml","piece","packet","dozen"].includes(a.unit))return res.sendStatus(400);
+      if(a.name!==one.name||a.unit!==one.unit||Math.abs(a.remaining-one.quantity)>1e-8)return res.sendStatus(400);
+      phrase=lang==="te"?list()+" వేశాను. ఇప్పుడు "+label(one)+" మొత్తం "+a.stock+" "+a.unit+" బిల్లులో ఉంది.": "Added "+intro+"The bill now has all "+a.stock+" "+a.unit+" of "+one.name+".";
+    }
+    if(prompt==="again"&&lang==="te")phrase="క్షమించండి, ఆ మాట అర్థం కాలేదు. ఏ వస్తువు లేదా ఏ వివరాలు కావాలో చెప్పండి.";
     if(prompt!==undefined&&!phrase)return res.sendStatus(400);
     if(phrase){res.set("X-Bolo-Turn","1");res.set("Access-Control-Expose-Headers","X-Bolo-Turn");}
     const text=phrase?(prompt==="more"?intro+phrase:phrase):`${intro}${v.lines} ${count}. ${v.total} ${rs} ${v.rupees}${p?" "+p+" "+v.paise:""}. ${v.method} ${v[payment]}. ${v.prompt}`;
     if(req.body.live===true){
-      const line=prompt===undefined?text.replace(v.prompt,lang==="te"?"సరే అంటే బిల్లు సమీక్షకు తెస్తాను.":"Say OK to review."):text;
+      const line=prompt===undefined?text.replace(v.prompt,lang==="te"?"సేవ్ చేయాలంటే సేవ్ చేయి అని చెప్పండి.":"To save, say save bill."):text;
       return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,v.speaker,line);
     }
     try {

@@ -17,7 +17,7 @@ export function shopSales(shop){
  return [...byId.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
 }
 export default function KiranaCloud({View,...props}){
- if(props.shop.businessType!=="kirana" || !["Dashboard","Products","Inventory","New Bill","Sales","Customers","Rewards","Khata"].includes(props.active))return <View {...props}/>;
+ if(props.shop.businessType!=="kirana" || !["Dashboard","Products","Inventory","New Bill","Sales","Customers","Rewards","Khata","AI Assistant"].includes(props.active))return <View {...props}/>;
  return <Load key={props.shop.id+props.active} View={View} {...props}/>;
 }
 function Load({View,...props}){

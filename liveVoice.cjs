@@ -23,7 +23,7 @@ function attach(app,env,origins,authorize,limit,Dial=WebSocket){
    tickets.delete(token);
    wss.handleUpgrade(req,socket,head,client=>{
     active.add(t.user);
-    const uri="wss://api.sarvam.ai/speech-to-text-realtime/ws?model=saaras:v4&language_code=auto&mode=transcribe&encoding=linear16&sample_rate=16000&endpointing=vad&silence_duration_ms=550&prefix_padding_ms=300&min_speech_duration_ms=180";
+    const uri="wss://api.sarvam.ai/speech-to-text-realtime/ws?model=saaras:v4&language_code=auto&mode=transcribe&encoding=linear16&sample_rate=16000&endpointing=vad&silence_duration_ms=1450&prefix_padding_ms=300&min_speech_duration_ms=180";
     const stt=new Dial(uri,options(env.SARVAM_API_KEY));
     let ready=false,closed=false,bytes=0,seq=0;
     const start=Date.now();
