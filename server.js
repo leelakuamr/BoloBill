@@ -40,6 +40,19 @@ function createApp(env, request = fetch, local = false) {
     message:{error:"Too many requests. Try again in a minute."}
   });
 
+  // Daily caps for non-owner users when VOICE_ALLOW_ALL=1. In memory: resets on restart.
+  const used = new Map();
+  let day = "", total = 0;
+  const cap = (value, fallback) => Number(value) > 0 ? Number(value) : fallback;
+  function withinDailyLimit(user) {
+    const today = new Date().toISOString().slice(0,10);
+    if (today !== day) { day = today; total = 0; used.clear(); }
+    const count = used.get(user) || 0;
+    if (count >= cap(env.VOICE_DAILY_LIMIT,200) || total >= cap(env.VOICE_DAILY_TOTAL,2000)) return false;
+    used.set(user,count+1); total++;
+    return true;
+  }
+
   async function authorize(req,res,next) {
     if (local) {
       req.voiceUser = "local";
@@ -58,7 +71,12 @@ function createApp(env, request = fetch, local = false) {
       });
       if (!auth.ok) return res.sendStatus([400,401,403].includes(auth.status) ? 401 : 503);
       const user = await auth.json();
-      if (!user?.id || user.is_anonymous || user.id !== owner) return res.sendStatus(403);
+      if (!user?.id || user.is_anonymous) return res.sendStatus(403);
+      if (user.id !== owner) {
+        // The bill scanner stays owner-only; VOICE_ALLOW_ALL opens voice routes.
+        if (env.VOICE_ALLOW_ALL !== "1" || req.route?.path === "/api/scan-list") return res.sendStatus(403);
+        if (!withinDailyLimit(user.id)) return res.status(429).json({error:"Daily voice limit reached"});
+      }
       req.voiceUser = user.id;
     } catch { return res.sendStatus(503); }
     next();
@@ -73,6 +91,8 @@ function createApp(env, request = fetch, local = false) {
 
   app.post("/api/transcribe/assist",limit(20,()=>"all"),authorize,
     limit(local?16:8,req=>req.voiceUser),express.json({limit:"18kb",inflate:false}),require("./shopAssist.cjs")(env,request));
+  app.post("/api/transcribe/menu",limit(20,()=>"all"),authorize,
+    limit(local?16:8,req=>req.voiceUser),express.json({limit:"18kb",inflate:false}),require("./menuAssist.cjs")(env,request));
   app.post("/api/transcribe", limit(60, () => "all"), authorize,
     limit(local||env.BOLO_BUSY_SHOP==="1"?24:10, req => req.voiceUser),
     express.raw({type:[...types.keys()], limit:"5mb", inflate:false}),

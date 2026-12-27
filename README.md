@@ -34,7 +34,7 @@ For a loose-quantity test, use 100 g of sugar at ₹65/kg and 500 ml of oil at �
 | Payments | Cash, UPI, Card and Credit are recorded manually. The app does not verify settlement. |
 | Receipts | Print, save a PDF or initiate WhatsApp sharing from the receipt |
 
-Kirana is the focus of the cloud billing workflow. The café and barber workspaces are prototypes. The interface includes English, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Translation coverage varies. **Continuous conversation is available in Telugu and English.**
+Kirana is the focus of the cloud billing workflow. Barber and Cafe have voice billing with browser-local records; see [Human Voice 3.0](BOLOBILL_HUMAN_VOICE_3.md). The interface includes English, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Translation coverage varies. **Continuous conversation is available in Telugu and English.**
 
 ## How voice billing works
 

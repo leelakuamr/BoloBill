@@ -213,6 +213,7 @@ return (
                 </button>
               </section>
 
+              {business === "kirana" && <>
               <h2 className="section-title">{t("Quick Billing", "త్వరిత బిల్లింగ్")}</h2>
               <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10,marginBottom:18}}>
                 <button className="primary-button" style={{padding:14}} onClick={()=>setScannerOpen(true)}>▣ {t("Scan & Bill", "స్కాన్ చేసి బిల్లు")}</button>
@@ -220,6 +221,7 @@ return (
                 <button className="quick-card" style={{padding:14,minHeight:0}} onClick={()=>setActive(billingPage)}>＋ {t("Manual Billing", "మాన్యువల్ బిల్లింగ్")}</button>
               </section>
               {scannerOpen && shop.cloud && <DashboardScanner shop={shop} telugu={telugu} onClose={()=>setScannerOpen(false)} onProceed={onScanProceed}/>}
+              </>}
 
               <h2 className="section-title">
                 {t("Business Overview", "వ్యాపార వివరాలు")}
@@ -297,13 +299,13 @@ return (
     shop={shop}
     telugu={telugu}
   />
-) : active === billingPage && business === "barber" ? (
+) : [billingPage,"Voice Billing","AI Assistant"].includes(active) && business === "barber" ? (
   <BarberBilling
     key={shop.id}
     telugu={telugu}
     shop={shop}
   />
-) : active === billingPage && business === "cafe" ? (
+) : [billingPage,"Voice Billing","AI Assistant"].includes(active) && business === "cafe" ? (
   <CafeBilling
     key={shop.id}
     telugu={telugu}

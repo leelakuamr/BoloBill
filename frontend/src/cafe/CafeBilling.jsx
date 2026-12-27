@@ -1,4 +1,7 @@
-import Receipt from "../Receipt";
+﻿import Receipt from "../Receipt";
+import MenuVoice from "../MenuVoice.jsx";
+import { getCustomerLoyalty, getAvailableCoupons } from "../rewards/loyaltyEngine";
+import { shopSales } from "../KiranaCloud";
 import { useLabels } from "../useLabels";
 import { useState, useRef } from "react";
 import { registerCustomerFromBill } from "../customers/customerData";
@@ -14,7 +17,6 @@ import {
   Trash2,
   Utensils,
   ShoppingBag,
-  Mic,
 } from "lucide-react";
 
 import {
@@ -59,7 +61,7 @@ function prepareIngredientSale(shopId, items, billId, customer, date) {
       throw new Error(`Insufficient stock: ${ingredient.name}. Required ${qty} ${ingredient.unit}, available ${oldStock}.`);
     }
     const newStock = Math.max(0, Number((oldStock - qty).toFixed(9)));
-    movements.push({ id: crypto.randomUUID(), shopId, ingredientId: ingredient.id, ingredientName: ingredient.name, type: "Sale", quantity: qty, unit: ingredient.unit, oldStock, newStock, change: Number((newStock - oldStock).toFixed(9)), reason: `Order ${billId} — ${customer}`, billId, customer, date });
+    movements.push({ id: crypto.randomUUID(), shopId, ingredientId: ingredient.id, ingredientName: ingredient.name, type: "Sale", quantity: qty, unit: ingredient.unit, oldStock, newStock, change: Number((newStock - oldStock).toFixed(9)), reason: `Order ${billId} â€” ${customer}`, billId, customer, date });
     return { ...ingredient, stock: newStock, updatedAt: date };
   });
   return { billedItems, updatedIngredients, movements };
@@ -121,6 +123,29 @@ export default function CafeBilling({ shop, telugu }) {
     0
   );
 
+  function menuLine(product) {
+    return {
+      id: crypto.randomUUID(),
+      menuItemId: product.id,
+      name: product.name,
+      teluguName: product.teluguName,
+      category: product.category,
+      quantity: 1,
+      unit: "piece",
+      rateUnit: "piece",
+      rate: Number(product.price),
+      amount: Number(product.price),
+      costPrice: Number(product.costPrice),
+      rewardEligible: product.rewardEligible,
+    };
+  }
+
+  // Dry run of the existing ingredient rules; writes nothing.
+  function stockProblem(next) {
+    try { prepareIngredientSale(shop.id, next, billId, "", new Date().toISOString()); return null; }
+    catch (error) { return error.message; }
+  }
+
   function addItem(product) {
     setMessage("");
 
@@ -145,23 +170,7 @@ export default function CafeBilling({ shop, telugu }) {
         );
       }
 
-      return [
-        ...previous,
-        {
-          id: crypto.randomUUID(),
-          menuItemId: product.id,
-          name: product.name,
-          teluguName: product.teluguName,
-          category: product.category,
-          quantity: 1,
-          unit: "piece",
-          rateUnit: "piece",
-          rate: Number(product.price),
-          amount: Number(product.price),
-          costPrice: Number(product.costPrice),
-          rewardEligible: product.rewardEligible,
-        },
-      ];
+      return [...previous, menuLine(product)];
     });
   }
 
@@ -197,7 +206,7 @@ export default function CafeBilling({ shop, telugu }) {
       setMessage(
         t(
           "Please add at least one menu item.",
-          "కనీసం ఒక ఐటమ్ జోడించండి."
+          "à°•à°¨à±€à°¸à°‚ à°’à°• à°à°Ÿà°®à± à°œà±‹à°¡à°¿à°‚à°šà°‚à°¡à°¿."
         )
       );
       return;
@@ -210,7 +219,7 @@ export default function CafeBilling({ shop, telugu }) {
       setMessage(
         t(
           "Please enter the table number.",
-          "టేబుల్ నంబర్ నమోదు చేయండి."
+          "à°Ÿà±‡à°¬à±à°²à± à°¨à°‚à°¬à°°à± à°¨à°®à±‹à°¦à± à°šà±‡à°¯à°‚à°¡à°¿."
         )
       );
       return;
@@ -220,7 +229,7 @@ export default function CafeBilling({ shop, telugu }) {
       setMessage(
         t(
           "Enter a valid 10-digit mobile number.",
-          "సరైన మొబైల్ నంబర్ నమోదు చేయండి."
+          "à°¸à°°à±ˆà°¨ à°®à±Šà°¬à±ˆà°²à± à°¨à°‚à°¬à°°à± à°¨à°®à±‹à°¦à± à°šà±‡à°¯à°‚à°¡à°¿."
         )
       );
       return;
@@ -233,14 +242,14 @@ export default function CafeBilling({ shop, telugu }) {
       setMessage(
         t(
           "Customer name and mobile are required for credit.",
-          "అప్పు కోసం పేరు మరియు మొబైల్ అవసరం."
+          "à°…à°ªà±à°ªà± à°•à±‹à°¸à°‚ à°ªà±‡à°°à± à°®à°°à°¿à°¯à± à°®à±Šà°¬à±ˆà°²à± à°…à°µà°¸à°°à°‚."
         )
       );
       return;
     }
 
     if (items.some(item => !Number.isFinite(item.rate) || item.rate <= 0 || !Number.isInteger(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.amount))) {
-      setMessage(t("Invalid item price or quantity.", "ధర లేదా పరిమాణం సరైనది కాదు."));
+      setMessage(t("Invalid item price or quantity.", "à°§à°° à°²à±‡à°¦à°¾ à°ªà°°à°¿à°®à°¾à°£à°‚ à°¸à°°à±ˆà°¨à°¦à°¿ à°•à°¾à°¦à±."));
       return;
     }
     if (saving.current) return;
@@ -254,25 +263,25 @@ export default function CafeBilling({ shop, telugu }) {
     try {
       const latestReward = selectedCouponId ? calculateRewardDiscount(shop, draft, selectedCouponId) : null;
       if (selectedCouponId && (!latestReward?.eligible || latestReward.discount !== rewardDiscount)) {
-        setMessage(t("Reward changed. Remove and select it again.", "రివార్డ్ మారింది. మళ్లీ ఎంచుకోండి."));
+        setMessage(t("Reward changed. Remove and select it again.", "à°°à°¿à°µà°¾à°°à±à°¡à± à°®à°¾à°°à°¿à°‚à°¦à°¿. à°®à°³à±à°²à±€ à°Žà°‚à°šà±à°•à±‹à°‚à°¡à°¿."));
         return;
       }
       if (latestReward?.eligible && payment === "Credit") {
-        setMessage(t("Rewards require completed payment.", "రివార్డ్ కోసం చెల్లింపు పూర్తి చేయాలి."));
+        setMessage(t("Rewards require completed payment.", "à°°à°¿à°µà°¾à°°à±à°¡à± à°•à±‹à°¸à°‚ à°šà±†à°²à±à°²à°¿à°‚à°ªà± à°ªà±‚à°°à±à°¤à°¿ à°šà±‡à°¯à°¾à°²à°¿."));
         return;
       }
       if (payment === "Credit") {
         const credit = validateCreditLimit(shop.id, mobile.trim(), total);
         if (!credit.allowed) {
           setMessage(credit.availableCredit !== undefined
-            ? `${t("Credit limit exceeded. Available credit")} — ₹${credit.availableCredit.toFixed(2)}`
-            : t(credit.message, "అప్పు మొత్తం సరైనది కాదు."));
+            ? `${t("Credit limit exceeded. Available credit")} â€” â‚¹${credit.availableCredit.toFixed(2)}`
+            : t(credit.message, "à°…à°ªà±à°ªà± à°®à±Šà°¤à±à°¤à°‚ à°¸à°°à±ˆà°¨à°¦à°¿ à°•à°¾à°¦à±."));
           return;
         }
       }
       const history = JSON.parse(localStorage.getItem(billsKey) || "[]");
       if (history.some(entry => entry.id === billId)) {
-        setMessage(t("This order is already saved.", "ఈ ఆర్డర్ ఇప్పటికే సేవ్ అయింది."));
+        setMessage(t("This order is already saved.", "à°ˆ à°†à°°à±à°¡à°°à± à°‡à°ªà±à°ªà°Ÿà°¿à°•à±‡ à°¸à±‡à°µà± à°…à°¯à°¿à°‚à°¦à°¿."));
         return;
       }
       const date = new Date().toISOString();
@@ -297,7 +306,7 @@ export default function CafeBilling({ shop, telugu }) {
       const nextVisitId = crypto.randomUUID();
       const previousMovements = stockPlan.movements.length ? getIngredientMovements(shop.id) : [];
       if (previousMovements.some(m => m.billId === billId)) {
-        setMessage(t("Stock already recorded for this order. Check inventory.", "ఈ ఆర్డర్ స్టాక్ ఇప్పటికే నమోదు అయింది."));
+        setMessage(t("Stock already recorded for this order. Check inventory.", "à°ˆ à°†à°°à±à°¡à°°à± à°¸à±à°Ÿà°¾à°•à± à°‡à°ªà±à°ªà°Ÿà°¿à°•à±‡ à°¨à°®à±‹à°¦à± à°…à°¯à°¿à°‚à°¦à°¿."));
         return;
       }
       for (const key of [billsKey, loyaltyKey, ingredientsKey, movementsKey]) snapshots.set(key, localStorage.getItem(key));
@@ -325,7 +334,8 @@ export default function CafeBilling({ shop, telugu }) {
       setNotes(""); setPayment("Cash"); setSelectedCouponId(null);
       setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
-      setMessage([t("Order saved!"), t("Total"), "₹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
+      setMessage([t("Order saved!"), t("Total"), "â‚¹" + total, customerWarning ? t("Customer registration failed.") : ""].join(" ").trim());
+      return true;
     } catch (error) {
       console.error(error);
       let rollbackFailed = false;
@@ -336,8 +346,8 @@ export default function CafeBilling({ shop, telugu }) {
         }
       }
       setMessage(rollbackFailed
-        ? t("Storage recovery failed. Check sales, inventory and rewards before retrying.", "మళ్లీ ప్రయత్నించే ముందు అమ్మకాలు, రివార్డ్స్ తనిఖీ చేయండి.")
-        : t("Unable to save order. Please try again.", "ఆర్డర్ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."));
+        ? t("Storage recovery failed. Check sales, inventory and rewards before retrying.", "à°®à°³à±à°²à±€ à°ªà±à°°à°¯à°¤à±à°¨à°¿à°‚à°šà±‡ à°®à±à°‚à°¦à± à°…à°®à±à°®à°•à°¾à°²à±, à°°à°¿à°µà°¾à°°à±à°¡à±à°¸à± à°¤à°¨à°¿à°–à±€ à°šà±‡à°¯à°‚à°¡à°¿.")
+        : t("Unable to save order. Please try again.", "à°†à°°à±à°¡à°°à± à°¸à±‡à°µà± à°•à°¾à°²à±‡à°¦à±. à°®à°³à±à°²à±€ à°ªà±à°°à°¯à°¤à±à°¨à°¿à°‚à°šà°‚à°¡à°¿."));
     } finally { saving.current = false; }
   }
 
@@ -348,12 +358,12 @@ export default function CafeBilling({ shop, telugu }) {
       <div className="cafe-billing-heading">
         <p className="eyebrow">{t("CAFE WORKSPACE")}</p>
 
-        <h1>{t("New Order", "కొత్త ఆర్డర్")}</h1>
+        <h1>{t("New Order", "à°•à±Šà°¤à±à°¤ à°†à°°à±à°¡à°°à±")}</h1>
 
         <p className="muted">
           {t(
             "Create and manage customer orders.",
-            "కస్టమర్ ఆర్డర్లను తయారు చేయండి."
+            "à°•à°¸à±à°Ÿà°®à°°à± à°†à°°à±à°¡à°°à±à°²à°¨à± à°¤à°¯à°¾à°°à± à°šà±‡à°¯à°‚à°¡à°¿."
           )}
         </p>
       </div>
@@ -364,32 +374,27 @@ export default function CafeBilling({ shop, telugu }) {
 
         <div className="cafe-billing-left">
 
-          <div className="cafe-voice-card">
-
-            <Mic size={32} />
-
-            <div>
-              <h3>
-                {t("Voice Ordering", "వాయిస్ ఆర్డరింగ్")}
-              </h3>
-
-              <p>
-                {t(
-                  "Voice AI integration coming soon.",
-                  "వాయిస్ AI త్వరలో అందుబాటులోకి వస్తుంది."
-                )}
-              </p>
-            </div>
-
-            <button disabled>
-              {t("Coming Soon", "త్వరలో")}
-            </button>
-
-          </div>
+          <section className="cafe-billing-panel">
+            <MenuVoice
+                business="cafe" catalog={menuItems} items={items} setItems={setItems}
+                itemKey="menuItemId" total={total} payment={payment} setPayment={setPayment} bills={shopSales(shop)}
+                make={id => { const m = menuItems.find(x => x.id === id); return m && menuLine(m); }}
+                check={stockProblem} save={saveOrder} orderType={orderType} setOrderType={setOrderType}
+                table={tableNumber} setTable={setTableNumber}
+                loyalty={() => /^[6-9]\d{9}$/.test(mobile)
+                  ? { stars: getCustomerLoyalty(shop.id, mobile).stars, coupons: getAvailableCoupons(shop.id, mobile).length }
+                  : null}
+                applyReward={() => {
+                  const coupon = getAvailableCoupons(shop.id, mobile).find(c => calculateRewardDiscount(shop, draft, c.id).eligible);
+                  if (coupon) setSelectedCouponId(coupon.id);
+                  return !!coupon;
+                }}
+              />
+          </section>
 
           <section className="cafe-billing-panel">
 
-            <h2>{t("Order Type", "ఆర్డర్ రకం")}</h2>
+            <h2>{t("Order Type", "à°†à°°à±à°¡à°°à± à°°à°•à°‚")}</h2>
 
             <div className="cafe-order-types">
 
@@ -400,7 +405,7 @@ export default function CafeBilling({ shop, telugu }) {
                 onClick={() => setOrderType("Dine-in")}
               >
                 <Utensils size={22} />
-                {t("Dine-in", "ఇక్కడ తినడానికి")}
+                {t("Dine-in", "à°‡à°•à±à°•à°¡ à°¤à°¿à°¨à°¡à°¾à°¨à°¿à°•à°¿")}
               </button>
 
               <button
@@ -413,14 +418,14 @@ export default function CafeBilling({ shop, telugu }) {
                 }}
               >
                 <ShoppingBag size={22} />
-                {t("Takeaway", "పార్సెల్")}
+                {t("Takeaway", "à°ªà°¾à°°à±à°¸à±†à°²à±")}
               </button>
 
             </div>
 
             {orderType === "Dine-in" && (
               <label className="cafe-billing-field">
-                {t("Table Number", "టేబుల్ నంబర్")}
+                {t("Table Number", "à°Ÿà±‡à°¬à±à°²à± à°¨à°‚à°¬à°°à±")}
 
                 <input
                   value={tableNumber}
@@ -436,7 +441,7 @@ export default function CafeBilling({ shop, telugu }) {
 
           <section className="cafe-billing-panel">
 
-            <h2>{t("Select Menu Items", "మెనూ ఐటమ్స్")}</h2>
+            <h2>{t("Select Menu Items", "à°®à±†à°¨à±‚ à°à°Ÿà°®à±à°¸à±")}</h2>
 
             <div className="cafe-billing-search">
 
@@ -447,7 +452,7 @@ export default function CafeBilling({ shop, telugu }) {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t(
                   "Search menu...",
-                  "మెనూ వెతకండి..."
+                  "à°®à±†à°¨à±‚ à°µà±†à°¤à°•à°‚à°¡à°¿..."
                 )}
               />
 
@@ -476,7 +481,7 @@ export default function CafeBilling({ shop, telugu }) {
                 <p>
                   {t(
                     "No available menu items found.",
-                    "మెనూ ఐటమ్స్ అందుబాటులో లేవు."
+                    "à°®à±†à°¨à±‚ à°à°Ÿà°®à±à°¸à± à°…à°‚à°¦à±à°¬à°¾à°Ÿà±à°²à±‹ à°²à±‡à°µà±."
                   )}
                 </p>
               </div>
@@ -504,7 +509,7 @@ export default function CafeBilling({ shop, telugu }) {
                   <small>{t(item.category)}</small>
 
                   <div className="cafe-item-price">
-                    ₹{item.price.toFixed(2)}
+                    â‚¹{item.price.toFixed(2)}
                     <Plus size={18} />
                   </div>
 
@@ -523,10 +528,10 @@ export default function CafeBilling({ shop, telugu }) {
 
           <section className="cafe-billing-panel">
 
-            <h2>{t("Current Order", "ప్రస్తుత ఆర్డర్")}</h2>
+            <h2>{t("Current Order", "à°ªà±à°°à°¸à±à°¤à±à°¤ à°†à°°à±à°¡à°°à±")}</h2>
 
             <p className="muted">
-              {totalQuantity} {t("items", "ఐటమ్స్")}
+              {totalQuantity} {t("items", "à°à°Ÿà°®à±à°¸à±")}
             </p>
 
             {items.length === 0 && (
@@ -536,7 +541,7 @@ export default function CafeBilling({ shop, telugu }) {
                 <p>
                   {t(
                     "Your order is empty.",
-                    "ఆర్డర్ ఖాళీగా ఉంది."
+                    "à°†à°°à±à°¡à°°à± à°–à°¾à°³à±€à°—à°¾ à°‰à°‚à°¦à°¿."
                   )}
                 </p>
               </div>
@@ -566,7 +571,7 @@ export default function CafeBilling({ shop, telugu }) {
 
                 </div>
 
-                <small>₹{item.rate.toFixed(2)}</small>
+                <small>â‚¹{item.rate.toFixed(2)}</small>
 
                 <div className="cafe-cart-bottom">
 
@@ -594,20 +599,20 @@ export default function CafeBilling({ shop, telugu }) {
 
                   </div>
 
-                  <strong>₹{item.amount.toFixed(2)}</strong>
+                  <strong>â‚¹{item.amount.toFixed(2)}</strong>
 
                 </div>
 
               </div>
             ))}
 
-            <div className="amount-preview"><span>{t("Subtotal", "ఉప మొత్తం")}</span><strong>₹{subtotal.toFixed(2)}</strong></div>
-            <div className="amount-preview"><span>{t("Reward discount", "రివార్డ్ తగ్గింపు")}</span><strong>− ₹{rewardDiscount.toFixed(2)}</strong></div>
+            <div className="amount-preview"><span>{t("Subtotal", "à°‰à°ª à°®à±Šà°¤à±à°¤à°‚")}</span><strong>â‚¹{subtotal.toFixed(2)}</strong></div>
+            <div className="amount-preview"><span>{t("Reward discount", "à°°à°¿à°µà°¾à°°à±à°¡à± à°¤à°—à±à°—à°¿à°‚à°ªà±")}</span><strong>âˆ’ â‚¹{rewardDiscount.toFixed(2)}</strong></div>
             <div className="cafe-billing-total">
 
-              <span>{t("Grand Total", "మొత్తం")}</span>
+              <span>{t("Grand Total", "à°®à±Šà°¤à±à°¤à°‚")}</span>
 
-              <strong>₹{total.toFixed(2)}</strong>
+              <strong>â‚¹{total.toFixed(2)}</strong>
 
             </div>
 
@@ -616,21 +621,21 @@ export default function CafeBilling({ shop, telugu }) {
           <section className="cafe-billing-panel">
 
             <h2>
-              {t("Customer Details", "కస్టమర్ వివరాలు")}
+              {t("Customer Details", "à°•à°¸à±à°Ÿà°®à°°à± à°µà°¿à°µà°°à°¾à°²à±")}
             </h2>
 
             <label className="cafe-billing-field">
-              {t("Customer Name", "కస్టమర్ పేరు")}
+              {t("Customer Name", "à°•à°¸à±à°Ÿà°®à°°à± à°ªà±‡à°°à±")}
 
               <input
                 value={customer}
                 onChange={(e) => setCustomer(e.target.value)}
-                placeholder={t("Optional", "ఐచ్ఛికం")}
+                placeholder={t("Optional", "à°à°šà±à°›à°¿à°•à°‚")}
               />
             </label>
 
             <label className="cafe-billing-field">
-              {t("Mobile Number", "మొబైల్ నంబర్")}
+              {t("Mobile Number", "à°®à±Šà°¬à±ˆà°²à± à°¨à°‚à°¬à°°à±")}
 
               <input
                 type="tel"
@@ -643,14 +648,14 @@ export default function CafeBilling({ shop, telugu }) {
             </label>
 
             <label className="cafe-billing-field">
-              {t("Order Notes", "ఆర్డర్ సూచనలు")}
+              {t("Order Notes", "à°†à°°à±à°¡à°°à± à°¸à±‚à°šà°¨à°²à±")}
 
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={t(
                   "Less sugar, no ice...",
-                  "తక్కువ చక్కెర, ఐస్ వద్దు..."
+                  "à°¤à°•à±à°•à±à°µ à°šà°•à±à°•à±†à°°, à°à°¸à± à°µà°¦à±à°¦à±..."
                 )}
                 rows={3}
               />
@@ -665,7 +670,7 @@ export default function CafeBilling({ shop, telugu }) {
           <section className="cafe-billing-panel">
 
             <h2>
-              {t("Payment Method", "చెల్లింపు విధానం")}
+              {t("Payment Method", "à°šà±†à°²à±à°²à°¿à°‚à°ªà± à°µà°¿à°§à°¾à°¨à°‚")}
             </h2>
 
             <div className="cafe-payment-options">
@@ -689,7 +694,7 @@ export default function CafeBilling({ shop, telugu }) {
             <p className="muted">
               {t(
                 "Payment is recorded manually, not verified online.",
-                "చెల్లింపు వివరాలు మాత్రమే నమోదు అవుతాయి."
+                "à°šà±†à°²à±à°²à°¿à°‚à°ªà± à°µà°¿à°µà°°à°¾à°²à± à°®à°¾à°¤à±à°°à°®à±‡ à°¨à°®à±‹à°¦à± à°…à°µà±à°¤à°¾à°¯à°¿."
               )}
             </p>
 
@@ -698,8 +703,8 @@ export default function CafeBilling({ shop, telugu }) {
               onClick={saveOrder}
               disabled={items.length === 0}
             >
-              {t("Complete & Save Order", "ఆర్డర్ సేవ్ చేయండి")}
-              {" — "}₹{total.toFixed(2)}
+              {t("Complete & Save Order", "à°†à°°à±à°¡à°°à± à°¸à±‡à°µà± à°šà±‡à°¯à°‚à°¡à°¿")}
+              {" â€” "}â‚¹{total.toFixed(2)}
             </button>
 
             {message && (

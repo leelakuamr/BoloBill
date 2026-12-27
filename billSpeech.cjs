@@ -144,7 +144,9 @@ const voices={
   }
 };
 module.exports = function billSpeech(env, request) {
+  const menuReply=require("./menuSpeech.cjs").handler(env,request);
   return async (req,res) => {
+    if(req.body?.prompt==="menu")return menuReply(req,res);
     const {count,paise,payment,lang}=req.body || {};
     const methods={Cash:1,UPI:1,Card:1,Credit:1};
     if(!Number.isInteger(count)||count<1||count>9999||

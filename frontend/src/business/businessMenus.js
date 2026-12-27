@@ -19,6 +19,7 @@ export const businessMenus = {
   barber: [
     { icon: "⌂", name: "Dashboard", te: "హోమ్" },
     { icon: "＋", name: "New Bill", te: "కొత్త బిల్లు" },
+    { icon: "🎙", name: "Voice Billing", te: "వాయిస్ బిల్లింగ్" },
     { icon: "✂", name: "Services", te: "సేవలు" },
     { icon: "▦", name: "Appointments", te: "అపాయింట్‌మెంట్లు" },
     { icon: "≡", name: "Walk-in Queue", te: "క్యూ" },
@@ -36,6 +37,7 @@ export const businessMenus = {
   cafe: [
     { icon: "⌂", name: "Dashboard", te: "హోమ్" },
     { icon: "＋", name: "New Order", te: "కొత్త ఆర్డర్" },
+    { icon: "🎙", name: "Voice Billing", te: "వాయిస్ బిల్లింగ్" },
     { icon: "☕", name: "Menu Management", te: "మెనూ" },
     { icon: "▦", name: "Table Management", te: "టేబుల్స్" },
     { icon: "▣", name: "Takeaway Orders", te: "పార్సెల్ ఆర్డర్లు" },
