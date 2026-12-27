@@ -449,7 +449,7 @@ setMessage("");
           <section className="billing-panel">
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
-            {!shop.demo&&<AgentPanel key={shop.id} shop={shop}/>}
+            <AgentPanel key={shop.id} shop={shop}/>
             <VoiceInput rows={rows} onAddAll={addAll}
               talk={busy=><TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
                 busy={busy||saving.current} cloud={shop.cloud} payment={payment} priceType={priceType}
@@ -630,7 +630,6 @@ onChange={(e) => {
 
           </section>
 
-          {!shop.demo&&<>
           <section className="billing-panel">
             <h2>
               {t("Customer Details", "కస్టమర్ వివరాలు")}
@@ -666,7 +665,7 @@ onChange={(e) => {
 
           <RewardSelector shop={shop} telugu={telugu} mobile={mobile} items={items}
             subtotal={subtotal} billId={billId} visitId={visitId}
-            selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} /></>}
+            selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} />
 
           <section className="billing-panel">
             <h2>
@@ -675,7 +674,7 @@ onChange={(e) => {
 
             <div className="payment-options">
 
-              {(shop.demo?["Cash","UPI","Card"]:["Cash", "UPI", "Card", "Credit"]).map((method) => (
+              {["Cash", "UPI", "Card", "Credit"].map((method) => (
                 <button
                   key={method}
                   className={`payment-option ${
