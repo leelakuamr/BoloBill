@@ -1,3 +1,5 @@
+import {useState,useRef,useEffect} from "react";
+import ScanList from "./ScanList";
 import KiranaCloud,{shopSales} from "./KiranaCloud";
 import { useTranslation } from "react-i18next";
 import LanguageSelector from "./LanguageSelector";
@@ -29,9 +31,19 @@ function App() {
   return <OwnerGate Dashboard={CloudDashboard} Register={Register} Selector={BusinessSelector} />;
 }
 
-function CloudDashboard(props){return <KiranaCloud View={Dashboard} {...props}/>;}
+function CloudDashboard(props){
+ const [draft,setDraft]=useState(null);
+ const navigate=page=>{setDraft(null);props.setActive(page);};
+ return <KiranaCloud View={Dashboard} {...props} setActive={navigate} scanDraft={draft?.shopId===props.shop.id?draft.items:null} onScanProceed={items=>{setDraft({shopId:props.shop.id,items});props.setActive("New Bill");}}/>;
+}
+function DashboardScanner({shop,telugu,onClose,onProceed}){
+ const ref=useRef(null);
+ useEffect(()=>{ref.current?.showModal();},[]);
+ return <dialog ref={ref} onCancel={e=>{e.preventDefault();onClose();}} style={{width:"min(680px,94vw)",maxHeight:"90dvh",overflow:"auto",margin:"auto",padding:16,border:"1px solid #cbd5d1",borderRadius:16,boxShadow:"0 0 0 100vmax #0007",background:"white",color:"#123c32"}}><div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" onClick={onClose} aria-label="Close scanner">✕ Close</button></div><ScanList shop={shop} telugu={telugu} priceType="retail" items={[]} blocked={!!shop.cloud.blocked} onAdd={onProceed} proceedLabel="Proceed to Billing"/></dialog>;
+}
 
-function Dashboard({shop, logout, switchBusiness, active, setActive}) {
+function Dashboard({shop, logout, switchBusiness, active, setActive,scanDraft,onScanProceed}) {
+ const [scannerOpen,setScannerOpen]=useState(false);
   const business = shop.businessType;
   
 
@@ -202,16 +214,12 @@ return (
               </section>
 
               <h2 className="section-title">{t("Quick Billing", "త్వరిత బిల్లింగ్")}</h2>
-              <section style={{display:"grid",gap:12,marginBottom:24}}>
-                <button className="primary-button" style={{padding:24,textAlign:"left",display:"grid",gap:8}} onClick={()=>setActive("Scan & Bill")}>
-                  <strong style={{fontSize:24}}>▣ {t("Scan & Bill", "స్కాన్ చేసి బిల్లు")}</strong>
-                  <span>{t("Scan a shopping list and preview the bill", "లిస్ట్ స్కాన్ చేసి బిల్లు చూడండి")} →</span>
-                </button>
-                <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:12}}>
-                  <button className="quick-card" onClick={()=>setActive("Voice Billing")}><strong>🎙 {t("Voice Billing", "వాయిస్ బిల్లింగ్")}</strong></button>
-                  <button className="quick-card" onClick={()=>setActive(billingPage)}><strong>＋ {t("Manual Billing", "మాన్యువల్ బిల్లింగ్")}</strong></button>
-                </div>
+              <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10,marginBottom:18}}>
+                <button className="primary-button" style={{padding:14}} onClick={()=>setScannerOpen(true)}>▣ {t("Scan & Bill", "స్కాన్ చేసి బిల్లు")}</button>
+                <button className="quick-card" style={{padding:14,minHeight:0}} onClick={()=>setActive("Voice Billing")}>🎙 {t("Voice Billing", "వాయిస్ బిల్లింగ్")}</button>
+                <button className="quick-card" style={{padding:14,minHeight:0}} onClick={()=>setActive(billingPage)}>＋ {t("Manual Billing", "మాన్యువల్ బిల్లింగ్")}</button>
               </section>
+              {scannerOpen && shop.cloud && <DashboardScanner shop={shop} telugu={telugu} onClose={()=>setScannerOpen(false)} onProceed={onScanProceed}/>}
 
               <h2 className="section-title">
                 {t("Business Overview", "వ్యాపార వివరాలు")}
@@ -308,6 +316,7 @@ return (
     shop={shop}
     onNavigate={setActive}
     entryMode={active}
+    scanDraft={scanDraft}
   />
 ) : active === "Inventory" && business === "kirana" ? (
   <Inventory key={shop.id} shop={shop} telugu={telugu} />

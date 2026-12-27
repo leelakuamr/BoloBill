@@ -1,4 +1,4 @@
-import ScanList from "./ScanList";
+import ScanList, {scanRows} from "./ScanList";
 import {stockLabel} from "./stockDisplay.mjs";
 import {matchesShopAlias} from "./voiceItem.js";
 import Receipt from "./Receipt";
@@ -19,7 +19,7 @@ import RewardSelector from "./rewards/RewardSelector";
 
 const money = (value) => `₹${value.toFixed(2)}`;
 
-function Billing({ telugu, shop, onNavigate, entryMode }) {
+function Billing({ telugu, shop, onNavigate, entryMode, scanDraft }) {
   const t = useLabels();
   const [receipt,setReceipt] = useState(null);
 const [products, setProducts] = useState(() =>
@@ -41,11 +41,18 @@ const filteredProducts = products.filter((product) =>
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("kg");
   const [rate, setRate] = useState("");
-  const [items, setItems] = useState([]);
+  const [initialScan] = useState(()=>{
+    if(!scanDraft?.length)return {items:[],error:""};
+    const checked=scanRows(scanDraft,shop.cloud.products,"retail",[]);
+    const batch=voiceBillItems(checked);
+    const same=batch.length===scanDraft.length&&batch.every((r,i)=>["productId","quantity","unit","rate","rateUnit","amount","stockQuantity"].every(k=>r[k]===scanDraft[i][k]));
+    return same?{items:batch,error:""}:{items:[],error:"Stock or prices changed. Return to Dashboard and scan again."};
+  });
+  const [items, setItems] = useState(initialScan.items);
   const [customer, setCustomer] = useState("");
   const [mobile, setMobile] = useState("");
   const [payment, setPayment] = useState("Cash");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialScan.error);
 
   const [selectedCouponId, setSelectedCouponId] = useState(null);
   const [billId, setBillId] = useState(() => crypto.randomUUID());
