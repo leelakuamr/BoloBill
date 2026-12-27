@@ -127,3 +127,41 @@ npm.cmd --prefix frontend run build
 ```
 
 **Day 3 field check** · On the deployed web app, the owner tested adding spoken items, hearing the reply, automatic listening and saving after confirmation. Next, verify the private agent with a product whose price differs from the demo price, then check totals and rewards before testing owner-approved saves.
+
+## Human Voice 2.0 - Real-Time AI Assistant
+
+BoloBill AI is designed to deliver a natural,
+human-like voice experience for shop owners.
+
+### Key Improvements
+
+- Real-time voice streaming using Sarvam AI.
+- Reduced speech endpoint waiting time from 1450ms to 1000ms.
+- Improved multilingual and mixed-language understanding.
+- Context-aware billing and quantity corrections.
+- Reduced unnecessary clarification questions.
+- Improved voice interruption handling.
+- Voice-based stock and price enquiries.
+- Faster local processing for recognized commands.
+- Existing billing and inventory safety preserved.
+
+### Technology Stack
+
+- React + Vite
+- Node.js + Express
+- Supabase
+- Sarvam AI
+- WebSocket Streaming
+- Vercel + Render
+
+### Development Status
+
+- Human Voice 2.0 installed successfully.
+- Frontend production build passed.
+- Real-world voice performance testing ongoing.
+
+### Project Vision
+
+Make digital billing as simple and natural as
+speaking to another human.
+
