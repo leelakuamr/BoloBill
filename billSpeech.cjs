@@ -148,6 +148,17 @@ module.exports = function billSpeech(env, request) {
   return async (req,res) => {
     if(req.body?.prompt==="shopAnswer"){
       const {kind,n,lang,unit}=req.body;
+      const replies={
+       helloShop:["Hi! What would you like to know about your shop?","నమస్కారం! మీ షాపు గురించి ఏం తెలుసుకోవాలనుకుంటున్నారు?"],
+       shopOnly:["I can help with your shop. Try asking about sales or bills.","మీ షాపు గురించి మాత్రమే అడగండి. అమ్మకాలు లేదా బిల్లుల గురించి చెప్పగలను."],
+       unsupportedShop:["I can compare today's sales with yesterday's. Try asking for today's total.","ఈరోజు, నిన్నటి అమ్మకాలు పోల్చగలను. ఈరోజు మొత్తం అమ్మకాలు అడగండి."],
+       clarifyShop:["Do you mean sales? Ask for today or yesterday’s sales.","అమ్మకాల గురించా? ఈరోజు లేదా నిన్నటి అమ్మకాలు అని అడగండి."],
+       checkScreen:["Please check the details on screen.","వివరాలు స్క్రీన్ మీద చూడండి."]
+      };
+      if(["te","en"].includes(lang)&&typeof kind==="string"&&Object.hasOwn(replies,kind)){
+       if(!env.SARVAM_API_KEY)return res.sendStatus(503);
+       return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,replies[kind][Number(lang==="te")]);
+      }
       const labels={
        sales:["Today's sales","ఈరోజు అమ్మకాలు"],profit:["Today's gross profit","ఈరోజు స్థూల లాభం"],
        change:["Change from yesterday","నిన్నటితో పోలిస్తే తేడా"],yesterday:["Yesterday's sales","నిన్నటి అమ్మకాలు"],
@@ -159,7 +170,9 @@ module.exports = function billSpeech(env, request) {
       if(!["en","te"].includes(lang)||typeof kind!=="string"||!Object.hasOwn(labels,kind)||!Number.isFinite(n)||Math.abs(n)>1e15)return res.sendStatus(400);
       const te=lang==="te",count=["low","items","customers","bills","stock"].includes(kind);
       const suffix=kind==="stock"&&["kg","g","L","ml","piece","packet","dozen"].includes(unit)?unit:count?"":te?"రూపాయలు":"rupees";
-      const text=labels[kind][+te]+", "+(count?n:n/100)+" "+suffix+".";
+      let text=labels[kind][+te]+", "+(count?n:n/100)+" "+suffix+".";
+      if(kind==="change")text=te?(n===0?"నిన్నటి అమ్మకాలకు ఈరోజు అమ్మకాలకు తేడా లేదు.":"నిన్నటితో పోలిస్తే అమ్మకాలు "+Math.abs(n)/100+" రూపాయలు "+(n>0?"పెరిగాయి.":"తగ్గాయి.")):(n===0?"Sales are the same as yesterday.":"Sales are "+(n>0?"up ":"down ")+Math.abs(n)/100+" rupees from yesterday.");
+      if(kind==="sales"||kind==="yesterday")text=te?(kind==="sales"?"ఈరోజు":"నిన్న")+" మొత్తం "+n/100+" రూపాయల అమ్మకాలు జరిగాయి.":"You sold "+n/100+" rupees worth of goods or services "+(kind==="sales"?"today.":"yesterday.");
       if(!env.SARVAM_API_KEY)return res.sendStatus(503);
       return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,text);
     }

@@ -14,3 +14,8 @@
 .bba [role=alert]{color:#9f320e}
 .bba p{font-size:15px;line-height:1.6}
 @media(max-width:600px){.bba form input{flex-basis:100%}.bba button{flex:auto}.bba{padding-bottom:90px}}
+.bba .conversation{align-items:center;padding:14px;background:#e8f3f7;border-radius:16px}
+.bba .conversation .talk{background:#174d73;color:white;border:none}
+.bba .conversation .talk[aria-pressed=true]{background:#97351e}
+.bba .conversation label{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.bba .conversation input{flex:none;min-height:18px;width:18px;accent-color:#06664e}
