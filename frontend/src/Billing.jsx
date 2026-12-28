@@ -8,6 +8,7 @@ import Receipt from "./Receipt";
 import { useLabels } from "./useLabels";
 import { reviewRows, voiceBillItems } from "./voiceItem";
 import TalkBill from "./TalkBill";
+import AgentPanel from "./AgentPanel";
 import { useState, useRef } from "react";
 
 
@@ -446,6 +447,7 @@ setMessage("");
               blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
               onReview={setSpoken} onSave={saveSpoken} onNavigate={onNavigate}
               onDraft={(batch,reason)=>{setItems(batch);setMessage((telugu?"సేవ్ కాలేదు. బిల్లు సరిచూడండి. ":"Unsaved draft. Review before saving. ")+reason);}}/>
+            <AgentPanel key={shop.id} shop={shop} />
           </section>
 
           <section className="billing-panel">
