@@ -1,5 +1,6 @@
 "use strict";
 const {WebSocket,WebSocketServer}=require("ws");
+const {socketConfig}=require("./ttsProfile.cjs");
 const {randomBytes}=require("node:crypto");
 const options=key=>({headers:{"Api-Subscription-Key":key},handshakeTimeout:8000,perMessageDeflate:false,maxPayload:2**20});
 function attach(app,env,origins,authorize,limit,Dial=WebSocket){
@@ -61,8 +62,9 @@ function attach(app,env,origins,authorize,limit,Dial=WebSocket){
   return server;
  };
 }
-function speak(res,key,lang,speaker,text,Dial=WebSocket){
- const ws=new Dial("wss://api.sarvam.ai/text-to-speech/ws?model=bulbul:v3&send_completion_event=true",options(key));
+function speak(res,key,lang,speaker,text,Dial=WebSocket,env={}){
+ const {model,config}=socketConfig(env,lang,speaker);
+ const ws=new Dial("wss://api.sarvam.ai/text-to-speech/ws?model="+encodeURIComponent(model)+"&send_completion_event=true",options(key));
  let done=false,bytes=0;
  const timeout=setTimeout(()=>end(false),30000);
  function end(ok){
@@ -77,7 +79,7 @@ function speak(res,key,lang,speaker,text,Dial=WebSocket){
  res.once("close",()=>end(false));
  ws.on("error",()=>end(false)).on("close",()=>end(false));
  ws.on("open",()=>{
-  ws.send(JSON.stringify({type:"config",data:{language_code:(lang==="or"?"od":lang)+"-IN",speaker,output_audio_codec:"linear16",speech_sample_rate:16000}}));
+  ws.send(JSON.stringify({type:"config",data:config}));
   ws.send(JSON.stringify({type:"text",data:{text}}));
   ws.send(JSON.stringify({type:"flush"}));
  });

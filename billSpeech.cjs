@@ -1,3 +1,4 @@
+const {restBody}=require("./ttsProfile.cjs");
 const voices={
   "en": {
     "speaker": "ishita",
@@ -157,7 +158,7 @@ module.exports = function billSpeech(env, request) {
       };
       if(["te","en"].includes(lang)&&typeof kind==="string"&&Object.hasOwn(replies,kind)){
        if(!env.SARVAM_API_KEY)return res.sendStatus(503);
-       return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,replies[kind][Number(lang==="te")]);
+       return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,replies[kind][Number(lang==="te")],undefined,env);
       }
       const labels={
        sales:["Today's sales","ఈరోజు అమ్మకాలు"],profit:["Today's gross profit","ఈరోజు స్థూల లాభం"],
@@ -174,7 +175,7 @@ module.exports = function billSpeech(env, request) {
       if(kind==="change")text=te?(n===0?"నిన్నటి అమ్మకాలకు ఈరోజు అమ్మకాలకు తేడా లేదు.":"నిన్నటితో పోలిస్తే అమ్మకాలు "+Math.abs(n)/100+" రూపాయలు "+(n>0?"పెరిగాయి.":"తగ్గాయి.")):(n===0?"Sales are the same as yesterday.":"Sales are "+(n>0?"up ":"down ")+Math.abs(n)/100+" rupees from yesterday.");
       if(kind==="sales"||kind==="yesterday")text=te?(kind==="sales"?"ఈరోజు":"నిన్న")+" మొత్తం "+n/100+" రూపాయల అమ్మకాలు జరిగాయి.":"You sold "+n/100+" rupees worth of goods or services "+(kind==="sales"?"today.":"yesterday.");
       if(!env.SARVAM_API_KEY)return res.sendStatus(503);
-      return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,text);
+      return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,text,undefined,env);
     }
     if(req.body?.prompt==="menu")return menuReply(req,res);
     const {count,paise,payment,lang}=req.body || {};
@@ -301,13 +302,13 @@ module.exports = function billSpeech(env, request) {
     const text=phrase?(prompt==="more"?intro+phrase:phrase):`${intro}${v.lines} ${count}. ${v.total} ${rs} ${v.rupees}${p?" "+p+" "+v.paise:""}. ${v.method} ${v[payment]}. ${v.prompt}`;
     if(req.body.live===true){
       const line=prompt===undefined?text.replace(v.prompt,lang==="te"?"సేవ్ చేయాలంటే సేవ్ చేయి అని చెప్పండి.":"To save, say save bill."):text;
-      return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,v.speaker,line);
+      return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,v.speaker,line,undefined,env);
     }
     try {
       const response=await request("https://api.sarvam.ai/text-to-speech",{
         method:"POST",redirect:"error",signal:AbortSignal.timeout(25000),
         headers:{"api-subscription-key":env.SARVAM_API_KEY,"Content-Type":"application/json"},
-        body:JSON.stringify({text,language_code:(lang==="or"?"od":lang)+"-IN",model:"bulbul:v3",speaker:v.speaker,output_audio_codec:"wav"})
+        body:JSON.stringify(restBody(env,lang,v.speaker,text))
       });
       if(!response.ok)return res.sendStatus(response.status===429?429:502);
       const encoded=(await response.json()).audios?.[0];

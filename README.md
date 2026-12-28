@@ -175,3 +175,6 @@ Scan a JPEG, PNG or PDF shopping list in Kirana Billing. Sarvam Document AI read
 Select **Continue as Guest** without creating an account. Explore the sample Kirana dashboard, products, customers, manual and voice billing, receipts, sales and AI Business Assistant. The 30 products and three fictional customers are isolated in memory, and demo sales cannot change live shop records. Reset or exit to discard changes. Guest scanner and privileged services are unavailable.
 
 To allow limited guest voice, set `GUEST_VOICE_ENABLED=1` on Render. See [Guest Mode setup and testing](GUEST_MODE.md) for limits and deployment checks.
+
+## First-visit voice onboarding and enhanced voice
+The first visit offers a language picker in all 11 supported languages. Generate the public welcome audio clips once using `node generate-welcome.mjs` and the existing backend Sarvam API key. Set `BOLO_TTS_MODEL=bulbul:v4-flash` on Render to opt into the new conversational voice personas; v3 remains the rollback/default. See [Welcome and voice setup](WELCOME_VOICE.md).

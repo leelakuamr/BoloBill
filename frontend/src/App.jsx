@@ -1,3 +1,4 @@
+import WelcomeIntro from "./WelcomeIntro";
 import GuestCatalog from "./GuestCatalog";
 import {createGuestShop,guestPages} from "./guestStore.mjs";
 import {createGuestVoiceRequest} from "./voiceApi";
@@ -33,7 +34,7 @@ import CafeInventory from "./cafe/CafeInventory";
 import "./supabaseClient";
 
 function App() {
-  return <OwnerGate Guest={GuestWorkspace} Dashboard={CloudDashboard} Register={Register} Selector={BusinessSelector} />;
+  return <><OwnerGate Guest={GuestWorkspace} Dashboard={CloudDashboard} Register={Register} Selector={BusinessSelector} /><WelcomeIntro/></>;
 }
 
 function GuestWorkspace({onExit}){

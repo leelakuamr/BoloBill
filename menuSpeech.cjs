@@ -1,3 +1,4 @@
+const {restBody}=require("./ttsProfile.cjs");
 "use strict";
 // Builds Barber/Cafe replies from checked fields only (not an open text-to-speech proxy).
 const speakers={te:"priya",hi:"priya",en:"ishita"};
@@ -49,12 +50,12 @@ function handler(env,request){
   if(!made)return res.sendStatus(400);
   if(!env.SARVAM_API_KEY)return res.sendStatus(503);
   if(req.body.live===true){
-   return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,made.lang,made.speaker,made.text);
+   return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,made.lang,made.speaker,made.text,undefined,env);
   }
   try{
    const r=await request("https://api.sarvam.ai/text-to-speech",{method:"POST",redirect:"error",signal:AbortSignal.timeout(25000),
     headers:{"api-subscription-key":env.SARVAM_API_KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({text:made.text,language_code:made.lang+"-IN",model:"bulbul:v3",speaker:made.speaker,output_audio_codec:"wav"})});
+    body:JSON.stringify(restBody(env,made.lang,made.speaker,made.text))});
    if(!r.ok)return res.sendStatus(r.status===429?429:502);
    const audio=(await r.json()).audios?.[0];
    if(typeof audio!=="string"||!audio.startsWith("UklG"))return res.sendStatus(502);

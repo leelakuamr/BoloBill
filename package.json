@@ -4,9 +4,10 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test server.test.js shopAssist.test.cjs menuVoice.server.test.cjs voiceAccess.test.cjs frontend/src/shopAgent.test.mjs frontend/src/naturalIntent.test.mjs frontend/src/productGrounding.test.mjs frontend/src/menuVoice.test.mjs frontend/src/businessStore.test.mjs whatsapp.test.cjs frontend/src/businessAnswers.test.mjs frontend/src/storeDialogue.test.mjs frontend/src/guestStore.test.mjs frontend/src/guestVoiceClient.test.mjs guestAccess.test.cjs guestHttp.test.cjs",
+    "test": "node --test server.test.js shopAssist.test.cjs menuVoice.server.test.cjs voiceAccess.test.cjs frontend/src/shopAgent.test.mjs frontend/src/naturalIntent.test.mjs frontend/src/productGrounding.test.mjs frontend/src/menuVoice.test.mjs frontend/src/businessStore.test.mjs whatsapp.test.cjs frontend/src/businessAnswers.test.mjs frontend/src/storeDialogue.test.mjs frontend/src/guestStore.test.mjs frontend/src/guestVoiceClient.test.mjs guestAccess.test.cjs guestHttp.test.cjs ttsProfile.test.cjs frontend/src/welcome.test.mjs",
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "welcome:audio": "node generate-welcome.mjs"
   },
   "keywords": [],
   "author": "",
