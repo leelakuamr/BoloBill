@@ -1,3 +1,5 @@
+import {useWhatsApp} from "../useWhatsApp";
+import WhatsAppConsent from "../WhatsAppConsent";
 import {transact,businessBills} from "../businessStore.mjs";
 import Receipt from "../Receipt";
 import MenuVoice from "../MenuVoice.jsx";
@@ -70,6 +72,7 @@ function prepareIngredientSale(shopId, items, billId, customer, date) {
 
 export default function CafeBilling({ shop, telugu }) {
   const t = useLabels();
+  const wa=useWhatsApp();
   const [receipt,setReceipt] = useState(null);
 
   const [menuItems] = useState(() =>
@@ -328,6 +331,7 @@ export default function CafeBilling({ shop, telugu }) {
       setNotes(""); setPayment("Cash"); setSelectedCouponId(null);
       setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
+      wa.afterSave(bill);
       setMessage([t("Order saved!"), t("Total"), "₹" + total].join(" ").trim());
       return true;
     } catch (error) {
@@ -339,7 +343,7 @@ export default function CafeBilling({ shop, telugu }) {
 
   return (
     <div className="cafe-billing">
-      {receipt && <Receipt bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
+      {receipt && <Receipt whatsapp={wa.result?.id===receipt.id?wa.result.status:null} bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
 
       <div className="cafe-billing-heading">
         <p className="eyebrow">{t("CAFE WORKSPACE")}</p>
@@ -628,7 +632,7 @@ export default function CafeBilling({ shop, telugu }) {
                 inputMode="numeric"
                 maxLength={10}
                 value={mobile}
-                onChange={(e) => { setMobile(e.target.value.replace(/\D/g, "")); setSelectedCouponId(null); }}
+                onChange={(e) => { wa.approve(""); setMobile(e.target.value.replace(/\D/g, "")); setSelectedCouponId(null); }}
                 placeholder="9876543210"
               />
             </label>
@@ -649,6 +653,7 @@ export default function CafeBilling({ shop, telugu }) {
 
           </section>
 
+          <WhatsAppConsent mobile={mobile} wa={wa} telugu={telugu}/>
           <RewardSelector shop={shop} telugu={telugu} mobile={mobile} items={items}
             subtotal={subtotal} billId={billId} visitId={visitId}
             selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} />

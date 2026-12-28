@@ -28,3 +28,4 @@
  .br-layer,.br-window,.br-paper{position:static;display:block;width:100%;max-height:none;overflow:visible;box-shadow:none;background:white;color:black;padding:0}
  .br-paper{max-width:170mm;margin:auto}.br-total{border-block:1px solid black;border-radius:0;color:black}
 }
+@media print{.bb-wa-status{display:none!important}}

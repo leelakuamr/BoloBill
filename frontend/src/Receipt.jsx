@@ -26,9 +26,20 @@ export function ReceiptButton({onClick}) {
   </button>;
 }
 
-export default function Receipt({shop,bill,onClose,history=false}) {
+export default function Receipt({shop,bill,onClose,history=false,whatsapp}) {
   const t=useLabels();
   const {i18n}=useTranslation();
+  const statusText={
+    pending:["Submitting…","పంపుతున్నాం…"],
+    accepted:["Accepted by Meta. Delivery not confirmed.","Meta స్వీకరించింది. డెలివరీ ఇంకా నిర్ధారణ కాలేదు."],
+    duplicate:["Already attempted. Check WhatsApp before sharing again.","ఇప్పటికే ప్రయత్నించాం. మళ్లీ పంపే ముందు చెక్ చేయండి."],
+    disabled:["Automatic receipts are off. Share manually.","ఆటోమేటిక్ సేవ ఆఫ్‌లో ఉంది. మీరే షేర్ చేయండి."],
+    test_only:["Test number only. Nothing sent.","టెస్ట్ నంబర్‌కు మాత్రమే. పంపలేదు."],
+    owner_only:["Only the configured owner can send.","అనుమతి ఉన్న యజమాని మాత్రమే పంపగలరు."],
+    not_sent:["Not sent. Check receipt and cloud setup.","పంపలేదు. బిల్లు, క్లౌడ్ సెటప్ చెక్ చేయండి."],
+    rejected:["Meta rejected the request. Check token and template.","Meta తిరస్కరించింది. టోకెన్, టెంప్లేట్ చెక్ చేయండి."],
+    unknown:["Status unknown. Check before sharing again.","స్టేటస్ తెలియదు. మళ్లీ పంపే ముందు చెక్ చేయండి."]
+  };
   const [label,print,share]=names[i18n.resolvedLanguage]||names.en;
   const panel=useRef(null);
   useEffect(()=>{
@@ -95,6 +106,7 @@ export default function Receipt({shop,bill,onClose,history=false}) {
           <div className="br-row"><span>{t("Payment Method")}</span><strong>{payment}</strong></div>
           {loyalty && <div className="br-row br-star"><strong>{loyalty}</strong>{bill.receiptUnlocked&&<span>{t("Reward Unlocked")}</span>}</div>}
         </article>
+        {whatsapp&&<div role="status" className="bb-wa-status" style={{padding:12,background:"#e3f6ee",color:"#134e38"}}>WhatsApp · {(statusText[whatsapp]||statusText.unknown)[i18n.resolvedLanguage==="te"?1:0]}</div>}
         <footer className="br-tools">
           <button type="button" onClick={()=>window.print()}><Printer size={18}/>{print}</button>
           <a href={url} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>{share}</a>

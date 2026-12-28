@@ -16,7 +16,7 @@ function createApp(env, request = fetch, local = false) {
   app.get("/", (_, res) => res.send("Welcome to BoloBill AI!"));
   app.get("/health", (_, res) => res.json({ok:true}));
 
-  app.use(["/api/transcribe","/api/bill-speech","/api/voice-owner","/api/scan-list"], (req,res,next) => {
+  app.use(["/api/transcribe","/api/bill-speech","/api/voice-owner","/api/scan-list","/api/whatsapp/receipt"], (req,res,next) => {
     res.set("Cache-Control","no-store");
     res.vary("Origin");
     const origin = req.get("Origin");
@@ -40,6 +40,7 @@ function createApp(env, request = fetch, local = false) {
     message:{error:"Too many requests. Try again in a minute."}
   });
 
+  app.post("/api/whatsapp/receipt", limit(15,()=>"all"), express.json({limit:"1kb"}), require("./whatsapp.cjs")(env,request));
   // Daily caps for non-owner users when VOICE_ALLOW_ALL=1. In memory: resets on restart.
   const used = new Map();
   let day = "", total = 0;

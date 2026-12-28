@@ -1,3 +1,5 @@
+import {useWhatsApp} from "./useWhatsApp";
+import WhatsAppConsent from "./WhatsAppConsent";
 import ScanList from "./ScanList";
 import {scanRows} from "./scanRows";
 import {stockLabel} from "./stockDisplay.mjs";
@@ -22,6 +24,7 @@ const money = (value) => `₹${value.toFixed(2)}`;
 
 function Billing({ telugu, shop, onNavigate, entryMode, scanDraft }) {
   const t = useLabels();
+  const wa=useWhatsApp();
   const [receipt,setReceipt] = useState(null);
 const [products, setProducts] = useState(() =>
     shop.cloud.products.filter(
@@ -329,6 +332,7 @@ setMessage("");
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setSpoken(""); setReviewIndex(null); setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
+      wa.afterSave(bill);
       setMessage([t("Bill saved!"), t("Total"), "₹" + total, ""].join(" ").trim());
       return true;
     } catch (error) {
@@ -343,7 +347,7 @@ setMessage("");
 
   return (
     <div className="billing-page">
-      {receipt && <Receipt bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
+      {receipt && <Receipt whatsapp={wa.result?.id===receipt.id?wa.result.status:null} bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
 
       <div className="billing-heading">
         <p className="eyebrow">{t("SMART BILLING")}</p>
@@ -437,7 +441,7 @@ setMessage("");
           <section className="billing-panel" style={entryMode === "Voice Billing" ? {order:-1} : undefined}>
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
-            <TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,priceType,payment,selectedCouponId,items,spoken])}
+            <TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,wa.approved,priceType,payment,selectedCouponId,items,spoken])}
               busy={savingNow} cloud={shop.cloud} payment={payment} priceType={priceType}
               blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
               onReview={setSpoken} onSave={saveSpoken} onNavigate={onNavigate}
@@ -626,7 +630,7 @@ onChange={(e) => {
                   maxLength={10}
                   value={mobile}
                   onChange={(e) =>
-                    { setMobile(e.target.value.replace(/\D/g, "")); setSelectedCouponId(null); }
+                    { wa.approve(""); setMobile(e.target.value.replace(/\D/g, "")); setSelectedCouponId(null); }
                   }
                   placeholder="9876543210"
                 />
@@ -635,6 +639,7 @@ onChange={(e) => {
             </div>
           </section>
 
+          <WhatsAppConsent mobile={mobile} wa={wa} telugu={telugu}/>
           <RewardSelector shop={shop} telugu={telugu} mobile={mobile} items={items}
             subtotal={subtotal} billId={billId} visitId={visitId}
             selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} />

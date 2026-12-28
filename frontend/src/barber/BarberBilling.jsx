@@ -1,3 +1,5 @@
+import {useWhatsApp} from "../useWhatsApp";
+import WhatsAppConsent from "../WhatsAppConsent";
 import {transact,businessBills} from "../businessStore.mjs";
 import Receipt from "../Receipt";
 import MenuVoice from "../MenuVoice.jsx";
@@ -22,6 +24,7 @@ import "./BarberBilling.css";
 
 export default function BarberBilling({ shop, telugu }) {
   const t = useLabels();
+  const wa=useWhatsApp();
   const [receipt,setReceipt] = useState(null);
 
   const [services] = useState(() =>
@@ -220,6 +223,7 @@ export default function BarberBilling({ shop, telugu }) {
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
+      wa.afterSave(bill);
       setMessage([t("Bill saved!"), t("Total"), "₹" + total].join(" ").trim());
       return true;
     } catch (error) {
@@ -231,7 +235,7 @@ export default function BarberBilling({ shop, telugu }) {
 
   return (
     <div className="barber-billing">
-      {receipt && <Receipt bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
+      {receipt && <Receipt whatsapp={wa.result?.id===receipt.id?wa.result.status:null} bill={receipt} shop={shop} onClose={()=>setReceipt(null)} />}
 
       <div className="barber-billing-heading">
         <p className="eyebrow">{t("BARBER BILLING")}</p>
@@ -477,7 +481,7 @@ export default function BarberBilling({ shop, telugu }) {
                   maxLength={10}
                   value={mobile}
                   onChange={(e) => {
-                    setMobile(e.target.value.replace(/\D/g, ""));
+                    wa.approve(""); setMobile(e.target.value.replace(/\D/g, ""));
                     setSelectedCouponId(null);
                   }}
                   placeholder="9876543210"
@@ -489,6 +493,7 @@ export default function BarberBilling({ shop, telugu }) {
 
           </section>
 
+          <WhatsAppConsent mobile={mobile} wa={wa} telugu={telugu}/>
           <RewardSelector shop={shop} telugu={telugu} mobile={mobile} items={items}
             subtotal={subtotal} billId={billId} visitId={visitId}
             selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} />
