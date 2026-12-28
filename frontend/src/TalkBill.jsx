@@ -57,7 +57,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
      if(conversation){
 
        if(realtime){
-         await connectLive(x,voiceRequest,setHeard,show,time,interrupt);
+         await connectLive(x,voiceRequest,setHeard,show,time,true);
          if(!live())return;
        }
        x.fast=true;
@@ -284,6 +284,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
  checking:v.checking,loading:v.loading,play:te?"వినండి. మైక్ ఇంకా ఆఫ్‌లో ఉంది.":v.play,
  answer:te?"ఇప్పుడు చెప్పండి":v.recording}[phase];
  return <div className="talkbill">
+   <button type="button" style={{marginBottom:8,background:"#214a78"}} disabled={busy||blocked} onClick={()=>start(true,true)}><AudioLines size={21}/>{te?"లైవ్ వాయిస్ · Live Voice":"Live Voice"}</button>
    <button type="button" disabled={busy||blocked} onClick={()=>start(true,false)}><AudioLines size={21}/>{te?"వాయిస్ బిల్లింగ్":"Voice Billing"}</button>
    <small>{blocked?(te?"ఖాళీ బిల్లుతో ప్రారంభించండి":"Start with an empty bill"):(te?"సహజంగా మాట్లాడండి. ఆడియో, అవసరమైన వస్తువుల పేర్లు Sarvam AIకి పంపబడతాయి.":"Talk naturally. Audio and relevant catalogue names are processed by Sarvam AI.")}</small>
    {error&&<p role="alert">{error}</p>}

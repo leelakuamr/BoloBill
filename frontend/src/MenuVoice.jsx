@@ -3,6 +3,7 @@ import {flushSync} from "react-dom";
 import {useTranslation} from "react-i18next";
 import {AudioLines} from "lucide-react";
 import {voiceRequest} from "./voiceApi";
+import {connectLive} from "./liveClient.mjs";
 import {release,capture} from "./voiceCapture.mjs";
 import {step,fromModel,freshMenu,quantities,applyOps} from "./menuVoice.mjs";
 import {shopMetric,conversationalText} from "./shopAgent.mjs";
@@ -38,8 +39,10 @@ export default function MenuVoice(props){
   return voiceRequest("bill-speech",JSON.stringify({lang,prompt:"menu",menu}),"application/json",AbortSignal.any([signal,AbortSignal.timeout(20000)]));
  }
 
- async function start(){
+ const [streaming,setStreaming]=useState(false);
+ async function start(realtime=false){
   if(session.current)return;
+  setStreaming(realtime);
   const x=session.current=new AbortController();
   const alive=()=>session.current===x&&dialog.current?.open&&document.visibilityState==="visible";
   let state=freshMenu(),reviewed="",turn=0,silent=0;
@@ -48,6 +51,7 @@ export default function MenuVoice(props){
   async function say(menu){
    if(!alive())return;
    show("loading");
+   if(realtime)return x.speak({lang,prompt:"menu",menu:{...menu,turn:turn++}});
    const res=await fetchReply({...menu,turn:turn++},x.signal);
    const audio=await x.audio.decodeAudioData(await res.arrayBuffer());
    if(!alive())return;
@@ -90,8 +94,10 @@ export default function MenuVoice(props){
    const p=live.current;
    if(!p.items.length)return speak({kind:"empty"},"");
    if(p.orderType==="Dine-in"&&!String(p.table).trim())return speak({kind:"needTable"},"");
-   await speak({kind:"confirm",lines:lines(),total:p.total,payment:p.payment},lines().map(i=>i.qty+" "+i.name).join(" · ")+" · ₹"+p.total+" · "+p.payment);
-   reviewed=snapshot();state={...state,stage:"final"};
+   const original=snapshot();
+   const played=await speak({kind:"confirm",lines:lines(),total:p.total,payment:p.payment},lines().map(i=>i.qty+" "+i.name).join(" · ")+" · ₹"+p.total+" · "+p.payment);
+   if(!alive()||played===false||original!==snapshot()){reviewed="";state={...state,stage:"items"};return;}
+   reviewed=original;state={...state,stage:"final"};
   }
 
   async function save(){
@@ -123,6 +129,7 @@ export default function MenuVoice(props){
    }catch{return null;}
   }
 
+  let latestAdd="",latestAt=0;
   async function handle(text){
    const p=live.current;
    const metric=shopMetric(conversationalText(text),{bills:p.bills});
@@ -136,6 +143,13 @@ export default function MenuVoice(props){
     result=(await assist(text))||result;
     if(!alive())return;
    }
+   if(realtime){
+    const signature=result.ops.length&&result.ops.every(o=>o.type==="add")?JSON.stringify(result.ops):"";
+    if(signature&&signature===latestAdd&&performance.now()-latestAt<6500&&!state.pending){
+     result={state:{...state,stage:"items",pending:result.ops},ops:[],say:{kind:"askConfirm",ops:result.ops}};
+     latestAdd="";
+    }else{latestAdd=signature;latestAt=performance.now();}
+   }
    state=result.state;
    flushSync(()=>{
     if(result.orderType)p.setOrderType?.(result.orderType);
@@ -145,7 +159,10 @@ export default function MenuVoice(props){
    const s=result.say;
    if(result.end){stop();return;}
    if(result.action==="final")return review();
-   if(result.action==="save")return save();
+   if(result.action==="save"){
+    if(realtime&&!/^(save bill|save order|save the bill|save chey|save cheyyi|సేవ్ చేయి|సేవ్ చెయ్|సేవ్ చేయండి|బిల్లు సేవ్ చేయి|బిల్లు సేవ్ చేయండి|सेव करो|बिल सेव करो)$/u.test(text.normalize("NFC").toLowerCase().trim().replace(/[.!?।]+$/u,"").trim()))return review();
+    return save();
+   }
    if(result.action==="loyalty"||result.action==="reward"){
     const info=live.current.loyalty();
     if(!info)return speak({kind:"needMobile"},"");
@@ -174,10 +191,12 @@ export default function MenuVoice(props){
    x.meter=x.audio.createAnalyser();x.meter.fftSize=2048;
    x.audio.createMediaStreamSource(x.stream).connect(x.meter);
    x.fast=true;
+   if(realtime)await connectLive(x,voiceRequest,setHeard,show,()=>{},true);
+   if(!alive())return;
    await say({kind:"hello"});
    for(let round=0;alive()&&round<60;round++){
     let text;
-    try{text=await capture(x,state.stage==="final"||!!state.pending,show);}
+    try{text=realtime?await x.next():await capture(x,state.stage==="final"||!!state.pending,show);}
     catch(e){
      if(!alive())return;
      if(e.message!=="No clear speech")throw e;
@@ -198,16 +217,17 @@ export default function MenuVoice(props){
 
  const label={opening:"…",items:ui.listen,answer:ui.listen,checking:ui.check,loading:ui.wait,play:ui.speak}[phase];
  return <div className="talkbill">
-  <button type="button" onClick={start} disabled={!props.catalog.length}><AudioLines size={21}/>{ui.start}</button>
+  <button type="button" style={{marginBottom:8,background:"#214a78"}} onClick={()=>start(true)} disabled={!props.catalog.length}><AudioLines size={21}/>{lang==="te"?"లైవ్ వాయిస్ · Live Voice":"Live Voice"}</button>
+  <button type="button" onClick={()=>start(false)} disabled={!props.catalog.length}><AudioLines size={21}/>{ui.start}</button>
   <small>{ui.note}</small>
   {error&&<p role="alert">{error}</p>}
   <dialog ref={dialog} onCancel={stop} aria-label={ui.start}>
-   <strong>BoloBill · Human Voice 3.0</strong>
+   <strong>BoloBill · {streaming?"Live Voice":"Human Voice 3.0"}</strong>
    {heard&&<p dir="auto">“{heard.slice(0,140)}”</p>}
    {said&&<p>{said}</p>}
    <h3 role="status" data-step={phase}>{label}</h3>
    {!!props.items.length&&<h2>₹{props.total.toFixed(2)} · {props.payment}</h2>}
-   {["items","answer"].includes(phase)&&<button type="button" onClick={()=>session.current?.finish?.()}>{ui.send}</button>}
+   {!streaming&&["items","answer"].includes(phase)&&<button type="button" onClick={()=>session.current?.finish?.()}>{ui.send}</button>}
    <button type="button" onClick={stop}>{ui.close}</button>
   </dialog>
  </div>;

@@ -11,13 +11,15 @@ export async function connectLive(x,request,partial,show,time,barge){
  const track=x.stream.getAudioTracks()[0];
  let closed,ready=false,waiting,seq=0,playback,speaking=false,paused=false,ended=0,protectedPlayback=false;
  const queue=[];
+ let began,failed;
+ const connected=new Promise((resolve,reject)=>{began=resolve;failed=reject});
  const canTalk=barge&&track.getSettings().echoCancellation===true;
  const deadline=setTimeout(()=>fail("Voice connection timed out"),12000);
  let idle;
  function reset(){clearTimeout(idle);idle=setTimeout(()=>fail("Mic paused after inactivity"),45000)}
  function fail(message){
   if(closed)return;
-  closed=Error(message);clearTimeout(deadline);clearTimeout(idle);
+  closed=Error(message);failed(closed);clearTimeout(deadline);clearTimeout(idle);
   playback?.abort();track.enabled=false;mic.disconnect();node.disconnect();ws.close();
   waiting?.reject(closed);waiting=null;
   x.choose?.("cancel");
@@ -36,14 +38,14 @@ export async function connectLive(x,request,partial,show,time,barge){
   if(closed||m.seq<=seq)return;
   seq=m.seq;
   if(m.event==="session.begin"&&!ready){
-   clearTimeout(deadline);ready=true;enable();mic.connect(node);node.connect(ctx.destination);show("items");reset();return;
+   clearTimeout(deadline);ready=true;began();enable();mic.connect(node);node.connect(ctx.destination);show("items");reset();return;
   }
   if(!ready||paused||!track.enabled)return;
   if(m.event==="vad.speech_start"||m.event==="transcript.partial"){
    reset();speaking=true;playback?.abort();show("items");
    if(m.text)partial(m.text);
   }
-  if(m.event==="vad.speech_end")ended=performance.now();
+  if(m.event==="vad.speech_end"){ended=performance.now();speaking=false;}
   if(m.event!=="transcript.final")return;
   speaking=false;
   if(!m.text?.trim())return;
@@ -68,7 +70,8 @@ export async function connectLive(x,request,partial,show,time,barge){
  x.speak=async body=>{
   if(closed)throw closed;
   if(queue.length||speaking)return false;
-  protectedPlayback=!body.prompt||body.prompt==="reviewAI";
+  x.sent??=performance.now();
+  protectedPlayback=!body.prompt||["reviewAI","repeatAdd"].includes(body.prompt)||["confirm","ask"].includes(body.menu?.kind);
   const controller=playback=new AbortController(),nodes=new Set();
   enable();
   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(34000)]);
@@ -105,4 +108,5 @@ export async function connectLive(x,request,partial,show,time,barge){
   }catch(e){stop();if(!controller.signal.aborted)throw e;return false;}
   finally{signal.removeEventListener("abort",stop);playback=null;protectedPlayback=false;enable()}
  };
+ await connected;
 }

@@ -24,7 +24,7 @@ const T={
 const isName=n=>typeof n==="string"&&/^[\p{L}\p{N}\p{M} .&()'’+/-]{1,56}$/u.test(n);
 const money=n=>Number.isFinite(n)&&n>=0&&n<=1e8;
 const count=n=>Number.isInteger(n)&&n>=0&&n<=9999;
-function compose(lang,menu){
+function compose(lang,menu,live=false){
  const l=Object.hasOwn(T,lang)?lang:"en",t=T[l];
  if(!menu||typeof menu!=="object")return null;
  const {kind,added=[],updated=[],removed=[],lines=[],total,payment,n,c,turn=0}=menu;
@@ -38,16 +38,19 @@ function compose(lang,menu){
  if(kind==="changed"){
   const parts=[[added,"added"],[updated,"updated"],[removed,"removed"]].filter(([a])=>a.length).map(([a,k])=>pick(t[k])+" "+list(a)+".");
   out=[...parts,fill(t.total),pick(t.more)].join(" ");
- }else if(kind==="confirm")out=[lines.length>12?"":list(lines)+".",fill(t.total),fill(t.confirm)].join(" ").trim();
+ }else if(kind==="confirm")out=[lines.length>12?"":list(lines)+".",fill(t.total),live?({te:"చెల్లింపు {p}. సేవ్ చేయాలంటే సేవ్ చేయి అనండి.",en:"Payment {p}. To save, say save bill.",hi:"भुगतान {p}। सेव करने के लिए सेव करो कहें।"})[l].replace("{p}",t[payment]||""):fill(t.confirm)].join(" ").trim();
  else if(Object.hasOwn(t,kind)&&!["added","updated","removed","more","rupees"].includes(kind))out=fill(pick(t[kind]));
  else return null;
  return {text:out.slice(0,1500),lang:l,speaker:speakers[l]};
 }
 function handler(env,request){
  return async(req,res)=>{
-  const made=compose(req.body.lang,req.body.menu);
+  const made=compose(req.body.lang,req.body.menu,req.body.live===true);
   if(!made)return res.sendStatus(400);
   if(!env.SARVAM_API_KEY)return res.sendStatus(503);
+  if(req.body.live===true){
+   return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,made.lang,made.speaker,made.text);
+  }
   try{
    const r=await request("https://api.sarvam.ai/text-to-speech",{method:"POST",redirect:"error",signal:AbortSignal.timeout(25000),
     headers:{"api-subscription-key":env.SARVAM_API_KEY,"Content-Type":"application/json"},
