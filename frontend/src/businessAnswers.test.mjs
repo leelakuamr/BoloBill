@@ -1,0 +1,14 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {answer} from "./businessAnswers.mjs";
+const now=Date.parse("2026-12-28T00:15:00+05:30");
+const b={shopId:"one",mobile:"9555555555",customer:"Ravi",date:now,total:90,payment:"Credit",items:[{name:"Sugar",amount:100,costPrice:70,stockQuantity:0.5,quantity:2}]};
+const shop={type:"kirana",id:"one",bills:[b,{...b,date:now-1800000,total:40,payment:"Cash"},{...b,status:"Cancelled"},{...b,paymentStatus:"Refunded"},{...b,shopId:"two"}],stock:[{name:"Sugar",unit:"kg",stock:1,lowStock:1},{name:"Salt",archived:true,stock:0}],customers:[{mobile:b.mobile,name:"Ravi",openingBalance:20}],payments:[{mobile:b.mobile,amount:30}]};
+const ask=(q,d=shop)=>answer(q,d,false,now);
+for(const [q,n] of [["ఈరోజు ఎంత వ్యాపారం జరిగింది",9000],["నిన్నటితో పోలిస్తే ఈరోజు sales ఎలా ఉన్నాయి",5000],["ఈరోజు profit ఎంత",5500],["షుగర్ స్టాక్ ఎంత ఉంది",1],["ఏ products అయిపోతున్నాయి",1],["ఎవరు ఎంత బాకీ ఉన్నారు",8000],["ఈరోజు ఎంతమంది customers వచ్చారు",1],["ఎక్కువగా అమ్ముడైన product ఏది",10000],["Ravi purchase history",13000],["yesterday sales",4000]])test(q,()=>assert.equal(ask(q).speech.n,n));
+test("Navigation only",()=>assert.deepEqual(ask("కొత్త బిల్లు ఓపెన్ చెయ్"),{open:true}));
+test("No invented costs",()=>assert.equal(ask("profit",{...shop,type:"barber",bills:[{...b,items:[{quantity:1}]}]}).speech,null));
+test("Cafe cost per item",()=>assert.equal(ask("profit",{...shop,type:"cafe"}).speech.n,-5000));
+test("Customer ambiguity",()=>assert.equal(ask("Ravi history",{...shop,customers:[{name:"Ravi",mobile:"9888888888"}]}).speech,null));
+test("No phone in spoken summary",()=>assert.deepEqual(ask("5555 history").speech,{kind:"history",n:13000}));
+test("No write action",()=>assert.equal(ask("delete the bills").open,undefined));

@@ -1,3 +1,4 @@
+import BusinessAssistant from "./BusinessAssistant";
 import {useState,useRef,useEffect} from "react";
 import ScanList from "./ScanList";
 import {shopSales} from "./shopSales";
@@ -300,19 +301,21 @@ return (
     shop={shop}
     telugu={telugu}
   />
-) : [billingPage,"Voice Billing","AI Assistant"].includes(active) && business === "barber" ? (
+) : active === "AI Assistant" ? (
+  <BusinessAssistant key={shop.id} shop={shop} te={telugu} openBill={()=>setActive(billingPage)} />
+) : [billingPage,"Voice Billing"].includes(active) && business === "barber" ? (
   <BarberBilling
     key={shop.id}
     telugu={telugu}
     shop={shop}
   />
-) : [billingPage,"Voice Billing","AI Assistant"].includes(active) && business === "cafe" ? (
+) : [billingPage,"Voice Billing"].includes(active) && business === "cafe" ? (
   <CafeBilling
     key={shop.id}
     telugu={telugu}
     shop={shop}
   />
-) : (active === billingPage || (["AI Assistant","Scan & Bill","Voice Billing"].includes(active) && business==="kirana")) ? (
+) : (active === billingPage || (["Scan & Bill","Voice Billing"].includes(active) && business==="kirana")) ? (
   <Billing
     key={shop.id}
     telugu={telugu}

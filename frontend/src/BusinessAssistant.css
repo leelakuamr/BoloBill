@@ -1,0 +1,16 @@
+.bba{max-width:900px;margin:12px auto;color:#173a33;overflow-wrap:anywhere}
+.bba h1,.bba h2,.bba h3{margin:10px 0 16px;line-height:1.35}
+.bba h2{font-size:clamp(24px,4vw,36px)}
+.bba form,.bba>div{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.bba input,.bba button{font:inherit;font-size:16px;min-height:48px;padding:11px 16px;border-radius:12px;border:1px solid #a4c7bc}
+.bba input{min-width:0;flex:1 1 310px;background:white;color:#14382d}
+.bba button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:#06664e;color:white;font-weight:600}
+.bba button:disabled{opacity:.55}
+.bba>div button,.bba article button{background:white;color:#06583f}
+.bba button:hover{background:#14517b;color:white}
+.bba article{padding:22px;border:1px solid #b9dacf;border-radius:18px;background:linear-gradient(120deg,#def7ed,#f2faf6);margin:20px 0}
+.bba ul{max-height:290px;overflow:auto;list-style:none;padding:0}
+.bba li{padding:10px 0;border-bottom:1px solid #b9dacf}
+.bba [role=alert]{color:#9f320e}
+.bba p{font-size:15px;line-height:1.6}
+@media(max-width:600px){.bba form input{flex-basis:100%}.bba button{flex:auto}.bba{padding-bottom:90px}}

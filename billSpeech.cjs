@@ -146,6 +146,23 @@ const voices={
 module.exports = function billSpeech(env, request) {
   const menuReply=require("./menuSpeech.cjs").handler(env,request);
   return async (req,res) => {
+    if(req.body?.prompt==="shopAnswer"){
+      const {kind,n,lang,unit}=req.body;
+      const labels={
+       sales:["Today's sales","ఈరోజు అమ్మకాలు"],profit:["Today's gross profit","ఈరోజు స్థూల లాభం"],
+       change:["Change from yesterday","నిన్నటితో పోలిస్తే తేడా"],yesterday:["Yesterday's sales","నిన్నటి అమ్మకాలు"],
+       due:["Outstanding balance","బాకీ"],history:["Purchase total","కొనుగోళ్ల మొత్తం"],
+       top:["Highest item sales before discounts","డిస్కౌంట్ ముందు అత్యధిక అమ్మకాలు"],
+       low:["Low or empty stock items","తక్కువ స్టాక్ వస్తువులు"],items:["Inventory items","స్టాక్ వస్తువులు"],
+       customers:["Distinct customer numbers today","నేడు వేర్వేరు కస్టమర్ నంబర్లు"],bills:["Bills today","ఈరోజు బిల్లులు"],stock:["Available stock","మిగిలిన స్టాక్"]
+      };
+      if(!["en","te"].includes(lang)||typeof kind!=="string"||!Object.hasOwn(labels,kind)||!Number.isFinite(n)||Math.abs(n)>1e15)return res.sendStatus(400);
+      const te=lang==="te",count=["low","items","customers","bills","stock"].includes(kind);
+      const suffix=kind==="stock"&&["kg","g","L","ml","piece","packet","dozen"].includes(unit)?unit:count?"":te?"రూపాయలు":"rupees";
+      const text=labels[kind][+te]+", "+(count?n:n/100)+" "+suffix+".";
+      if(!env.SARVAM_API_KEY)return res.sendStatus(503);
+      return require("./liveVoice.cjs").speak(res,env.SARVAM_API_KEY,lang,voices[lang].speaker,text);
+    }
     if(req.body?.prompt==="menu")return menuReply(req,res);
     const {count,paise,payment,lang}=req.body || {};
     const methods={Cash:1,UPI:1,Card:1,Credit:1};
