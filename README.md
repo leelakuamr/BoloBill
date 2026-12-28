@@ -169,3 +169,9 @@ speaking to another human.
 
 ## AI Bill Scanner (beta)
 Scan a JPEG, PNG or PDF shopping list in Kirana Billing. Sarvam Document AI reads the list and Sarvam LLM proposes product names, quantities and units. Prices and stock come from the selected shop, not the model. Review every row before adding to the normal bill. Existing payment and save flow remains unchanged. Uses the existing authorized voice owner and SARVAM_API_KEY. Live OCR accuracy and deployment still require testing.
+
+## Guest Mode (hackathon showcase)
+
+Select **Continue as Guest** without creating an account. Explore the sample Kirana dashboard, products, customers, manual and voice billing, receipts, sales and AI Business Assistant. The 30 products and three fictional customers are isolated in memory, and demo sales cannot change live shop records. Reset or exit to discard changes. Guest scanner and privileged services are unavailable.
+
+To allow limited guest voice, set `GUEST_VOICE_ENABLED=1` on Render. See [Guest Mode setup and testing](GUEST_MODE.md) for limits and deployment checks.

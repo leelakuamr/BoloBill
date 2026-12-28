@@ -16,6 +16,7 @@ async function logout(){
 }
 export default function OwnerGate(props){
  const [session,setSession]=useState(undefined);
+ const [guest,setGuest]=useState(false);
  const [reset,setReset]=useState(()=>location.hash.includes("type=recovery") ||
    new URLSearchParams(location.search).has("reset"));
  const t=useLabels();
@@ -27,19 +28,21 @@ export default function OwnerGate(props){
        setReset(false);
      }
      if(value && history.state?.bbAccount)history.replaceState({}, "", location.pathname);
+     if(value)setGuest(false);
      setSession(value);
    });
    return ()=>subscription.unsubscribe();
  },[]);
  if(session===undefined)return <Panel>{t("Checking session…","లాగిన్ తనిఖీ చేస్తున్నాం…")}</Panel>;
- if(!session || reset)return <Account reset={!!session && reset} finish={()=>{
+ if(!session && !reset && guest)return <props.Guest onExit={()=>setGuest(false)}/>;
+ if(!session || reset)return <Account onGuest={!reset?()=>setGuest(true):undefined} reset={!!session && reset} finish={()=>{
     history.replaceState(null,"",location.pathname);
     setReset(false);
  }}/>;
  return <Shops key={session.user.id} user={session.user} {...props}/>;
 }
 
-function Account({reset,finish}){
+function Account({reset,finish,onGuest}){
  const t=useLabels();
  const [mode,change]=useState(()=>{
    const choice=history.state?.bbAccount;
@@ -97,6 +100,8 @@ function Account({reset,finish}){
   <button disabled={busy}>{busy?"…":title}</button>
  </form>
  {current==="login" && <>
+ {onGuest && <button type="button" disabled={busy} className="bb-alt bb-guest-button" onClick={onGuest}>{t("Continue as Guest","అతిథిగా కొనసాగండి")}</button>}
+ {onGuest && <p className="bb-guest-copy">{t("Explore a sample Kirana shop without an account.","ఖాతా లేకుండా నమూనా కిరాణా షాప్‌ను పరీక్షించండి.")}</p>}
  {import.meta.env.VITE_GOOGLE_LOGIN==="true" && <button disabled={busy} className="bb-alt" onClick={()=>run("google")}>{t("Continue with Google","Googleతో లాగిన్")}</button>}
  <button disabled={busy} className="bb-alt" onClick={()=>choose("signup")}>{t("Create account","ఖాతా సృష్టించండి")}</button>
  <button disabled={busy} className="bb-alt" onClick={()=>choose("forgot")}>{t("Forgot password?","పాస్‌వర్డ్ మర్చిపోయారా?")}</button></>}

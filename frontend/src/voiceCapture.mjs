@@ -10,7 +10,7 @@ export function release(x){
  try{x.source?.stop();}catch{}
  x.audio?.close().catch(()=>{});
 }
-export async function capture(x,reply,show){
+export async function capture(x,reply,show,request=voiceRequest){
  const mime=["audio/webm","audio/mp4","audio/ogg"].find(m=>MediaRecorder.isTypeSupported(m));
  if(!mime)throw Error("Unsupported audio format");
  const frames=new Float32Array(x.meter.fftSize);
@@ -52,7 +52,7 @@ export async function capture(x,reply,show){
  const clip=await recording;
  x.sent=performance.now();
  show("checking");
- const res=await voiceRequest("transcribe",clip,mime,AbortSignal.any([x.signal,AbortSignal.timeout(40000)]));
+ const res=await request("transcribe",clip,mime,AbortSignal.any([x.signal,AbortSignal.timeout(40000)]));
  const data=await res.json();
  if(typeof data.transcript!=="string"||!data.transcript.trim())throw Error("No clear speech");
  return data.transcript.trim();

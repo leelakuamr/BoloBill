@@ -89,6 +89,7 @@ export default function Receipt({shop,bill,onClose,history=false,whatsapp}) {
           <header>
             {shop.logo && <img src={shop.logo} alt=""/>}
             <h2>{shop.shopName}</h2>
+            {shop.guest && <p><strong>DEMO · Not a real transaction</strong></p>}
             {shop.address && <p>{shop.address}</p>}
             {shop.mobile && <p>{shop.mobile}</p>}
           </header>
@@ -109,7 +110,7 @@ export default function Receipt({shop,bill,onClose,history=false,whatsapp}) {
         {whatsapp&&<div role="status" className="bb-wa-status" style={{padding:12,background:"#e3f6ee",color:"#134e38"}}>WhatsApp · {(statusText[whatsapp]||statusText.unknown)[i18n.resolvedLanguage==="te"?1:0]}</div>}
         <footer className="br-tools">
           <button type="button" onClick={()=>window.print()}><Printer size={18}/>{print}</button>
-          <a href={url} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>{share}</a>
+          {!shop.guest && <a href={url} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>{share}</a>}
           <button type="button" className="br-done" onClick={onClose}>{t(history?"Close":bill.businessType==="cafe"?"New Order":"New Bill")}</button>
         </footer>
       </section>

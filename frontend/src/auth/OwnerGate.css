@@ -24,3 +24,5 @@
 .bb-owner .bb-name-edit button:first-child{background:white;color:#075c47}
 .bb-owner .bb-name-edit p{color:#9d2d17}
 @media(max-width:440px){.bb-shop-row button:last-child{flex-direction:column;max-width:90px;padding:6px;font-size:13px}}
+.bb-owner section>button.bb-guest-button{background:#e6f5ef;border-color:#96bcae;color:#075c47}
+.bb-owner .bb-guest-copy{font-size:14px;color:#526d64;margin:7px 0 15px;text-align:center}

@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {Mic,Volume2,ArrowRight,Square} from "lucide-react";
 import {businessBills,storageFor} from "./businessStore.mjs";
 import {capture,release} from "./voiceCapture.mjs";
-import {voiceRequest} from "./voiceApi";
+import {voiceRequest as ownerVoiceRequest} from "./voiceApi";
 import {answer} from "./businessAnswers.mjs";
 import "./BusinessAssistant.css";
 import {connectLive} from "./liveClient.mjs";
@@ -14,7 +14,7 @@ function records(shop){
  const read=k=>JSON.parse(storageFor(id).getItem("bolobill_"+k+"_"+id)||"[]");
  return {id,type,bills:businessBills(id),customers:read("customers"),payments:read("khata_payments"),stock:type==="cafe"?read("ingredients"):[]};
 }
-async function play(x,speech,te){
+async function play(x,speech,te,voiceRequest){
  const response=await voiceRequest("bill-speech",JSON.stringify({prompt:"shopAnswer",lang:te?"te":"en",...speech}),"application/json",AbortSignal.any([x.signal,AbortSignal.timeout(22000)]));
  const lines=(await response.text()).trim().split("\n").map(l=>JSON.parse(l));
  if(!lines.pop()?.done||!lines.length)throw Error("Audio unavailable");
@@ -26,7 +26,7 @@ async function play(x,speech,te){
  src.buffer=b;src.connect(x.audio.destination);
  await new Promise(resolve=>{src.onended=resolve;src.start();});
 }
-export default function BusinessAssistant({shop,te,openBill}){
+export default function BusinessAssistant({shop,te,openBill,voiceRequest=ownerVoiceRequest}){
  const t=(a,b)=>te?b:a;
  const [text,input]=useState(""),[status,set]=useState(""),[error,warn]=useState("");
  const [result,display]=useState(()=>answer("today sales",records(shop),te));
@@ -83,7 +83,7 @@ export default function BusinessAssistant({shop,te,openBill}){
     if(x.signal.aborted){stream.getTracks().forEach(track=>track.stop());return;}
     x.stream=stream;x.meter=x.audio.createAnalyser();x.meter.fftSize=2048;
     x.audio.createMediaStreamSource(stream).connect(x.meter);
-    q=await capture(x,false,set);
+    q=await capture(x,false,set,voiceRequest);
     stream.getTracks().forEach(track=>track.stop());
     if(x.signal.aborted)return;
    }
@@ -93,7 +93,7 @@ export default function BusinessAssistant({shop,te,openBill}){
    if(a.open){stop();openBill();return;}
    input(q);display(a);
    if((mic||replay)&&a.speech){
-    set("reply");await play(x,a.speech,te);
+    set("reply");await play(x,a.speech,te,voiceRequest);
    }
   }catch(e){if(!x.signal.aborted)warn(e.message+" · "+t("You can type your question.","మీ ప్రశ్న టైప్ చేయవచ్చు."));}
   finally{if(ref.current===x)stop();}

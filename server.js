@@ -16,7 +16,7 @@ function createApp(env, request = fetch, local = false) {
   app.get("/", (_, res) => res.send("Welcome to BoloBill AI!"));
   app.get("/health", (_, res) => res.json({ok:true}));
 
-  app.use(["/api/transcribe","/api/bill-speech","/api/voice-owner","/api/scan-list","/api/whatsapp/receipt"], (req,res,next) => {
+  app.use(["/api/transcribe","/api/bill-speech","/api/voice-owner","/api/scan-list","/api/whatsapp/receipt","/api/guest/session"], (req,res,next) => {
     res.set("Cache-Control","no-store");
     res.vary("Origin");
     const origin = req.get("Origin");
@@ -30,6 +30,9 @@ function createApp(env, request = fetch, local = false) {
       res.set("Access-Control-Allow-Headers","Content-Type, Authorization");
     }
     if (req.method === "OPTIONS") return res.sendStatus(204);
+    if(/^Bearer bbg_/i.test(req.get("Authorization")||"") &&
+      ["/api/scan-list","/api/voice-owner","/api/whatsapp/receipt"].some(path=>req.originalUrl.split("?")[0]===path))
+      return res.sendStatus(403);
     next();
   });
 
@@ -54,12 +57,26 @@ function createApp(env, request = fetch, local = false) {
     return true;
   }
 
+  const guest=require("./guestAccess.cjs").createGuestAccess(env);
+  app.post("/api/guest/session",limit(8,()=>"guest-issue"),(req,res)=>{
+    const origin=req.get("Origin");
+    if(!origin||!origins.has(origin))return res.sendStatus(403);
+    const issued=guest.issue(origin);
+    if(issued.status!==200)return res.sendStatus(issued.status);
+    return res.json({token:issued.token,expires:issued.expires});
+  });
+
   async function authorize(req,res,next) {
+    const authorization = req.get("Authorization") || "";
+    const demo=guest.authorize(authorization,req.route?.path,req.get("Origin"));
+    if(demo){
+      if(demo.status!==200)return res.sendStatus(demo.status);
+      req.voiceUser=demo.user;return next();
+    }
     if (local) {
       req.voiceUser = "local";
       return next();
     }
-    const authorization = req.get("Authorization") || "";
     if (!/^Bearer [^\s]+$/i.test(authorization)) return res.sendStatus(401);
     const {SUPABASE_URL:url, SUPABASE_PUBLISHABLE_KEY:key, VOICE_OWNER_ID:owner} = env;
     if (!owner || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url || "")) {

@@ -23,7 +23,7 @@ import RewardSelector from "./rewards/RewardSelector";
 
 const money = (value) => `₹${value.toFixed(2)}`;
 
-function Billing({ telugu, shop, onNavigate, entryMode, scanDraft }) {
+function Billing({ telugu, shop, onNavigate, entryMode, scanDraft, voiceRequest }) {
   const t = useLabels();
   const wa=useWhatsApp();
   const [receipt,setReceipt] = useState(null);
@@ -249,7 +249,7 @@ setMessage("");
       return;
     }
 
-    if (mobile && !/^[6-9]\d{9}$/.test(mobile)) {
+    if (!shop.guest && mobile && !/^[6-9]\d{9}$/.test(mobile)) {
       setMessage(t(
         "Enter a valid 10-digit mobile number.",
         "సరైన మొబైల్ నంబర్ నమోదు చేయండి."
@@ -257,6 +257,7 @@ setMessage("");
       return;
     }
 
+    if(shop.guest && payment==="Credit"){setMessage("Credit is available after signing in.");return;}
     if (payment === "Credit" && (!customer.trim() || !mobile)) {
       setMessage(t(
         "Customer name and mobile are required for credit.",
@@ -333,7 +334,7 @@ setMessage("");
       setItems([]); setCustomer(""); setMobile(""); setPayment("Cash");
       setSelectedCouponId(null); setSpoken(""); setReviewIndex(null); setBillId(nextBillId); setVisitId(nextVisitId);
       setReceipt(bill);
-      wa.afterSave(bill);
+      if(!shop.guest)wa.afterSave(bill);
       setMessage([t("Bill saved!"), t("Total"), "₹" + total, ""].join(" ").trim());
       return true;
     } catch (error) {
@@ -364,7 +365,7 @@ setMessage("");
       <div className="billing-layout" data-entry={entryMode}>
 
         <div className="billing-left" style={entryMode === "Voice Billing" ? {display:"flex",flexDirection:"column"} : undefined}>
-          {shop.businessType === "kirana" && entryMode === "Scan & Bill" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(savingNow||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
+          {!shop.guest && shop.businessType === "kirana" && entryMode === "Scan & Bill" && <ScanList key={shop.id+billId} shop={shop} priceType={priceType} items={items} telugu={telugu} blocked={!!(savingNow||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)} onAdd={batch=>{setItems(old=>[...old,...batch]);setSelectedCouponId(null);setMessage("");}}/>}
 
           {shop.businessType === "kirana" && (
   <section className="billing-panel">
@@ -443,11 +444,11 @@ setMessage("");
             <h2>{t("Voice Billing", "వాయిస్ బిల్లింగ్")}</h2>
 
             <TalkBill key={JSON.stringify([billId,shop.id,customer,mobile,wa.approved,priceType,payment,selectedCouponId,items,spoken])}
-              busy={savingNow} cloud={shop.cloud} payment={payment} priceType={priceType}
+              voiceRequest={voiceRequest} busy={savingNow} cloud={shop.cloud} payment={payment} priceType={priceType}
               blocked={!!(items.length||selectedCouponId||spoken.trim()||reviewIndex!==null||receipt||name||quantity||rate)}
               onReview={setSpoken} onSave={saveSpoken} onNavigate={onNavigate}
               onDraft={(batch,reason)=>{setItems(batch);setMessage((telugu?"సేవ్ కాలేదు. బిల్లు సరిచూడండి. ":"Unsaved draft. Review before saving. ")+reason);}}/>
-            <AgentPanel key={shop.id} shop={shop} />
+            {!shop.guest && <AgentPanel key={shop.id} shop={shop} />}
           </section>
 
           <section className="billing-panel">
@@ -615,6 +616,15 @@ onChange={(e) => {
 
             <div className="billing-form">
 
+              {shop.guest ? <label>{t("Sample customer","నమూనా కస్టమర్")}
+                <select value={mobile} onChange={e=>{
+                  const c=shop.cloud.customers.find(c=>c.mobile===e.target.value);
+                  setCustomer(c?.name||"");setMobile(c?.mobile||"");setSelectedCouponId(null);
+                }}>
+                  <option value="">{t("Walk-in Customer")}</option>
+                  {shop.cloud.customers.map(c=><option key={c.id} value={c.mobile}>{c.name}</option>)}
+                </select>
+              </label> : <>
               <label>
                 {t("Customer Name", "కస్టమర్ పేరు")}
                 <input
@@ -637,14 +647,15 @@ onChange={(e) => {
                   placeholder="9876543210"
                 />
               </label>
+              </>}
 
             </div>
           </section>
 
-          <WhatsAppConsent mobile={mobile} wa={wa} telugu={telugu}/>
+          {!shop.guest && <><WhatsAppConsent mobile={mobile} wa={wa} telugu={telugu}/>
           <RewardSelector shop={shop} telugu={telugu} mobile={mobile} items={items}
             subtotal={subtotal} billId={billId} visitId={visitId}
-            selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} />
+            selectedCouponId={selectedCouponId} onSelect={setSelectedCouponId} /></>}
 
           <section className="billing-panel">
             <h2>
@@ -653,7 +664,7 @@ onChange={(e) => {
 
             <div className="payment-options">
 
-              {["Cash", "UPI", "Card", "Credit"].map((method) => (
+              {(shop.guest?["Cash","UPI","Card"]:["Cash", "UPI", "Card", "Credit"]).map((method) => (
                 <button
                   key={method}
                   className={`payment-option ${

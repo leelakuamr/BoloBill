@@ -8,7 +8,7 @@ import {freshTurn,sumCart} from "./cartTurns.mjs";
 import {useEffect,useRef,useState} from "react";
 import {useTranslation} from "react-i18next";
 import {AudioLines} from "lucide-react";
-import {voiceRequest} from "./voiceApi";
+import {voiceRequest as ownerVoiceRequest} from "./voiceApi";
 import {reviewRows,voiceBillItems} from "./voiceItem";
 import {voices,decision} from "./billLanguages.mjs";
 import "./TalkBill.css";
@@ -19,7 +19,7 @@ const titles={
  gu:"બોલીને બિલ બનાવો",pa:"ਬੋਲ ਕੇ ਬਿੱਲ ਬਣਾਓ",or:"କହି ବିଲ୍ କରନ୍ତୁ"
 };
 
-export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,onSave,onDraft,onNavigate}){
+export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,onSave,onDraft,onNavigate,voiceRequest=ownerVoiceRequest}){
  const {i18n}=useTranslation();
  const lang=Object.hasOwn(voices,i18n.resolvedLanguage)?i18n.resolvedLanguage:"en";
  const v=voices[lang],te=lang==="te",local=languages[lang];
@@ -144,7 +144,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
        for(let round=0;live()&&round<60;round++){
          setQuestion(state.prompt);
          let raw;
-         try{raw=carryRaw??(realtime?await x.next():await capture(x,state.prompt==="final",show));carryRaw=null;}
+         try{raw=carryRaw??(realtime?await x.next():await capture(x,state.prompt==="final",show,voiceRequest));carryRaw=null;}
          catch(e){
            if(!live())return;
            if(e.message!=="No clear speech")throw e;
@@ -176,7 +176,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
            await play("repeatAdd",delta);
            if(!live())return;
            let reply;
-           try{reply=realtime?await x.next():await capture(x,true,show);}catch{continue;}
+           try{reply=realtime?await x.next():await capture(x,true,show,voiceRequest);}catch{continue;}
            if(!live())return;
            setHeard(reply);
            const chosen=decision(conversationalText(reply),lang);
@@ -234,7 +234,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
        if(live())throw Error("Session limit reached. Review the draft.");
        return;
      }
-     order=await capture(x,false,show);
+     order=await capture(x,false,show,voiceRequest);
      if(!live())return;
      const parse=()=>reviewRows(order,cloud.products.filter(p=>!p.archived),priceType,[]);
      const rows=parse();
@@ -263,7 +263,7 @@ export default function TalkBill({busy,blocked,cloud,priceType,payment,onReview,
      clearTimeout(x.guard);
      await new Promise(resolve=>setTimeout(resolve,350));
      if(!live())return;
-     const reply=await capture(x,true,show);
+     const reply=await capture(x,true,show,voiceRequest);
      if(!live())return;
      const action=decision(reply,lang);
      if(action==="cancel"){stop();return;}

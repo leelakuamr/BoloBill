@@ -1,3 +1,6 @@
+import GuestCatalog from "./GuestCatalog";
+import {createGuestShop,guestPages} from "./guestStore.mjs";
+import {createGuestVoiceRequest} from "./voiceApi";
 import BusinessAssistant from "./BusinessAssistant";
 import {useState,useRef,useEffect} from "react";
 import ScanList from "./ScanList";
@@ -30,7 +33,22 @@ import CafeInventory from "./cafe/CafeInventory";
 import "./supabaseClient";
 
 function App() {
-  return <OwnerGate Dashboard={CloudDashboard} Register={Register} Selector={BusinessSelector} />;
+  return <OwnerGate Guest={GuestWorkspace} Dashboard={CloudDashboard} Register={Register} Selector={BusinessSelector} />;
+}
+
+function GuestWorkspace({onExit}){
+ const [shop,setShop]=useState(()=>createGuestShop());
+ const [voiceRequest]=useState(()=>createGuestVoiceRequest());
+ const [active,setActive]=useState("Dashboard");
+ const [notice,setNotice]=useState("");
+ function navigate(page){
+   if(!guestPages.includes(page)){setNotice("Sign in to use "+page+".");return;}
+   setNotice("");setActive(page);
+ }
+ function exit(){if(confirm("Exit demo? Sample changes will be discarded."))onExit();}
+ function reset(){if(confirm("Reset the sample products and bills?")){setShop(createGuestShop());setActive("Dashboard");setNotice("");}}
+ return <Dashboard key={shop.id} shop={shop} active={active} setActive={navigate}
+   logout={exit} switchBusiness={exit} voiceRequest={voiceRequest} guestReset={reset} guestNotice={notice}/>;
 }
 
 function CloudDashboard(props){
@@ -44,7 +62,7 @@ function DashboardScanner({shop,telugu,onClose,onProceed}){
  return <dialog ref={ref} onCancel={e=>{e.preventDefault();onClose();}} style={{width:"min(680px,94vw)",maxHeight:"90dvh",overflow:"auto",margin:"auto",padding:16,border:"1px solid #cbd5d1",borderRadius:16,boxShadow:"0 0 0 100vmax #0007",background:"white",color:"#123c32"}}><div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" onClick={onClose} aria-label="Close scanner">✕ Close</button></div><ScanList shop={shop} telugu={telugu} priceType="retail" items={[]} blocked={!!shop.cloud.blocked} onAdd={onProceed} proceedLabel="Proceed to Billing"/></dialog>;
 }
 
-function Dashboard({shop, logout, switchBusiness, active, setActive,scanDraft,onScanProceed}) {
+function Dashboard({shop, logout, switchBusiness, active, setActive,scanDraft,onScanProceed,voiceRequest,guestReset,guestNotice}) {
  const [scannerOpen,setScannerOpen]=useState(false);
   const business = shop.businessType;
   
@@ -52,8 +70,8 @@ function Dashboard({shop, logout, switchBusiness, active, setActive,scanDraft,on
   const { t: translate, i18n } = useTranslation();
   const telugu = i18n.resolvedLanguage === "te";
   const t = (en, te) => translate(en, { keySeparator: false, defaultValue: telugu ? te : en });
-  const menu =
-  businessMenus[business] || businessMenus.kirana;
+  const allMenu=businessMenus[business] || businessMenus.kirana;
+  const menu=shop.guest?allMenu.filter(item=>guestPages.includes(item.name)):allMenu;
 
 const billingPage =
   business === "cafe" ? "New Order" : "New Bill";
@@ -139,21 +157,21 @@ return (
         <div className="sidebar-footer">
   <div className="workspace-info">
     <span className="status-dot"></span>
-    {t("Local Workspace", "స్థానిక వర్క్‌స్పేస్")}
+    {shop.guest?t("Demo Workspace","నమూనా వర్క్‌స్పేస్"):t("Local Workspace", "స్థానిక వర్క్‌స్పేస్")}
   </div>
 
-  <button
+  {!shop.guest && <button
     className="switch-business-button"
     onClick={switchBusiness}
   >
     {t("Switch Business", "వ్యాపారం మార్చండి")}
-  </button>
+  </button>}
 
   <button
     className="logout-button"
     onClick={logout}
   >
-    {t("Logout", "లాగ్ అవుట్")}
+    {shop.guest?t("Exit Demo / Sign in","డెమో నుంచి బయటకు రండి"):t("Logout", "లాగ్ అవుట్")}
   </button>
 </div>
       </aside>
@@ -172,6 +190,16 @@ return (
         </header>
 
         <div className="page-content">
+          {shop.guest && <div className="bb-demo-notice">
+            <div><strong>{t("Guest Mode · Demo data only","అతిథి మోడ్ · నమూనా డేటా మాత్రమే")}</strong>
+              {t("Try billing and AI. Demo changes disappear on exit or refresh. Voice is quota-limited; use sample details only.","బిల్లింగ్, AI పరీక్షించండి. బయటకు వెళ్తే లేదా రిఫ్రెష్ చేస్తే మార్పులు పోతాయి. వాయిస్ పరిమితంగా ఉంటుంది.")}</div>
+            <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+              <button onClick={guestReset}>{t("Reset demo","డెమో రీసెట్")}</button>
+              <button onClick={logout}>{t("Sign in","లాగిన్")}</button>
+            </div>
+            {active==="Dashboard"&&<p>{t("Try Voice Billing: “1 kg sugar and 2 kg rice”. Say “done” and confirm the sample bill.","వాయిస్ బిల్లింగ్: “ఒక కిలో చక్కెర, రెండు కిలోల బియ్యం” అని చెప్పండి. తర్వాత బిల్లు నిర్ధారించండి.")}</p>}
+            {guestNotice&&<p role="status">{guestNotice}</p>}
+          </div>}
 {active === "Dashboard" && business === "barber" ? (
   <BarberDashboard
     shop={shop}
@@ -218,7 +246,7 @@ return (
               {business === "kirana" && <>
               <h2 className="section-title">{t("Quick Billing", "త్వరిత బిల్లింగ్")}</h2>
               <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10,marginBottom:18}}>
-                <button className="primary-button" style={{padding:14}} onClick={()=>setScannerOpen(true)}>▣ {t("Scan & Bill", "స్కాన్ చేసి బిల్లు")}</button>
+                {!shop.guest && <button className="primary-button" style={{padding:14}} onClick={()=>setScannerOpen(true)}>▣ {t("Scan & Bill", "స్కాన్ చేసి బిల్లు")}</button>}
                 <button className="quick-card" style={{padding:14,minHeight:0}} onClick={()=>setActive("Voice Billing")}>🎙 {t("Voice Billing", "వాయిస్ బిల్లింగ్")}</button>
                 <button className="quick-card" style={{padding:14,minHeight:0}} onClick={()=>setActive(billingPage)}>＋ {t("Manual Billing", "మాన్యువల్ బిల్లింగ్")}</button>
               </section>
@@ -281,6 +309,8 @@ return (
                 </div>
               </section>
             </>
+) : shop.guest && ["Products","Inventory","Customers"].includes(active) ? (
+  <GuestCatalog shop={shop} active={active}/>
 ) : active === "Products" && business === "kirana" ? (
   <Products
     key={shop.id}
@@ -302,7 +332,7 @@ return (
     telugu={telugu}
   />
 ) : active === "AI Assistant" ? (
-  <BusinessAssistant key={shop.id} shop={shop} te={telugu} openBill={()=>setActive(billingPage)} />
+  <BusinessAssistant key={shop.id} voiceRequest={voiceRequest} shop={shop} te={telugu} openBill={()=>setActive(billingPage)} />
 ) : [billingPage,"Voice Billing"].includes(active) && business === "barber" ? (
   <BarberBilling
     key={shop.id}
@@ -323,6 +353,7 @@ return (
     onNavigate={setActive}
     entryMode={active}
     scanDraft={scanDraft}
+    voiceRequest={voiceRequest}
   />
 ) : active === "Inventory" && business === "kirana" ? (
   <Inventory key={shop.id} shop={shop} telugu={telugu} />
